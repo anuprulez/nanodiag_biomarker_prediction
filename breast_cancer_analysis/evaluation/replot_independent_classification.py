@@ -19,7 +19,7 @@ MODELS = {'Random Forest': 'RF', 'TabPFN3': 'TabPFN', 'TabICLv2': 'TabICL', 'XGB
 COLORS = ['#7B2CBF', '#009E73', '#CC79A7', '#D55E00']
 
 def main():
-    source = ROOT/'data_corr_0.33_knn_n_3000_n_neg_10000/accumulated_results/post_evaluation/independent_feature_verification'
+    source = ROOT/'data_corr_0.33_knn_n_3000_n_neg_10000/generated/post_evaluation/independent_feature_verification'
     out = ROOT/'evaluation/independent_classification/GSE52865'
     out.mkdir(parents=True, exist_ok=True)
     path = source/'data/patient_predictions.tsv'

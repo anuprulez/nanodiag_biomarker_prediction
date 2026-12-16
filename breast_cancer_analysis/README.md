@@ -49,7 +49,7 @@ Each successful invocation creates the next archive under `runs/run1/`,
 `runs/run2/`, and so on, retaining the run configuration, model manifest, generated
 artifacts and training log. Current outputs remain in `generated/`.
 
-The fixed 33-CpG follow-up requires five completed PNA runs. For a new dataset,
+The candidate follow-up requires five completed PNA runs. For a new dataset,
 run the training command **five times in total**, then accumulate those runs.
 Check existing archives before adding runs; the command always creates another
 archive. Direct calls to `train_gnn/main.py` do not create these archives.
@@ -65,30 +65,54 @@ python evaluation/evaluate_datasets.py
 python evaluation/validate_results.py
 ```
 
-Then explain the top likely-positive prediction:
+With no XAI options the pipeline explains the highest-probability likely-positive
+PNA node in the latest completed run. If no archives exist it uses current outputs.
 
 ```bash
 python run_pipeline.py --stage xai --folder "$dataset_folder"
+python run_pipeline.py --stage xai --folder "$dataset_folder" --run 1 --model PNA --node-id 9653
+python run_pipeline.py --stage xai --folder "$dataset_folder" --run run1 --model PNA --node-name cg08922032_C15orf2
+python run_pipeline.py --stage xai --folder "$dataset_folder" --run 2 --model GCN --node-id 10211 --xai-group RN
+python run_pipeline.py --stage xai --folder "$dataset_folder" --run 1 --model PNA --xai-group LP --top-k 5
 ```
 
-Useful alternatives:
+Choose one archived GNN from PNA, GCN, GraphSAGE, GATv2 and GraphTransformer.
+The selected archive supplies its configuration, seed, checkpoint, graph,
+methylation features and predictions. Use either a graph ID or a node name
+from `preprocessed/out_genes_bc.csv`. A bare CpG ID is accepted when unique.
+
+Explicit nodes override automatic ranking. Otherwise `--top-k` selects nodes
+by descending probability within LP (likely positive) or RN (predicted negative),
+preserving file order for ties. `--prediction-group` is an alias for `--xai-group`.
+The group also controls which panels appear for an explicit node.
+
+Outputs go to `generated/xai/run<number>/<model>/<LP-or-RN>/` (or `current/`
+in place of the run when using live files). Each `plots/` folder contains local
+and global graphs, a feature importance violin plot for NeDBIT, breast cancer
+and healthy controls, and a combined node figure. LP includes neighbor
+correlations and original versus external Δβ. RN includes all-seed correlations.
+The adjacent `data/` folder stores per-mask feature importances and supporting
+tables. Repeating the same selection updates its plots.
+
+### UMAP comparison for one archived GNN
 
 ```bash
-python run_pipeline.py --stage xai --folder "$dataset_folder" --xai-group LP --top-k 5
-python run_pipeline.py --stage xai --folder "$dataset_folder" --xai-group RN --top-k 5
+python run_pipeline.py --stage umap --folder "$dataset_folder" --run 1 --model PNA
 ```
 
-`LP` selects likely-positive predictions; `RN` selects predicted negatives.
-`--prediction-group` is an alias for `--xai-group`. Ranking uses descending
-`pred_probs`, preserving file order for ties. `--node-id` overrides automatic
-selection; choose a graph ID from the selected dataset. Missing prediction exports
-are reconstructed from saved predictions; empty or insufficient groups fail
-explicitly. XAI currently uses PNA.
+The defaults are run 1 and PNA. Select a run by number or `runN` and choose
+PNA, GCN, GraphSAGE, GATv2 or GraphTransformer. This standalone stage uses
+the selected archive's checkpoint, saved outputs, seed and UMAP parameters.
+It requires the dataset's NIAPU rankings. It does not retrain the GNN.
 
-Per-node composites are written to
-`generated/plots/XAI_combined_node_<id>_PNA.{pdf,png}`. LP combines the explanation
-subgraph, neighbor correlation and original/external delta beta; RN combines the
-explanation subgraph and all-seed correlation.
+The four panels show the same held-out nodes. Panels A–C use NIAPU labels
+with NeDBIT, combined NeDBIT and DNA methylation, and DNA methylation alone.
+Panel D uses the selected model's final-layer representation and predicted labels.
+
+Look under `generated/umap/run<number>/<model>/` for the combined
+`plots/niapu_umap_comparison.{png,pdf,svg}`, four individual plots, coordinate
+and quality tables in `data/`, cached coordinates, a report and a manifest
+with source hashes. The stage log is `generated/logs/umap.log`.
 
 ### 5. Compare predictions
 
@@ -110,18 +134,53 @@ raise an error. Predicted-negative external comparisons use predicted class 5.
 
 ### 6. Accumulate completed runs
 
+Run this from the repository root to regenerate the BC plots from the saved training archives.
+
 ```bash
-python run_pipeline.py --stage accumulate --folder "$dataset_folder" --models PNA
+python breast_cancer_analysis/run_pipeline.py --stage accumulate --folder data_corr_0.33_knn_n_3000_n_neg_10000
 ```
 
-Reads completed archives, rebuilds missing archived evaluation tables, and writes
-`accumulated_results/`. It does not train models. Outputs include run-level
-metrics and provenance, learning curves, overlap summaries, accuracy box plots,
-mean/median degree by soft label, and composite UMAP figures. CpGs with multiple
-gene annotations count once per run in overlap summaries.
+With five completed archives the stage produces the following groups. Each group
+has `data/` and `plots/` under `generated/<group>/`. The spelling of
+`external_gene_expression_comparision` is intentional.
 
-Prediction comparison also updates cumulative outputs. Run `accumulate` explicitly
-to regenerate all archived comparisons and summaries before post-evaluation.
+| Group | Inputs and figure |
+|---|---|
+| `models_vs_metrics_mean_std` | All selected models, seven metrics, mean ± sample SD (ddof 1) across five runs |
+| `consensus_delta_beta` | PNA likely-positive CpG Venn diagram and five-run external support plots, including the 0.30 threshold |
+| `external_delta_beta` | External methylation distributions for the current intersection passing absolute external Δβ ≥ 0.30, P < 0.01, FDR < 0.01 and matching nonzero signs (31 CpGs in the December runs) |
+| `external_classification` | Current five-run panel, four confusion matrices per cohort, original five-fold patient CV and transfer to the external cohort |
+| `external_gene_expression_comparision` | Current five-run panel, original Δβ against patient-blocked TCGA-BRCA log₂FC, averaging only genes with P < 0.01 and genome-wide BH FDR < 0.01 (22 plotted CpGs from the current 31) |
+| `training_validation_accuracy` | Training and validation accuracy by epoch for five GNNs, with the corresponding mean and SD tables |
+| `pna_cpg_overlap` | PNA likely-positive test CpGs across five runs, with Venn and pie charts, membership and counts |
+| `probe_degree_by_soft_label` | Mean and median probe degree for each soft label |
+| `bc_genomic_context` | Genomic context of the current BC candidates by methylation direction |
+| `independent_classification_gse52865` | Transfer from the original cohort and five-fold cross-validation within GSE52865, using the 57 specimens from the GEO matrix and the current features |
+
+All candidate groups use the same ranked IDs from
+`generated/external_delta_beta/data/selected_cpgs.tsv`. The current five archives
+have 341 shared likely-positive CpGs, 177 with external measurements and 31
+meeting the full criterion. The expression table keeps all 31. Only the 22 with
+qualifying gene expression appear in the scatter plot. Counts can change with new runs.
+The complete genomic table is in `generated/bc_genomic_context/data/BC_31_CpG_genomic_context.tsv`.
+The original GNNs stay fixed. Patient classifiers are fitted using the selected
+columns, with independent GSE52865 folds kept separate from transfer inference.
+External labels informed panel selection and disease status is confounded with study.
+Interpret transfer results as exploratory. The expression plot compares cohort
+effects across different patients.
+
+The stage logs timestamped output, input archives and saved file paths to
+`generated/logs/accumulate.log`. It refreshes missing or stale PNA comparison
+tables, fits the patient classifiers and reuses cached foundation-model
+predictions. No graph training or Optuna tuning runs. With a different number
+of archives the standard cumulative plots still run.
+
+The first full run requires the external GEO matrices, both pretrained checkpoints,
+UCSC Xena access and R with limma and statmod. Set `RSCRIPT` or pass `--rscript`
+to select R. Use `--offline` with populated expression caches. The
+`generated/.accumulate_cache/` folder holds reusable intermediate files.
+Use `--refresh-expression` to rebuild the genome matrix and repeat the limma fit.
+
 
 ### 7. Post-evaluation
 
@@ -129,10 +188,9 @@ to regenerate all archived comparisons and summaries before post-evaluation.
 python run_pipeline.py --stage post-evaluation --folder "$dataset_folder" --models PNA
 ```
 
-Requires the completed five-run PNA evaluation and the exact frozen **33-CpG
-panel**. Candidates are common to five runs and selected by external
+Requires the completed five-run PNA evaluation. Candidates are common to five runs and selected by external
 |delta beta| ≥ 0.30, P < 0.01, FDR < 0.01 and matching nonzero internal/external
-direction. A different panel size or identity fails rather than being substituted.
+direction. Panel size follows the current five-run intersection.
 
 The stage verifies original/external methylation effects, produces genomic
 annotation and Reactome enrichment when resources are available, renders the
@@ -152,7 +210,7 @@ python run_pipeline.py --stage post-evaluation \
   --folder "$dataset_folder" --post-evaluation-analysis cross-cohort
 ```
 
-This mode uses the frozen panel and original methylation inputs, without running
+This mode uses the selected panel and original methylation inputs, without running
 the other patient-classifier analyses. It downloads missing expression resources,
 prepares matrices, fits limma, maps genes to CpGs, calculates direction concordance
 and correlations, validates results, and exports PDF, editable SVG and 300-dpi PNG.
@@ -162,7 +220,7 @@ No manual download or R command is required between these steps.
 
 The post-evaluation stage also creates candidate-panel adaptations of Figures 2,
 3, 4B/C and 6 from [Liu et al., 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7263199/)
-under `<dataset>/accumulated_results/post_evaluation/methylation_expression/publication_figures/`.
+under `<dataset>/generated/post_evaluation/methylation_expression/publication_figures/`.
 The existing cross-cohort scatterplot omits correlation coefficients and their
 P values and uses the requested two-line title with Δβ.
 
@@ -190,7 +248,7 @@ methylation reference prepared above. For its feature selection, it reads the
 dataset's `p_out_gene_rankings` directly and selects **NIAPU class 2
 (likely-positive) nodes only**, without GNN predictions, top-N probability
 thresholds or a five-training-run intersection. This classifier portion does not
-require graph training or the fixed 33/17-CpG post-evaluation. The four UMAP
+require graph training or candidate post-evaluation. The four UMAP
 panels additionally require an archived PNA training run (default `run1`); use
 `--skip-umap` for classifiers alone. A tuned `config.yaml` is used when available;
 otherwise the saved `preprocessing_config.yaml` is used.
@@ -252,7 +310,7 @@ projection. These are descriptive scores of supplied labels, not disease
 accuracy or independent biological validation: NIAPU and NeDBIT share graph
 information, and PNA is trained to predict NIAPU. CpG–gene nodes can share a CpG.
 
-UMAP outputs are under `accumulated_results/niapu_comparison/`:
+UMAP outputs are under `generated/niapu_comparison/`:
 
 - `plots/niapu_umap_comparison.{pdf,svg,png}`: four-panel figure; individual
   `niapu_umap_1` through `niapu_umap_4` plots are exported too.
@@ -285,7 +343,7 @@ and final fitting on all original patients before external prediction. Targets
 are disease vs healthy, not NIAPU classes. No class weighting or external fitting
 is applied. Omit `--models`: this stage has a fixed four-classifier suite.
 
-Results are isolated in `<dataset>/accumulated_results/niapu_comparison/`:
+Results are isolated in `<dataset>/generated/niapu_comparison/`:
 
 ```text
 niapu_comparison/
@@ -356,7 +414,7 @@ folder for reproducible work on one dataset.
 | External methylation cases | [GSE226569](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE226569) | 694 tumors |
 | Independent expression | [TCGA-BRCA HiSeqV2, UCSC Xena](https://xenabrowser.net/datapages/?dataset=TCGA.BRCA.sampleMap%2FHiSeqV2&host=https%3A%2F%2Ftcga.xenahubs.net) | Selected set: 775 tumors, 84 normals |
 
-The 33-point plot uses **X = TCGA-BRCA expression log2FC** and
+The expression-filtered plot uses **X = TCGA-BRCA expression log2FC** and
 **Y = original GSE66695 tumor-minus-normal methylation delta beta**. The supplied
 expression scale is log2(RSEM normalized count + 1). Exact sample-type matching
 to GDC methylation IDs reconstructs the expression cohort; GDC methylation does
@@ -443,17 +501,18 @@ generated/
   data/
   models/
   plots/
-generated/runs/run<number>/
-  config.yaml
-  run.json
-  generated/
-  logs/train.log
-  logs/train.utc.log
-evaluation/
-accumulated_results/
-  data/
-  evaluation/
-  plots/
+  logs/<non-training-stage>.log
+  runs/run<number>/
+    config.yaml
+    run.json
+    generated/
+    logs/train.log
+    logs/train.utc.log
+  evaluation/run<number>/
+  evaluation_summary/
+  <figure-group>/
+    data/
+    plots/
   post_evaluation/
     REPORT.md
     manifest.json
@@ -470,7 +529,6 @@ accumulated_results/
         validation.json
         data/
         plots/
-generated/logs/<non-training-stage>.log
 ```
 
 The cross-cohort `data/` directory contains per-CpG and per-gene results,
@@ -480,7 +538,7 @@ and model reports record source provenance. BC matched query caches are under
 `methylation_expression/source/`; genome-wide chunks and limma outputs are under
 `methylation_expression/direction_concordance/`.
 
-Numerical checks cover frozen CpG identities, original sample-level methylation
+Numerical checks cover selected CpG identities, original sample-level methylation
 contrasts, gene-level BH FDR, coefficient intervals and inverse-only labels.
 BC patient-blocked coefficients are checked independently with numpy GLS.
 
@@ -500,7 +558,7 @@ validation manifests describe the actual run.
 
 ## Complete candidate CpG table
 
-All 33 BC CpGs, both cohort delta-beta values, genes, gene regions, island contexts and probe coordinates are exported under `accumulated_results/post_evaluation/data/BC_33_CpG_genomic_context.{tsv,csv,md,json}`. Run `python run_pipeline.py --stage post-evaluation --folder data_corr_0.33_knn_n_3000_n_neg_10000 --post-evaluation-analysis candidate-tables --offline`. See the project README section “Complete candidate CpG tables” for column definitions and cohort provenance.
+All selected BC CpGs, both cohort delta-beta values, genes, gene regions, island contexts and probe coordinates are exported under `generated/post_evaluation/data/BC_<count>_CpG_genomic_context.{tsv,csv,md,json}`. Run `python run_pipeline.py --stage post-evaluation --folder data_corr_0.33_knn_n_3000_n_neg_10000 --post-evaluation-analysis candidate-tables --offline`. See the project README section “Complete candidate CpG tables” for column definitions and cohort provenance.
 
 ### One training run with all eight models
 

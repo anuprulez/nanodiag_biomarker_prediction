@@ -330,7 +330,7 @@ def place_cpg_labels(fig, ax, data, xfield, yfield):
 
 
 def _node_list_panel(page, source, target, clip, legend_size):
-    """Redraw the node list at the same final PDF size as the other legends."""
+    """Match other legends where possible and fit long labels in narrow panels."""
     import pymupdf
     from matplotlib.font_manager import FontProperties, findfont
     spans = [span for block in source[0].get_text('dict')['blocks']
@@ -350,8 +350,8 @@ def _node_list_panel(page, source, target, clip, legend_size):
     labels = [span['text'] for span in nodes]
     width = max(font.text_length(label, fontsize=legend_size) for label in labels)
     available = target.x1-split-8
-    if width > available:
-        raise ValueError('Node list does not fit at the matching legend font size')
+    legend_size = min(legend_size, legend_size * available / width,
+                      target.height / ((len(labels)+2)*1.45))
     height = (len(labels)+2)*legend_size*1.45
     top = target.y0 + max(0, (target.height-height)/2)
     page.insert_text((split, top+legend_size), 'Nodes', fontsize=legend_size,

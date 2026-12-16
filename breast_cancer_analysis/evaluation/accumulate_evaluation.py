@@ -209,7 +209,7 @@ def accumulate_evaluation(config, models=None):
                       for p in (base/'runs').glob('run*')
                       if p.is_dir() and p.name[3:].isdigit()},
                       key=lambda p: int(p.name[3:]))
-    output = base/'accumulated_results'/'evaluation'
+    output = base/'generated'/'evaluation_summary'
     suffix_tail = base.name.removeprefix('data_')
     for model in list(models or config.model_type):
         suffix = f'{model}_{suffix_tail}'

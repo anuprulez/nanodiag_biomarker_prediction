@@ -26,18 +26,20 @@ def summarize(frame,beta,lfc,subset):
     return result
 
 
-def main(base):
+def main(base, *, candidate_only=False):
     base=Path(base);out=base/'direction_concordance';panelroot=base.parent
     annotation=pd.read_csv(panelroot/'data/candidate_genomic_annotation.tsv',sep='\t').fillna('')
     panel=pd.read_csv(panelroot/'data/fixed_candidate_panel.tsv',sep='\t').set_index('CpG_ID')
-    meta=pd.read_csv(base/'data/sample_metadata.tsv',sep='\t',index_col=0)
-    methyl=pd.read_csv(base/'data/methylation_matched.tsv.gz',sep='\t',index_col=0)
+    if not candidate_only:
+        meta=pd.read_csv(base/'data/sample_metadata.tsv',sep='\t',index_col=0)
+        methyl=pd.read_csv(base/'data/methylation_matched.tsv.gz',sep='\t',index_col=0)
     de={name:pd.read_csv(out/'data'/f'all_genes_{name}_limma.tsv',sep='\t').set_index('gene') for name in ['paired','blocked']}
-    tumor=meta.loc[meta.sample_type.eq('Primary tumor')].set_index('patient_id')
-    normal=meta.loc[meta.sample_type.eq('Solid tissue normal')].set_index('patient_id')
-    paired=sorted(set(tumor.index)&set(normal.index));assert len(paired)==77
-    tids=[meta.index[(meta.patient_id==p)&meta.sample_type.eq('Primary tumor')][0] for p in paired]
-    nids=[meta.index[(meta.patient_id==p)&meta.sample_type.eq('Solid tissue normal')][0] for p in paired]
+    if not candidate_only:
+        tumor=meta.loc[meta.sample_type.eq('Primary tumor')].set_index('patient_id')
+        normal=meta.loc[meta.sample_type.eq('Solid tissue normal')].set_index('patient_id')
+        paired=sorted(set(tumor.index)&set(normal.index));assert len(paired)==77
+        tids=[meta.index[(meta.patient_id==p)&meta.sample_type.eq('Primary tumor')][0] for p in paired]
+        nids=[meta.index[(meta.patient_id==p)&meta.sample_type.eq('Solid tissue normal')][0] for p in paired]
     pairs=[];cpgs=[]
     for row in annotation.itertuples():
         genes=sorted(set(row.UCSC_RefGene_Name.split(';'))-{''})
@@ -45,15 +47,18 @@ def main(base):
         assert len(gene_tokens)==len(region_tokens),f'Unaligned gene/region annotation: {row.CpG_ID}'
         promoter_genes={g for g,r in zip(gene_tokens,region_tokens) if r in {'TSS200','TSS1500'}}
         promoter=bool(promoter_genes)
-        diffs=methyl.loc[row.CpG_ID,tids].to_numpy()-methyl.loc[row.CpG_ID,nids].to_numpy()
-        diffs=diffs[np.isfinite(diffs)]
-        delta=float(diffs.mean()) if len(diffs)>=10 else np.nan
-        dp=float(ttest_1samp(diffs,0).pvalue) if len(diffs)>=10 and np.std(diffs)>0 else np.nan
+        if not candidate_only:
+            diffs=methyl.loc[row.CpG_ID,tids].to_numpy()-methyl.loc[row.CpG_ID,nids].to_numpy()
+            diffs=diffs[np.isfinite(diffs)]
+            delta=float(diffs.mean()) if len(diffs)>=10 else np.nan
+            dp=float(ttest_1samp(diffs,0).pvalue) if len(diffs)>=10 and np.std(diffs)>0 else np.nan
         c=dict(CpG_ID=row.CpG_ID,promoter=promoter,gene_regions=row.UCSC_RefGene_Group,annotated_genes=';'.join(genes),
                original_delta_beta=panel.loc[row.CpG_ID,'Internal_delta_beta_BC_minus_healthy'],
                external_delta_beta=panel.loc[row.CpG_ID,'Delta_beta_BC_minus_healthy'],
-               TCGA_paired_delta_beta=delta,TCGA_methylation_paired_n=len(diffs),TCGA_methylation_p=dp,
+
                original_methylation_p=np.nan)
+        if not candidate_only:
+            c.update(TCGA_paired_delta_beta=delta,TCGA_methylation_paired_n=len(diffs),TCGA_methylation_p=dp)
         c['promoter_annotated_genes']=';'.join(sorted(promoter_genes))
         for model,table in de.items():
             lfcs=[];usable=[];padjs=[];prom_lfcs=[];prom_used=[]
@@ -78,7 +83,14 @@ def main(base):
             c[model+'_promoter_all_genes_covered']=len(prom_lfcs)==len(promoter_genes)
             c[model+'_promoter_mixed_directions']=bool(any(x>0 for x in prom_lfcs) and any(x<0 for x in prom_lfcs))
         cpgs.append(c)
-    frame=pd.DataFrame(cpgs);frame['TCGA_methylation_FDR']=bh(frame.TCGA_methylation_p)
+    frame=pd.DataFrame(cpgs)
+    if candidate_only:
+        if not frame.CpG_ID.is_unique or set(frame.CpG_ID) != set(panel.index):
+            raise ValueError('Annotation and selected CpGs differ')
+        frame.to_csv(out/'data/current_CpG_concordance.tsv', sep='\t', index=False)
+        pd.DataFrame(pairs).to_csv(out/'data/current_gene_effects.tsv', sep='\t', index=False)
+        return
+    frame['TCGA_methylation_FDR']=bh(frame.TCGA_methylation_p)
     for beta in ['original_delta_beta','external_delta_beta','TCGA_paired_delta_beta']:
         for model in ['paired','blocked']:
             col=f'{beta}_{model}_inverse';frame[col]=pd.Series(pd.NA,index=frame.index,dtype='boolean')

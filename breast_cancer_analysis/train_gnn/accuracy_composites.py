@@ -18,7 +18,7 @@ SERIES = (('tr_acc', 'Training accuracy (mean ± SD)', '#0072B2'),
 
 def plot_accuracy_composite(folder, models=None, dpi=200):
     """Use the stage's epoch-wise means/stds, retaining its variable run counts."""
-    output = Path(folder) / 'accumulated_results'
+    output = Path(folder) / 'generated'
     selected = [model for model in MODELS if models is None or model in models]
     if not selected:
         return
@@ -86,7 +86,7 @@ def plot_accuracy_composite(folder, models=None, dpi=200):
     resolution = max(600, dpi)
     with mpl.rc_context(style):
         fig = plt.figure(figsize=(8.4, 6.6))
-        fig.suptitle('Breast cancer: Training and validation accuracy across epochs', fontsize=12, y=.985)
+        fig.suptitle('BC: Training and validation accuracy across epochs', fontsize=12, y=.985)
         # Center the two lower panels instead of leaving an empty sixth panel.
         grid = fig.add_gridspec(2, 6, left=.09, right=.985, bottom=.19,
                                top=.90, wspace=1.6, hspace=.55)

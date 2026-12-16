@@ -18,6 +18,7 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.metrics import roc_auc_score
 
+from . import result_root
 from .analysis import RANDOM_SEED, score, bootstrap_metrics, original_metadata, digest
 from .classifiers import (FOUNDATION_MODELS, MODELS, balanced_training_weights, classification_metrics,
                           plotted_models, comparison_figure, single_curve_figure, confusion_figure,
@@ -248,7 +249,7 @@ def write_augmented_results(parent,raw,settings,artifacts,y,disease):
 
 def augment_foundation_models(root,config_path):
     root=Path(root);config=OmegaConf.load(config_path)
-    parent=Path(config.p_base).resolve()/'accumulated_results/post_evaluation'
+    parent=result_root(Path(config.p_base).resolve())/'post_evaluation'
     for sub in ('',):
         if not (parent/sub/'data/classifier_patient_predictions.tsv').exists():
             raise FileNotFoundError('Run classical-model comparisons before adding foundation classifiers')

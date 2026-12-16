@@ -1472,7 +1472,7 @@ def plot_cumulative_runs(config, models=None):
         print(f'No archived training runs in {config.p_base}; cumulative plots skipped', flush=True)
         return
     models = list(models or config.model_type)
-    output = Path(config.p_base)/'accumulated_results'
+    output = Path(config.p_base)/'generated'
     if 'PNA' in models:
         from train_gnn.umap_composites import plot_umap_run_composites
         plot_umap_run_composites(runs, output, config.get('dpi', 300))

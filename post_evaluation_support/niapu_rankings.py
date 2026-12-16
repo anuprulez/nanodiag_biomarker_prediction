@@ -8,6 +8,7 @@ import pandas as pd
 from omegaconf import OmegaConf
 from sklearn.model_selection import StratifiedKFold
 from scipy.stats import binomtest
+from . import result_root
 from .analysis import RANDOM_SEED,digest,get_matrices,score,bootstrap_metrics
 from .classifiers import fit_patient_model,classification_metrics,PARAMETERS
 
@@ -124,7 +125,7 @@ def classical_predictions(original,ometa,external,emeta,features,out,disease):
 
 
 def run(root,config):
-    root=Path(root).resolve();out=Path(config.p_base).resolve()/'accumulated_results/niapu_comparison'
+    root=Path(root).resolve();out=result_root(Path(config.p_base).resolve())/'niapu_comparison'
     out.mkdir(parents=True,exist_ok=True);status=out/'manifest.json'
     status.write_text(json.dumps({'status':'running'}))
     try:

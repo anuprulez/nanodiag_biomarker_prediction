@@ -8,12 +8,15 @@ import tempfile
 from omegaconf import OmegaConf
 
 
-def prepare_run_layout(dataset):
+def prepare_run_layout(dataset, *, include_results=False):
     """Keep live logs and archives under generated, with legacy relative links."""
     dataset = Path(dataset)
     generated = dataset/'generated'
     generated.mkdir(parents=True, exist_ok=True)
-    for name in ('logs', 'runs'):
+    names = ['logs', 'runs']
+    if include_results:
+        names.extend(['evaluation', 'accumulated_results'])
+    for name in names:
         old, new = dataset/name, generated/name
         if new.is_symlink() or (new.exists() and not new.is_dir()):
             raise ValueError(f'Unexpected output path: {new}')

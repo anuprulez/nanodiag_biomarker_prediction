@@ -23,12 +23,15 @@ def statistics(frame,x,y,label):
                 spearman_rho=float(sr.statistic),spearman_p=float(sr.pvalue),pearson_r=float(pr.statistic),pearson_p=float(pr.pvalue))
 
 
-def main(base):
+def main(base, *, candidate_only=False):
     base=Path(base);src=base/'direction_concordance/data';out=base/'cross_cohort_comparison'
     for name in ['data','plots']:(out/name).mkdir(parents=True,exist_ok=True)
-    frame=pd.read_csv(src/'all_33_CpG_concordance.tsv',sep='\t')
-    assert len(frame)==33 and frame.CpG_ID.is_unique
-    genes=pd.read_csv(src/'all_annotated_gene_DE_and_methylation.tsv',sep='\t')
+    effects_file = src/('current_CpG_concordance.tsv' if candidate_only else 'all_33_CpG_concordance.tsv')
+    gene_file = src/('current_gene_effects.tsv' if candidate_only else 'all_annotated_gene_DE_and_methylation.tsv')
+    frame=pd.read_csv(effects_file,sep='\t')
+    count=len(frame)
+    assert count and frame.CpG_ID.is_unique and (candidate_only or count==33)
+    genes=pd.read_csv(gene_file,sep='\t')
     genes=genes.loc[genes.model.eq('blocked'),['CpG_ID','annotated_gene','expression_gene','gene_has_TSS_annotation',
                                              'original_delta_beta','logFC','expression_p','expression_FDR_genome','CI_low','CI_high','status']].copy()
     genes['expression_selected']=expression_selected(genes.expression_p,genes.expression_FDR_genome)&genes.logFC.notna()
@@ -52,7 +55,7 @@ def main(base):
     plotted['direction']=np.where(plotted.TCGA_BRCA_log2FC.isna(),'unavailable',np.where(plotted.GSE66695_delta_beta*plotted.TCGA_BRCA_log2FC<0,'inverse','same'))
     plotted['methylation_cohort']='GSE66695: 80 tumors / 40 normals'
     plotted['expression_cohort']='TCGA-BRCA: 775 tumors / 84 solid-tissue normals'
-    plotted.to_csv(out/'data/all_33_cross_cohort_CpGs.tsv',sep='\t',index=False)
+    plotted.to_csv(out/f'data/all_{count}_cross_cohort_CpGs.tsv',sep='\t',index=False)
     genes['direction']=np.where(genes.logFC.isna(),'unavailable',np.where(genes.original_delta_beta*genes.logFC<0,'inverse','same'))
     genes.to_csv(out/'data/gene_level_cross_cohort_results.tsv',sep='\t',index=False)
     genes.loc[genes.expression_selected].to_csv(out/'data/selected_gene_expression_results.tsv',sep='\t',index=False)
@@ -87,16 +90,16 @@ def main(base):
 
 Expression genes must have raw p < 0.01 AND genome-wide BH FDR < 0.01 in the existing patient-blocked TCGA-BRCA limma model. FDR is not recalculated on the candidate panel. No minimum absolute log2FC is imposed.
 
-Each point averages only qualifying annotated-gene coefficients. CpGs with no qualifying gene are omitted from the plot, but all 33 fixed candidates remain in all_33_cross_cohort_CpGs.tsv with missing filtered expression where appropriate. All gene results and selection flags remain in gene_level_cross_cohort_results.tsv; selected_gene_expression_results.tsv contains passing pairs. Promoter summaries use only qualifying promoter-linked genes. The paired-model sensitivity is explicitly unfiltered.
+Each point averages only qualifying annotated-gene coefficients. CpGs with no qualifying gene are omitted from the plot, but all {count} candidates remain in all_{count}_cross_cohort_CpGs.tsv with missing filtered expression where appropriate. All gene results and selection flags remain in gene_level_cross_cohort_results.tsv; selected_gene_expression_results.tsv contains passing pairs. Promoter summaries use only qualifying promoter-linked genes. The paired-model sensitivity is explicitly unfiltered.
 
-Retained: {len(plotted)}/33 CpGs; inverse signs: {int(primary.inverse_direction)}/{int(primary.n_CpGs)}. Pearson r={primary.pearson_r:.3f}, p={primary.pearson_p:.4g}; Spearman rho={primary.spearman_rho:.3f}, p={primary.spearman_p:.4g}. Feature-level statistics are exploratory after candidate and expression selection.
+Retained: {len(plotted)}/{count} CpGs; inverse signs: {int(primary.inverse_direction)}/{int(primary.n_CpGs)}. Pearson r={primary.pearson_r:.3f}, p={primary.pearson_p:.4g}; Spearman rho={primary.spearman_rho:.3f}, p={primary.spearman_p:.4g}. Feature-level statistics are exploratory after candidate and expression selection.
 
 Methylation: GSE66695, 80 tumors / 40 normals. Expression: TCGA-BRCA, 775 tumors / 84 normals, patient-blocked limma on log2(RSEM normalized count + 1). This compares effects across independent cohorts, not patient-level methylation–expression correlations. Inverse signs alone do not establish regulation or causality. Legacy gene contexts do not establish active targets.
 
 All plotted CpGs are labeled, using genes that pass both thresholds. See summary_statistics.tsv for primary, promoter and unfiltered paired sensitivity results.
 '''
     (out/'REPORT.md').write_text(text)
-    inputs=[src/'all_33_CpG_concordance.tsv',src/'all_annotated_gene_DE_and_methylation.tsv',src/'panel_gene_blocked_DE.tsv']
+    inputs=[effects_file,gene_file,src/'all_genes_blocked_limma.tsv']
     manifest=dict(methylation_cohort='GSE66695: 80 tumors, 40 normals',expression_cohort='TCGA-BRCA: 775 primary tumors, 84 solid-tissue normals',
                   expression_model='Previously fitted limma patient-blocked full-cohort model; log2(RSEM normalized count+1)',
                   sample_level_correlation=False,one_point_per_CpG=True,expression_filter=dict(raw_p_lt=0.01,genome_wide_BH_FDR_lt=0.01),aggregation='Mean qualifying annotated-gene coefficients only',

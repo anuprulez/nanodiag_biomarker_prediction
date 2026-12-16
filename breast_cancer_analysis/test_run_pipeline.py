@@ -21,7 +21,7 @@ class PipelineFolderTests(unittest.TestCase):
         for corr in [.2,.33]:
             folder=self.root/f'data_corr_{corr}_knn_n_3000_n_neg_10000';folder.mkdir()
             cfg=OmegaConf.create({'config_scope':'dataset','corr_threshold':corr,'knn_neighbours':3000,
-                'size_negative':10000,'p_base':str(folder)+'/', 'model_type':['PNA'],
+                'SEED':32,'size_negative':10000,'p_base':str(folder)+'/', 'model_type':['PNA'],
                 'p_generated_files':'${p_base}generated/', 'p_data':'${p_generated_files}',
                 'p_plot':'${p_generated_files}', 'p_model':'${p_generated_files}models/',
                 'p_pred_likely_pos':'${p_generated_files}pred_likely_pos_bc_${model_type}.csv',
@@ -34,8 +34,11 @@ class PipelineFolderTests(unittest.TestCase):
     def invoke(self,stage,folder=None):
         argv=['run_pipeline.py','--stage',stage,'--config',str(self.source)]
         if folder:argv+=['--folder',str(folder)]
+        # Mocked training produces no actual checkpoints to seal.
         with patch.object(pipeline.sys,'argv',argv),patch.object(pipeline.subprocess,'run',return_value=SimpleNamespace(returncode=0)) as execute:
-            pipeline.main()
+            import sys
+            with patch.object(sys, 'path', [str(Path(pipeline.__file__).resolve().parent.parent), *sys.path]), patch('reviewer_records.seal_run'):
+                pipeline.main()
         return [call.args[0] for call in execute.call_args_list]
 
     def test_compare_preprocess_folder_set_calls_only_run1_heatmap_comparison(self):
@@ -68,6 +71,20 @@ class PipelineFolderTests(unittest.TestCase):
         self.assertEqual(command[command.index('--rscript')+1],'custom-R')
         self.assertIn('--refresh-expression',command)
         self.assertIn('--offline',command)
+
+    def test_umap_routes_to_selected_archive(self):
+        folder = self.folders[0]
+        for options, run, model in [([], 'run1', 'PNA'), (['--run', '2', '--model', 'GCN'], 'run2', 'GCN')]:
+            argv = ['run_pipeline.py', '--stage', 'umap', '--config', str(self.source),
+                    '--folder', str(folder), *options]
+            with patch.object(pipeline.sys, 'argv', argv), patch.object(
+                    pipeline.subprocess, 'run', return_value=SimpleNamespace(returncode=0)) as execute:
+                pipeline.main()
+            command = execute.call_args.args[0]
+            self.assertEqual(Path(command[2]).name, 'run_umap.py')
+            self.assertEqual(command[command.index('--run')+1], run)
+            self.assertEqual(command[command.index('--model')+1], model)
+            self.assertEqual(Path(command[command.index('--config')+1]), folder/'generated/runs'/run/'config.yaml')
 
     def test_niapu_stage_routes_without_gnn_or_post_evaluation(self):
         folder=self.folders[0];before=(folder/'config.yaml').read_bytes()
@@ -143,7 +160,7 @@ class PipelineFolderTests(unittest.TestCase):
         self.assertEqual(saved.corr_threshold,.33);self.assertEqual(saved.p_base,str(folder)+'/')
         self.assertEqual(saved.config_scope,'dataset_preprocessing')
         for stage in ['tune','train','xai','compare-predictions']:
-            self.assertEqual(len(self.invoke(stage,folder)),1)
+            self.assertEqual(len(self.invoke(stage,folder)),5 if stage == 'train' else 1)
 
     def test_preprocess_skips_only_completed_not_just_existing_folders(self):
         folder=self.folders[0];(folder/'preprocessed').mkdir()
@@ -171,12 +188,36 @@ class PipelineFolderTests(unittest.TestCase):
         self.assertTrue(all('--fresh' in command for command in self.invoke('tune')))
         self.assertNotIn('--fresh', self.invoke('tune',self.folders[0])[0])
 
-    def test_log_is_cleared_before_stage_preparation_failure(self):
-        folder=self.folders[0];logs=folder/'logs';logs.mkdir()
-        (logs/'train.log').write_text('stale success')
+    def test_training_preparation_does_not_create_shared_logs(self):
+        folder = self.folders[0]
         (folder/'config.yaml').unlink()
-        with self.assertRaises(FileNotFoundError):self.invoke('train',folder)
-        self.assertEqual((logs/'train.log').read_text(),'')
+        with self.assertRaises(FileNotFoundError):
+            self.invoke('train', folder)
+        self.assertFalse(list((folder/'generated/logs').glob('train*.log')))
+
+    def test_failed_training_keeps_attempt_logs_only(self):
+        folder = self.folders[0]
+        args = ['run_pipeline.py', '--stage', 'train', '--folder', str(folder), '--config', str(self.source)]
+        with patch.object(pipeline.sys, 'argv', args), patch.object(
+                pipeline.subprocess, 'run', return_value=SimpleNamespace(returncode=1)):
+            with self.assertRaisesRegex(SystemExit, 'train failed'):
+                pipeline.main()
+        runs = folder/'generated/runs'
+        attempt, = runs.glob('.run1-*')
+        self.assertTrue((attempt/'train.log').is_file())
+        self.assertTrue((attempt/'train.utc.log').is_file())
+        self.assertFalse((runs/'run1').exists())
+        self.assertFalse(list((folder/'generated/logs').iterdir()))
+
+    def test_accumulation_uses_generated_directly(self):
+        folder = self.folders[0]
+        self.invoke('accumulate', folder)
+        (folder/'evaluation').unlink()
+        self.invoke('accumulate', folder)
+        self.assertTrue((folder/'evaluation').samefile(folder/'generated/evaluation'))
+        for base in (folder, folder/'generated'):
+            self.assertFalse((base/'accumulated_results').exists())
+            self.assertFalse((base/'accumulated_results').is_symlink())
 
     def test_batch_comparison_removes_previous_results(self):
         for folder in self.folders:
@@ -276,9 +317,27 @@ class PipelineFolderTests(unittest.TestCase):
         before=set(self.root.iterdir())
         with patch.object(pipeline,'preprocessing_configs',side_effect=AssertionError('Training must not expand the grid')):
             commands=self.invoke('train',str(folder)+'/')
-        self.assertEqual(len(commands),1)
-        self.assertEqual(commands[0][commands[0].index('--config')+1],str(folder/'config.yaml'))
+        self.assertEqual(len(commands), 5)
+        self.assertFalse(list((folder/'generated/logs').iterdir()))
+        self.assertFalse(list((folder/'generated/runs').glob('.run*-*')))
+        for number, command in enumerate(commands, 1):
+            self.assertEqual(command[command.index('--config')+1], str(folder/'config.yaml'))
+            self.assertEqual(command[command.index('--training-run')+1], str(number))
+            archive = folder/'generated/runs'/f'run{number}'
+            self.assertFalse((archive/'reviewer').exists())
+            self.assertTrue((archive/'logs/train.utc.log').is_file())
+            saved = OmegaConf.load(archive/'config.yaml')
+            self.assertEqual(saved.SEED, 32 + 10 * (number - 1))
         self.assertEqual(set(self.root.iterdir()),before)
+
+    def test_xai_forwards_run_model_and_node_name(self):
+        argv=['run_pipeline.py','--stage','xai','--config',str(self.source),
+              '--folder',str(self.folders[0]),'--run','2','--model','GCN','--node-name','cg12345678_GENE']
+        with patch.object(pipeline.sys,'argv',argv), patch.object(pipeline.subprocess,'run',return_value=SimpleNamespace(returncode=0)) as execute:
+            pipeline.main()
+        command=execute.call_args.args[0]
+        for flag, value in [('--run','run2'),('--model','GCN'),('--node-name','cg12345678_GENE')]:
+            self.assertEqual(command[command.index(flag)+1],value)
 
     def test_xai_forwards_explicit_node_and_rn_group(self):
         argv=['run_pipeline.py','--stage','xai','--config',str(self.source),

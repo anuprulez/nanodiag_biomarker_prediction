@@ -8,6 +8,58 @@ from training_runs import archive_training_run, completed_runs
 
 
 class TrainingRunTests(unittest.TestCase):
+    def test_only_current_outputs_are_archived(self):
+        from training_runs import training_outputs
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            generated = folder/'generated'
+            custom = folder/'external'
+            for root in (generated, custom):
+                (root/'plots').mkdir(parents=True)
+                (root/'optuna').mkdir()
+                (root/'plots/old.pdf').write_text('old')
+                (root/'metrics.json').write_text('old')
+            cfg = OmegaConf.create(dict(model_type=['PNA'], p_generated_files=str(custom)))
+            log = folder/'train.log'
+            log.with_suffix('.utc.log').write_text('first UTC log')
+            log.write_text('training')
+            before = training_outputs(folder, cfg)
+            for root in (generated, custom):
+                (root/'plots/new.pdf').write_text('new')
+                (root/'metrics.json').write_text('updated')
+                (root/'optuna/study.db').write_text('tuning')
+            for name in ('runs', 'logs'):
+                (generated/name).mkdir()
+                (generated/name/'unrelated').write_text('exclude')
+            archive = archive_training_run(folder, cfg, log, before=before)/'generated'
+            for name in ('runs', 'logs'):
+                self.assertTrue((folder/name).samefile(generated/name))
+                self.assertFalse((archive/name).exists())
+            for root in (archive, archive/'custom/PNA'):
+                self.assertEqual((root/'metrics.json').read_text(), 'updated')
+                self.assertTrue((root/'plots/new.pdf').is_file())
+                self.assertFalse((root/'plots/old.pdf').exists())
+                self.assertFalse((root/'optuna').exists())
+            self.assertTrue((generated/'plots/old.pdf').is_file())
+
+    def test_training_seeds(self):
+        from training_runs import set_training_seeds, next_run_number
+        from train_gnn.model_settings import apply_model_settings
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(next_run_number(tmp), 1)
+            (Path(tmp)/'runs/run5').mkdir(parents=True)
+            self.assertEqual(next_run_number(tmp), 6)
+        for number, models in [(1, ['GCN', 'XGBoost']), (6, ['XGBoost', 'GCN']), (6, ['GCN'])]:
+            config = OmegaConf.create(dict(SEED=32, model_type=models,
+                model_overrides={'GCN': {'SEED': 999, 'hidden_dim': 64}}))
+            set_training_seeds(config, number)
+            gcn = apply_model_settings(config, 'GCN')
+            self.assertEqual(gcn.SEED, 32 + 10 * (number - 1))
+            self.assertEqual(gcn.graph_sampling_seed, 32)
+            self.assertEqual(gcn.hidden_dim, 64)
+            if 'XGBoost' in models:
+                self.assertEqual(apply_model_settings(config, 'XGBoost').SEED, gcn.SEED)
+
     def test_comparison_routes_saved_and_current_artifacts(self):
         from unittest.mock import patch
         from evaluation import run_comparisons as runner
@@ -17,12 +69,13 @@ class TrainingRunTests(unittest.TestCase):
             generated = folder/'generated'
             generated.mkdir()
             log = folder/'train.log'
+            log.with_suffix('.utc.log').write_text('first UTC log')
             log.write_text('train')
             cfg = OmegaConf.create(dict(config_scope='dataset', p_base=str(folder)+'/',
                 p_generated_files=str(generated)+'/', p_arrays=str(folder/'matrix.tsv'),
                 model_type=['PNA'], model_overrides={}))
             OmegaConf.save(cfg, folder/'config.yaml')
-            archive_training_run(folder, cfg, log)
+            archive_training_run(folder, cfg, log, before={})
             cwd = Path.cwd()
             try:
                 for flag in [[], ['--run', '1'], ['--run', 'run1']]:
@@ -31,7 +84,7 @@ class TrainingRunTests(unittest.TestCase):
                          patch('builtins.print') as printed:
                         runner.main()
                     command = printed.call_args_list[0].args[0]
-                    expected = folder/'runs/run1/generated' if flag else generated
+                    expected = folder/'generated/runs/run1/generated' if flag else generated
                     self.assertIn('--generated-dir '+str(expected), command)
                     expected_output = folder/'evaluation/run1' if flag else folder/'evaluation'
                     self.assertIn('--output '+str(expected_output)+' ', command)
@@ -73,22 +126,27 @@ class TrainingRunTests(unittest.TestCase):
             data = folder/'generated/data'
             data.mkdir(parents=True)
             log = folder/'train.log'
+            log.with_suffix('.utc.log').write_text('first UTC log')
             log.write_text('first training log')
             cfg = OmegaConf.create(dict(p_base=str(folder)+'/', model_type=['PNA'],
                                         p_generated_files=str(folder/'generated')+'/', n_edges=10, n_epo=3, dpi=72))
             for score, history in [(.5, [1., 2., 3.]), (.9, [3.])]:
                 (data/'all_metrics_PNA.json').write_text(json.dumps(dict(
-                    best_val_acc=score, te_acc=score, tr_loss=history)))
+                    best_val_acc=score, te_acc=score, tr_acc=[score]*len(history), val_acc=[score]*len(history), tr_loss=history)))
                 names = ['cg00000001_GENE_A', 'cg00000001_GENE_B',
                          'cg00000002_X' if score == .5 else 'cg00000003_Y']
                 (data/'pred_likely_pos_bc_PNA.csv').write_text(
                     'test_gene_names\tpred_labels\n' + ''.join(f'{name}\t2\n' for name in names))
-                archive_training_run(folder, cfg, log)
+                archive_training_run(folder, cfg, log, before={})
                 log.write_text('second training log')
+                log.with_suffix('.utc.log').write_text('second UTC log')
             self.assertEqual([p.name for p in completed_runs(folder)], ['run1', 'run2'])
-            self.assertEqual((folder/'runs/run1/logs/train.log').read_text(), 'first training log')
+            for n, label in [(1, 'first'), (2, 'second')]:
+                logs = folder/'generated/runs'/f'run{n}'/'logs'
+                self.assertEqual((logs/'train.utc.log').read_text(), f'{label} UTC log')
+                self.assertEqual((logs/'train.log').read_text(), f'{label} training log')
             output = plot_cumulative_runs(cfg)
-            self.assertEqual(output, folder/'accumulated_results')
+            self.assertEqual(output, folder/'generated')
             overlap = json.loads((output/'data/PNA_likely_positive_cpg_overlap.json').read_text())
             self.assertEqual(overlap['union_cpgs'], 3)
             self.assertEqual(overlap['common_to_all_runs'], 1)

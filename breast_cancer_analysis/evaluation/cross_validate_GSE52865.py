@@ -20,7 +20,7 @@ from post_evaluation_support.foundations import foundation_estimator
 
 
 def main():
-    source=ROOT/'data_corr_0.33_knn_n_3000_n_neg_10000/accumulated_results/post_evaluation/independent_feature_verification'
+    source=ROOT/'data_corr_0.33_knn_n_3000_n_neg_10000/generated/post_evaluation/independent_feature_verification'
     out=ROOT/'evaluation/independent_classification/GSE52865/cross_validation'
     out.mkdir(parents=True,exist_ok=True)
     plan=json.loads((source/'frozen_analysis_plan.json').read_text())

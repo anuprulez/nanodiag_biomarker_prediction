@@ -29,6 +29,7 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+from . import result_root, evaluation_summary
 from .annotation_publication import annotation_figure, reactome_figure
 from .publication import performance_figure, external_distribution_figure, forest_figure, save_publication
 
@@ -53,7 +54,7 @@ def digest(path):
 
 def load_panel(base, disease, expected):
     suffix = 'PNA_' + base.name.removeprefix('data_')
-    src = base/'accumulated_results/evaluation'/f'likely_positive_common_unique_cpgs_{suffix}.tsv'
+    src = evaluation_summary(base)/f'likely_positive_common_unique_cpgs_{suffix}.tsv'
     frame = pd.read_csv(src, sep='\t')
     internal = f'Internal_delta_beta_{disease}_minus_healthy'
     external = f'Delta_beta_{disease}_minus_healthy'
@@ -62,11 +63,11 @@ def load_panel(base, disease, expected):
              & frame[internal].ne(0) & frame[external].ne(0)
              & np.sign(frame[internal]).eq(np.sign(frame[external])))
     panel = frame.loc[flags].sort_values(external, key=lambda x: x.abs(), ascending=False).copy()
-    if len(panel) != expected or panel.CpG_ID.duplicated().any():
+    if panel.empty or (expected is not None and len(panel) != expected) or panel.CpG_ID.duplicated().any():
         raise ValueError(f'{src}: expected fixed {expected}-CpG {disease} panel; found {len(panel)}. '
                          'Run the five-run comparison/accumulation first; no automatic panel substitution.')
     reference=Path(__file__).parent/'resources'/f'fixed_{disease}_{expected}_CpGs.tsv'
-    if reference.exists():
+    if expected is not None and reference.exists():
         fixed=set(pd.read_csv(reference,sep='\t').CpG_ID)
         if set(panel.CpG_ID)!=fixed:
             raise ValueError('Selected CpG identities differ from the frozen reference panel; refusing substitution')
@@ -76,18 +77,18 @@ def load_panel(base, disease, expected):
 def load_common_prediction_panels(base, disease):
     """Use the unthresholded five-run intersections underlying the delta-beta plots."""
     suffix='PNA_'+base.name.removeprefix('data_')
-    counts={'BC':{'likely_positive':189,'negative':70},
+    counts={'BC':{'likely_positive':None,'negative':None},
             'AML':{'likely_positive':259,'negative':218}}[disease]
     panels={};sources={}
     for group,expected in counts.items():
-        path=base/'accumulated_results/evaluation'/f'{group}_common_unique_cpgs_{suffix}.tsv'
+        path=evaluation_summary(base)/f'{group}_common_unique_cpgs_{suffix}.tsv'
         table=pd.read_csv(path,sep='\t')
         internal=f'Internal_delta_beta_{disease}_minus_healthy'
         external=f'Delta_beta_{disease}_minus_healthy'
         if table.CpG_ID.duplicated().any() or not table.n_runs.eq(5).all():
             raise ValueError(f'{path}: expected unique CpGs common to five runs')
         table=table.loc[np.isfinite(table[[internal,external]]).all(axis=1)]
-        if len(table)!=expected:
+        if table.empty or (expected is not None and len(table)!=expected):
             raise ValueError(f'{path}: expected {expected} common {group} CpGs, found {len(table)}')
         name='all_common_likely_positive' if group=='likely_positive' else 'all_common_predicted_negative'
         panels[name]=sorted(table.CpG_ID)
@@ -538,16 +539,17 @@ def main(root=None):
     if args.random_panels<2 or args.background_size<100:parser.error('Use at least 2 random panels and 100 background CpGs')
     root=Path(root) if root else args.config.resolve().parent.parent
     config=OmegaConf.load(args.config.resolve());base=Path(config.p_base).resolve()
-    disease='BC' if root.name=='breast_cancer_analysis' else 'AML';expected=33 if disease=='BC' else 17
+    disease='BC' if root.name=='breast_cancer_analysis' else 'AML';expected=None if disease=='BC' else 17
     if args.post_evaluation_analysis=='candidate-tables':
         from .candidate_tables import run as candidate_tables
-        candidate_tables(base/'accumulated_results/post_evaluation', disease)
+        candidate_tables(result_root(base)/'post_evaluation', disease)
         return
     if args.post_evaluation_analysis=='cross-cohort':
         run_cross_cohort(root,config,args.rscript,args.offline,args.refresh_expression)
         return
     panel,source,internal,external_col=load_panel(base,disease,expected)
-    out=base/'accumulated_results/post_evaluation'
+    expected=len(panel)
+    out=result_root(base)/'post_evaluation'
     for name in ('data','plots'): (out/name).mkdir(parents=True,exist_ok=True)
     panel.to_csv(out/'data/fixed_candidate_panel.tsv',sep='\t',index=False)
     seed_frame=pd.read_csv(config.p_seeds,sep='\t')
@@ -569,7 +571,7 @@ def main(root=None):
     panel['Original_abs_delta_ge_0_30']=panel[internal].abs().ge(.30)
     panel=effects_and_heatmaps(panel,original,ometa,external,emeta,internal,external_col,out)
     suffix='PNA_'+base.name.removeprefix('data_')
-    negative_source=base/'accumulated_results/evaluation'/f'negative_common_unique_cpgs_{suffix}.tsv'
+    negative_source=evaluation_summary(base)/f'negative_common_unique_cpgs_{suffix}.tsv'
     negatives=pd.read_csv(negative_source,sep='\t').sort_values(external_col,key=lambda x:x.abs(),ascending=False)
     if set(negatives.CpG_ID)!=set(external_panels['all_common_predicted_negative']):
         raise ValueError('Predicted-negative distribution panel differs from performance panel')

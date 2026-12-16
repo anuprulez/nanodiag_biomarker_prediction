@@ -8,12 +8,15 @@ import tempfile
 from omegaconf import OmegaConf
 
 
-def prepare_run_layout(dataset):
+def prepare_run_layout(dataset, *, include_results=False):
     """Keep live logs and archives under generated, with legacy relative links."""
     dataset = Path(dataset)
     generated = dataset/'generated'
     generated.mkdir(parents=True, exist_ok=True)
-    for name in ('logs', 'runs'):
+    names = ['logs', 'runs']
+    if include_results:
+        names.append('evaluation')
+    for name in names:
         old, new = dataset/name, generated/name
         if new.is_symlink() or (new.exists() and not new.is_dir()):
             raise ValueError(f'Unexpected output path: {new}')
@@ -75,7 +78,10 @@ def training_outputs(folder, config, models=None):
     files = {}
     for source, prefix in roots:
         for directory, dirs, names in os.walk(source):
-            excluded = {'logs', 'runs', 'optuna', 'evaluation', 'accumulate_result', 'accumulate_results', 'accumulated_results'}
+            excluded = {'.accumulate_cache', 'logs', 'runs', 'optuna', 'umap', 'xai', 'evaluation', 'evaluation_summary', 'post_evaluation', 'niapu_comparison',
+                        'bc_genomic_context', 'consensus_delta_beta', 'external_classification', 'external_delta_beta',
+                        'external_gene_expression_comparision', 'independent_classification_gse52865',
+                        'models_vs_metrics_mean_std', 'pna_cpg_overlap', 'probe_degree_by_soft_label', 'training_validation_accuracy', 'accumulate_result', 'accumulate_results', 'accumulated_results'}
             dirs[:] = [name for name in dirs if name.lower() not in excluded]
             for name in names:
                 path = Path(directory)/name

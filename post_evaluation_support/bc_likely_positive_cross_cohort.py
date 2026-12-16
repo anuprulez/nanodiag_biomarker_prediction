@@ -11,7 +11,7 @@ from .bc_cross_cohort_comparison import statistics
 
 def main(base):
     base=Path(base);disease=base.parents[3];dataset=base.parents[2]
-    source=dataset/'accumulated_results/evaluation'/('likely_positive_common_unique_cpgs_PNA_'+dataset.name.removeprefix('data_')+'.tsv')
+    source=dataset/'generated/evaluation_summary'/('likely_positive_common_unique_cpgs_PNA_'+dataset.name.removeprefix('data_')+'.tsv')
     panel=pd.read_csv(source,sep='\t')
     assert len(panel)==189 and panel.CpG_ID.is_unique and panel.n_runs.eq(5).all()
     assert np.isfinite(panel[['Internal_delta_beta_BC_minus_healthy','Delta_beta_BC_minus_healthy']]).all().all()

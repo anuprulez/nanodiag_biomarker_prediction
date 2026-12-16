@@ -20,7 +20,7 @@ from post_evaluation_support.candidate_comparison import MODELS
 
 
 def main():
-    parent = ROOT/'data_corr_0.33_knn_n_3000_n_neg_10000/accumulated_results/post_evaluation'
+    parent = ROOT/'data_corr_0.33_knn_n_3000_n_neg_10000/generated/post_evaluation'
     out = ROOT/'evaluation/independent_classification/GSE52865'
     original_path = parent/'data/classifier_patient_predictions.tsv'
     independent_path = parent/'independent_feature_verification/data/patient_predictions.tsv'

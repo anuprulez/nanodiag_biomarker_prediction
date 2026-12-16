@@ -15,6 +15,47 @@ COHORTS = [('original_patient_CV', 'Original cohort', '#0072B2'),
 MODELS = [('Random Forest', 'Random Forest'),
           ('XGBoost', 'XGBoost'), ('TabPFN3', 'TabPFN'), ('TabICLv2', 'TabICL')]
 
+def cohort_confusion_figure(predictions, disease, title):
+    # Original layout: cohort panels A/B in rows, four models in columns.
+    fig, axes = plt.subplots(2, len(MODELS), figsize=(17, 10.5))
+    fig.subplots_adjust(left=.085, right=.90, bottom=.12, top=.83,
+                        wspace=.90, hspace=.95)
+    for row, (cohort, cohort_label, color) in enumerate(COHORTS):
+        cmap = LinearSegmentedColormap.from_list(cohort, ['#ffffff', color])
+        for col, (model, label) in enumerate(MODELS):
+            frame = predictions.loc[predictions.model.eq(model) & predictions.cohort.eq(cohort)]
+            matrix = confusion_matrix(frame.label, frame.predicted_label_at_0_5, labels=[0,1])
+            fractions = matrix / matrix.sum(axis=1, keepdims=True)
+            ax = axes[row,col]
+            image = ax.imshow(fractions, cmap=cmap, vmin=0, vmax=1)
+            for i in range(2):
+                for j in range(2):
+                    ax.text(j,i,f'{matrix[i,j]:,}\n({fractions[i,j]:.1%})',
+                            ha='center',va='center',fontsize=15.5,
+                            color='white' if fractions[i,j]>.6 else '#202020')
+            labels = ['Healthy', 'Breast cancer' if disease=='BC' else 'AML']
+            ax.set_xticks([0,1],labels); ax.set_yticks([0,1],labels)
+            ax.set_xlabel('Predicted class', fontsize=17, labelpad=8)
+            ax.set_ylabel('Ground truth', fontsize=17, labelpad=8)
+            ax.set_title(label, fontsize=20, pad=13)
+            ax.tick_params(length=0,labelsize=14,pad=6)
+            ax.tick_params(axis='x', labelrotation=25)
+            for spine in ax.spines.values(): spine.set_visible(False)
+        fig.canvas.draw()
+        box = axes[row,-1].get_position()
+        heading = ('A  Original cohort: five-fold cross-validation' if row == 0 else
+                   'B  Train on original cohort, predict on external cohort')
+        fig.text(.50, box.y1+.075, heading,ha='center',fontsize=20)
+        color_axis = fig.add_axes([.935, box.y0, .012, box.height])
+        colorbar = fig.colorbar(image, cax=color_axis, ticks=[0,.5,1])
+        colorbar.ax.set_yticklabels(['0%', '50%', '100%'])
+        colorbar.set_label('Within-class percentage', fontsize=15, labelpad=10)
+        colorbar.ax.tick_params(labelsize=13, length=3)
+        colorbar.outline.set_visible(False)
+    fig.suptitle(title, fontsize=25,y=.995)
+    return fig
+
+
 def render_candidate_comparison(out, disease, comparison_label=None):
     out = Path(out)
     predictions = pd.read_csv(out/'data/classifier_patient_predictions.tsv', sep='\t')
@@ -79,43 +120,7 @@ def render_candidate_comparison(out, disease, comparison_label=None):
             fig.suptitle(title + (' | Precision–recall curve' if kind == 'PRC' else ' | ROC curve'), fontsize=23)
             fig.tight_layout(rect=(0,0,1,.96), h_pad=2, w_pad=2)
             figures.append((f'candidate_cohort_{kind}', fig))
-        # Original layout: cohort panels A/B in rows, four models in columns.
-        fig, axes = plt.subplots(2, len(MODELS), figsize=(17, 10.5))
-        fig.subplots_adjust(left=.085, right=.90, bottom=.12, top=.83,
-                            wspace=.90, hspace=.95)
-        for row, (cohort, cohort_label, color) in enumerate(COHORTS):
-            cmap = LinearSegmentedColormap.from_list(cohort, ['#ffffff', color])
-            for col, (model, label) in enumerate(MODELS):
-                frame = predictions.loc[predictions.model.eq(model) & predictions.cohort.eq(cohort)]
-                matrix = confusion_matrix(frame.label, frame.predicted_label_at_0_5, labels=[0,1])
-                fractions = matrix / matrix.sum(axis=1, keepdims=True)
-                ax = axes[row,col]
-                image = ax.imshow(fractions, cmap=cmap, vmin=0, vmax=1)
-                for i in range(2):
-                    for j in range(2):
-                        ax.text(j,i,f'{matrix[i,j]:,}\n({fractions[i,j]:.1%})',
-                                ha='center',va='center',fontsize=15.5,
-                                color='white' if fractions[i,j]>.6 else '#202020')
-                labels = ['Healthy', 'Breast cancer' if disease=='BC' else 'AML']
-                ax.set_xticks([0,1],labels); ax.set_yticks([0,1],labels)
-                ax.set_xlabel('Predicted class', fontsize=17, labelpad=8)
-                ax.set_ylabel('Ground truth', fontsize=17, labelpad=8)
-                ax.set_title(label, fontsize=20, pad=13)
-                ax.tick_params(length=0,labelsize=14,pad=6)
-                ax.tick_params(axis='x', labelrotation=25)
-                for spine in ax.spines.values(): spine.set_visible(False)
-            fig.canvas.draw()
-            box = axes[row,-1].get_position()
-            heading = ('A  Original cohort: five-fold cross-validation' if row == 0 else
-                       'B  Train on original cohort, predict on external cohort')
-            fig.text(.50, box.y1+.075, heading,ha='center',fontsize=20)
-            color_axis = fig.add_axes([.935, box.y0, .012, box.height])
-            colorbar = fig.colorbar(image, cax=color_axis, ticks=[0,.5,1])
-            colorbar.ax.set_yticklabels(['0%', '50%', '100%'])
-            colorbar.set_label('Within-class percentage', fontsize=15, labelpad=10)
-            colorbar.ax.tick_params(labelsize=13, length=3)
-            colorbar.outline.set_visible(False)
-        fig.suptitle(title, fontsize=25,y=.995)
+        fig = cohort_confusion_figure(predictions, disease, title)
         figures.append(('candidate_cohort_confusion_matrices',fig))
         with PdfPages(out/'candidate_cohort_comparison.pdf') as pdf:
             for stem, fig in figures:

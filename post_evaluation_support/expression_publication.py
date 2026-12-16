@@ -28,11 +28,12 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def inputs(out,disease):
+def inputs(out,disease, count=None):
     base=out/'methylation_expression';cross=base/'cross_cohort_comparison/data'
-    bc=disease=='BC';n=33 if bc else 17
+    bc=disease=='BC'
     ann=pd.read_csv(out/'data/candidate_genomic_annotation.tsv',sep='\t').set_index('CpG_ID')
-    effects=pd.read_csv(cross/('all_33_cross_cohort_CpGs.tsv' if bc else 'all_17_cross_cohort_CpGs.tsv'),sep='\t').set_index('CpG_ID')
+    n=(count or len(ann)) if bc else 17
+    effects=pd.read_csv(cross/(f'all_{n}_cross_cohort_CpGs.tsv' if bc else 'all_17_cross_cohort_CpGs.tsv'),sep='\t').set_index('CpG_ID')
     effects=effects.rename(columns={'GSE66695_delta_beta':'methylation_delta_beta','TCGA_BRCA_log2FC':'expression_log2FC'})
     assert len(ann)==n and ann.index.is_unique and set(ann.index)==set(effects.index)
     ann=ann.loc[effects.index].copy()
@@ -263,7 +264,7 @@ python -m post_evaluation_support.expression_publication --out {source} --diseas
         individual_exports.append(target)
     exports.extend(individual_exports)
     inputs_list=[source/'data/candidate_genomic_annotation.tsv',
-                 source/'methylation_expression/cross_cohort_comparison/data'/('all_33_cross_cohort_CpGs.tsv' if disease=='BC' else 'all_17_cross_cohort_CpGs.tsv'),
+                 source/'methylation_expression/cross_cohort_comparison/data'/(f'all_{len(ann)}_cross_cohort_CpGs.tsv' if disease=='BC' else 'all_17_cross_cohort_CpGs.tsv'),
                  source/'methylation_expression/cross_cohort_comparison/data'/('gene_level_cross_cohort_results.tsv' if disease=='BC' else 'all_CpG_gene_expression_results.tsv'),
                  *[source/'data'/f'{cohort}_{kind}' for cohort in ['original','external'] for kind in ['candidate_beta.tsv.gz','patient_annotations.tsv']]]
     manifest=dict(status='complete',disease=disease,n_CpGs=len(ann),expression_CpGs=int(effects.expression_log2FC.notna().sum()),

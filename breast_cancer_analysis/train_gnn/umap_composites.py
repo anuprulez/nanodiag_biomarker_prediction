@@ -156,7 +156,7 @@ def main():
     args = parser.parse_args()
     runs = [p for p in (args.dataset/'runs').glob('run*')
             if p.is_dir() and p.name[3:].isdigit()]
-    for path in plot_umap_run_composites(runs, args.dataset/'accumulated_results', args.dpi):
+    for path in plot_umap_run_composites(runs, args.dataset/'generated', args.dpi):
         print(path)
 
 

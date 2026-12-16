@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 ROOT=Path(__file__).resolve().parents[1]
-BASE=ROOT/'breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/accumulated_results/post_evaluation/methylation_expression'
+BASE=ROOT/'breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/post_evaluation/methylation_expression'
 OUT=BASE/'robust_followup';SRC=OUT/'source'
 URLS={'refGene.hg19.txt.gz':'https://hgdownload.soe.ucsc.edu/goldenPath/hg19/database/refGene.txt.gz',
       'HGNC_complete_set.tsv':'https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt',

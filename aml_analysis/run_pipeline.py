@@ -193,7 +193,8 @@ def main():
         stages = ('train',) * 5
     for folder in folders:
         if not args.dry_run:
-            prepare_run_layout(folder)
+            prepare_run_layout(folder, include_results=any(
+                stage in ('compare-predictions', 'accumulate', 'post-evaluation') for stage in stages))
             logs = folder/'generated'/'logs'
         for iteration, stage in enumerate(stages):
             # Training logs belong to the individual run, including failed attempts.
@@ -250,7 +251,7 @@ def main():
                     extra+=['--model','PNA','--xai-group',args.xai_group,'--top-k',str(args.top_k)]
                     if args.node_id is not None:extra+=['--node-id',str(args.node_id)]
                 if stage in ('compare-predictions','accumulate') and args.models:extra+=['--models',*args.models]
-                if stage=='compare-predictions' and not args.dry_run:(folder/'evaluation').mkdir(exist_ok=True)
+                if stage=='compare-predictions' and not args.dry_run:(folder/'generated/evaluation').mkdir(exist_ok=True)
             command=[sys.executable,'-u',str(HERE/SCRIPTS[stage]),'--config',str(config_path),*extra]
             print(' '.join(command),flush=True)
             if args.dry_run:continue

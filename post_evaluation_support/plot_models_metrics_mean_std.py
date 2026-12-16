@@ -19,15 +19,29 @@ METRICS = {
 
 
 def create(disease, title):
+    import sys
+    sys.path.insert(0, str(ROOT))
+    from reviewer_records import aggregation_snapshot
     base = ROOT / disease / CONFIG
-    old = base / 'accumulated_results'
-    models = json.loads((base / 'runs/run1/run.json').read_text())['models']
+    runs = [base / 'runs' / f'run{i}' for i in range(1, 6)]
+    with aggregation_snapshot(base, 'models_vs_metrics', runs, output=base/'generated' if disease == 'breast_cancer_analysis' else None):
+        render(disease, title)
+
+
+def render(disease, title, *, base=None, runs=None, models=None):
+    base = Path(base) if base is not None else ROOT / disease / CONFIG
+    runs = list(runs or [base / 'runs' / f'run{i}' for i in range(1, 6)])
+    if len(runs) != 5:
+        raise ValueError('The sample SD heatmap needs five completed runs')
+    old = base / 'generated'
+    if disease != 'breast_cancer_analysis':
+        old = old / 'accumulated_results'
+    models = list(models or json.loads((runs[0] / 'run.json').read_text())['models'])
     output = old / 'models_vs_metrics_mean_std'
     (output / 'data').mkdir(parents=True, exist_ok=True)
     (output / 'plots').mkdir(exist_ok=True)
     rows, sources = [], []
-    for run_id in range(1, 6):
-        run = base / 'runs' / f'run{run_id}'
+    for run in runs:
         manifest = json.loads((run / 'run.json').read_text())
         for model in models:
             assert model in manifest['models'], (run, model)
@@ -35,22 +49,23 @@ def create(disease, title):
             assert len(paths) == 1, (run, model, paths)
             path = paths[0]
             values = json.loads(path.read_text())
-            sources.append(dict(path=str(path.relative_to(ROOT)), sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
+            sources.append(dict(path=str(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path), sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
             for metric in METRICS:
                 value = values[metric]
                 if isinstance(value, list):
                     value = value[-1]
                 value = float(value)
                 assert np.isfinite(value) and 0 <= value <= 1, (path, metric, value)
-                rows.append(dict(model=model, run=f'run{run_id}', metric=metric, value=value))
+                rows.append(dict(model=model, run=run.name, metric=metric, value=value))
     frame = pd.DataFrame(rows)
     assert not frame.duplicated(['model', 'run', 'metric']).any()
     summary = frame.groupby(['model', 'metric'], sort=False).value.agg(mean='mean', std='std', n_runs='count').reset_index()
     assert summary.n_runs.eq(5).all()
     # Verify that the new means reproduce the existing heatmap's run-level data.
     existing = pd.read_csv(old / 'data/accuracy_metrics_by_run.csv')
+    existing = existing[existing.model.isin(models)]
     check = frame.merge(existing, on=['model', 'run', 'metric'], suffixes=('_new', '_old'), validate='one_to_one')
-    assert len(check) == len(existing)
+    assert len(check) == len(existing) == len(frame)
     assert len(frame) == len(models) * 5 * len(METRICS)
     np.testing.assert_allclose(check.value_new, check.value_old, atol=1e-14, rtol=0)
     frame.to_csv(output / 'data/metrics_by_run.tsv', sep='\t', index=False)
@@ -72,7 +87,7 @@ def create(disease, title):
     ax.set_yticks(np.arange(-.5, len(models), 1), minor=True)
     ax.grid(which='minor', color='white', linewidth=.8)
     ax.tick_params(which='minor', bottom=False, left=False)
-    ax.set_title(f'{title}: Models vs metrics\nMean ± SD across 5 runs', fontsize=27, pad=22)
+    ax.set_title(f'{title}: Models vs metrics\nMean ± sample SD across 5 runs', fontsize=27, pad=22)
     fig.colorbar(im, ax=ax, label='Mean metric score', fraction=.035, pad=.025)
     fig.tight_layout()
     save(fig, output, 'Models_vs_metrics_mean_std')

@@ -3,7 +3,6 @@
 from pathlib import Path
 import hashlib
 import json
-import shutil
 import sys
 import matplotlib
 matplotlib.use('Agg')
@@ -12,24 +11,27 @@ from matplotlib.colors import LinearSegmentedColormap
 import numpy as np
 import pandas as pd
 from sklearn.metrics import confusion_matrix
-from pypdf import PdfReader, PdfWriter
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent))
 from post_evaluation_support.publication import STYLE, save_publication
 from post_evaluation_support.candidate_comparison import MODELS
 
 
-def main():
-    parent = ROOT/'data_corr_0.33_knn_n_3000_n_neg_10000/accumulated_results/post_evaluation'
-    out = ROOT/'evaluation/independent_classification/GSE52865'
-    original_path = parent/'data/classifier_patient_predictions.tsv'
-    independent_path = parent/'independent_feature_verification/data/patient_predictions.tsv'
-    previous = pd.read_csv(original_path, sep='\t')
+SOURCE = ROOT/'evaluation/independent_classification/GSE52865'
+
+
+def render_independent(out, source=SOURCE, count=33):
+    data = out/'data'
+    data.mkdir(parents=True, exist_ok=True)
+    independent_path = source/'patient_predictions.tsv'
+    cv_path = source/'cross_validation/out_of_fold_predictions.tsv'
     independent = pd.read_csv(independent_path, sep='\t')
-    assert set(independent.series) == {'GSE52865'}
+    if set(independent.series) != {'GSE52865'}:
+        raise ValueError('Unexpected independent cohort')
     independent['cohort'] = 'independent_GSE52865'
-    cv_predictions = pd.read_csv(out/'cross_validation/out_of_fold_predictions.tsv', sep='\t')
-    predictions = pd.concat([previous, independent, cv_predictions], ignore_index=True)
+    cv_predictions = pd.read_csv(cv_path, sep='\t')
+    predictions = pd.concat([independent, cv_predictions], ignore_index=True)
+    reference = None
     predictions = predictions.loc[predictions.panel.eq('candidates_only') & predictions.model.isin([m for m,_ in MODELS])]
     cohorts = [('independent_GSE52865', 'A  Train on original cohort, predict on independent GSE52865', '#009E73'),
                ('GSE52865_patient_CV', 'B  Independent GSE52865: five-fold cross-validation', '#7B2CBF')]
@@ -43,10 +45,15 @@ def main():
             cmap = LinearSegmentedColormap.from_list(cohort,['#ffffff',color])
             for col,(model,label) in enumerate(MODELS):
                 frame = predictions.loc[predictions.model.eq(model) & predictions.cohort.eq(cohort)]
-                assert len(frame) and not frame.sample_id.duplicated().any()
-                assert np.array_equal(frame.predicted_label_at_0_5, (frame.probability >= .5).astype(int))
-                if cohort in {'independent_GSE52865', 'GSE52865_patient_CV'}:
-                    assert len(frame) == 57 and frame.label.sum() == 40
+                labels_by_id = frame.set_index('sample_id').label.sort_index()
+                if (len(frame) != 57 or frame.sample_id.duplicated().any()
+                        or frame.label.value_counts().to_dict() != {1:40, 0:17}
+                        or not frame.probability.between(0, 1).all()
+                        or not np.array_equal(frame.predicted_label_at_0_5, frame.probability >= .5)
+                        or (reference is not None and not reference.equals(labels_by_id))
+                        or (row == 1 and set(frame.fold) != set(range(1, 6)))):
+                    raise ValueError(f'Invalid GSE52865 predictions for {model} in {cohort}')
+                reference = labels_by_id
                 matrix = confusion_matrix(frame.label,frame.predicted_label_at_0_5,labels=[0,1])
                 fractions = matrix/matrix.sum(axis=1,keepdims=True)
                 ax = axes[row,col]
@@ -73,14 +80,15 @@ def main():
             colorbar.set_label('Within-class percentage',fontsize=15,labelpad=10)
             colorbar.ax.tick_params(labelsize=13,length=3)
             colorbar.outline.set_visible(False)
-        fig.suptitle('Breast cancer: 33 candidate CpGs',fontsize=25,y=.98)
+        fig.suptitle(f'Breast cancer: {count} candidate CpGs',fontsize=25,y=.98)
         save_publication(fig,out,'GSE52865_parts_C_D_confusion_matrices')
-    pd.DataFrame(records).to_csv(out/'GSE52865_parts_C_D_confusion_counts.tsv',sep='\t',index=False)
-    manifest = dict(title='Breast cancer: 33 candidate CpGs',panels={letter:heading for letter,(_,heading,_) in zip('AB',cohorts)},
-                    sources={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in [original_path,independent_path,out/'cross_validation/out_of_fold_predictions.tsv']},
-                    n_features=33,threshold=.5,procedure='A reuses original-trained predictions; B uses stratified five-fold out-of-fold GSE52865 predictions with fixed features/settings, training-only imputation and no threshold tuning')
-    (out/'GSE52865_parts_C_D_manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+    predictions.to_csv(data/'predictions.tsv', sep='\t', index=False)
+    pd.DataFrame(records).to_csv(data/'GSE52865_parts_C_D_confusion_counts.tsv',sep='\t',index=False)
+    manifest = dict(title=f'Breast cancer: {count} candidate CpGs',panels={letter:heading for letter,(_,heading,_) in zip('AB',cohorts)},
+                    sources={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in [independent_path, cv_path]},
+                    n_features=count,threshold=.5,procedure='A reuses original-trained predictions; B uses stratified five-fold out-of-fold GSE52865 predictions with fixed features/settings, training-only imputation and no threshold tuning')
+    (data/'GSE52865_parts_C_D_manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     print(out/'plots/GSE52865_parts_C_D_confusion_matrices.pdf')
     print('Verified 8 confusion matrices; panels A and B each contain 57 specimens per model.')
 
-if __name__ == '__main__':main()
+if __name__ == '__main__':render_independent(SOURCE)

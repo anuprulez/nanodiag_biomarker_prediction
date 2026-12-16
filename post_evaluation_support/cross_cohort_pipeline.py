@@ -3,6 +3,7 @@ from pathlib import Path
 import argparse,json,subprocess
 import numpy as np
 import pandas as pd
+from . import result_root
 from .expression_resources import download,platform_table,rscript_path,digest,HGNC_URL
 
 HERE=Path(__file__).resolve().parent
@@ -18,7 +19,7 @@ def add_arguments(parser):
 def prepare_fixed_inputs(root,config,out,offline=False):
     from .analysis import load_panel,read_original,original_metadata
     disease='BC' if root.name=='breast_cancer_analysis' else 'AML'
-    panel,_,internal,_=load_panel(Path(config.p_base),disease,33 if disease=='BC' else 17)
+    panel,_,internal,_=load_panel(Path(config.p_base),disease,None if disease=='BC' else 17)
     (out/'data').mkdir(parents=True,exist_ok=True)
     fixed=out/'data/fixed_candidate_panel.tsv'
     if fixed.exists():
@@ -67,34 +68,51 @@ def cached_step(name,inputs,outputs,stamp,action,refresh=False):
     return 'executed'
 
 
+def bc_expression_figures(out, executable=None, offline=False, refresh=False, expected=None):
+    """Fit and validate the cross-cohort figure from prepared fixed-panel inputs."""
+    base = Path(out)/'methylation_expression'
+    steps = {}
+    from .fetch_bc_expression import main as fetch
+    from .fetch_bc_expression_genome import main as genome
+    from .bc_direction_concordance import main as concordance
+    from .bc_cross_cohort_comparison import main as plot
+    if expected is None or not (base/'data/sample_metadata.tsv').exists() or refresh:
+        fetch(base,offline)
+    source=base/'direction_concordance/source';data=base/'direction_concordance/data'
+    source.mkdir(parents=True,exist_ok=True);data.mkdir(parents=True,exist_ok=True)
+    fields=sorted(set(json.loads((base/'source/expression_fields.json').read_text()))-{'sampleID'})
+    # Cached JSON chunks are also inputs: editing/removing them invalidates the matrix.
+    query_inputs=[source/f'expression_genome_{i:05d}.json' for i in range(0,len(fields),1000)]
+    matrix=data/'expression_genome.tsv.gz'
+    inputs=[base/'data/sample_metadata.tsv',base/'source/expression_fields.json',HERE/'fetch_bc_expression_genome.py',HERE/'expression_resources.py']
+    if all(p.exists() for p in query_inputs):inputs+=query_inputs
+    steps['genome']=cached_step('BC genome-wide expression',inputs,[matrix],source/'genome_cache.json',lambda:genome(base,offline),refresh)
+    de=[data/f'all_genes_{model}_limma.tsv' for model in ['paired','blocked']]
+    steps['limma']=cached_step('BC paired and patient-blocked limma',[matrix,base/'data/sample_metadata.tsv',HERE/'bc_differential_expression.R'],
+                              [*de,data/'limma_methods.txt'],source/'limma_cache.json',
+                              lambda:subprocess.run([executable or rscript_path(),str(HERE/'bc_differential_expression.R'),str(base)],check=True),refresh)
+    if expected is None:
+        concordance(base);plot(base)
+    else:
+        concordance(base, candidate_only=True)
+        plot(base, candidate_only=True)
+    from .validate_bc_cross_cohort import main as validate
+    if expected is None:
+        validate(out)
+    else:
+        validate(out, expected)
+    return steps
+
+
 def _run(root,config,rscript=None,offline=False,refresh=False):
-    root=Path(root).resolve();out=Path(config.p_base).resolve()/'accumulated_results/post_evaluation'
+    root=Path(root).resolve();out=result_root(Path(config.p_base).resolve())/'post_evaluation'
     executable=rscript_path(rscript)
     disease=prepare_fixed_inputs(root,config,out,offline)
     base=out/'methylation_expression';steps={};(base/'source').mkdir(parents=True,exist_ok=True)
     print(f'{disease}: cross-cohort download-to-plot analysis -> {base}',flush=True)
     if disease=='BC':
-        from .fetch_bc_expression import main as fetch
-        from .fetch_bc_expression_genome import main as genome
-        from .bc_direction_concordance import main as concordance
-        from .bc_cross_cohort_comparison import main as plot
-        fetch(base,offline)
-        source=base/'direction_concordance/source';data=base/'direction_concordance/data'
-        source.mkdir(parents=True,exist_ok=True);data.mkdir(parents=True,exist_ok=True)
-        fields=sorted(set(json.loads((base/'source/expression_fields.json').read_text()))-{'sampleID'})
-        # Cached JSON chunks are also inputs: editing/removing them invalidates the matrix.
-        query_inputs=[source/f'expression_genome_{i:05d}.json' for i in range(0,len(fields),1000)]
-        matrix=data/'expression_genome.tsv.gz'
-        inputs=[base/'data/sample_metadata.tsv',base/'source/expression_fields.json',HERE/'fetch_bc_expression_genome.py',HERE/'expression_resources.py']
-        if all(p.exists() for p in query_inputs):inputs+=query_inputs
-        steps['genome']=cached_step('BC genome-wide expression',inputs,[matrix],source/'genome_cache.json',lambda:genome(base,offline),refresh)
-        de=[data/f'all_genes_{model}_limma.tsv' for model in ['paired','blocked']]
-        steps['limma']=cached_step('BC paired and patient-blocked limma',[matrix,base/'data/sample_metadata.tsv',HERE/'bc_differential_expression.R'],
-                                  [*de,data/'limma_methods.txt'],source/'limma_cache.json',
-                                  lambda:subprocess.run([executable,str(HERE/'bc_differential_expression.R'),str(base)],check=True),refresh)
-        concordance(base);plot(base)
-        from .validate_bc_cross_cohort import main as validate
-        validate(out)
+        expected = pd.read_csv(out/'data/fixed_candidate_panel.tsv', sep='\t').CpG_ID.tolist()
+        steps.update(bc_expression_figures(out, executable, offline, refresh, expected=expected))
         figure=base/'cross_cohort_comparison/plots/GSE66695_delta_beta_vs_TCGA_expression_log2FC'
     else:
         from .aml_cross_cohort_comparison import main as plot,prepare_expression,symbol_mapper
@@ -134,7 +152,7 @@ def _run(root,config,rscript=None,offline=False,refresh=False):
 
 
 def run(root,config,rscript=None,offline=False,refresh=False):
-    status=Path(config.p_base).resolve()/'accumulated_results/post_evaluation/methylation_expression/pipeline_manifest.json'
+    status=result_root(Path(config.p_base).resolve())/'post_evaluation/methylation_expression/pipeline_manifest.json'
     status.parent.mkdir(parents=True,exist_ok=True)
     status.write_text(json.dumps({'status':'running','stage':'post-evaluation'}))
     try:

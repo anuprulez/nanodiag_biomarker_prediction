@@ -19,6 +19,7 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import make_pipeline
 from xgboost import XGBClassifier
 
+from . import result_root
 from .analysis import (RANDOM_SEED, CAUTION, estimator, score, bootstrap_metrics,
                        original_metadata, digest)
 from .publication import STYLE, save_publication
@@ -411,7 +412,7 @@ def main(root):
     parser.add_argument('--config',type=Path,required=True)
     parser.add_argument('--inverse-class-weighting',action='store_true',help='Training-only N/(2*n_class) weights; save a separate inverse_class_weighted analysis')
     args=parser.parse_args();config=OmegaConf.load(args.config)
-    base=Path(config.p_base).resolve();out=base/'accumulated_results/post_evaluation'
+    base=Path(config.p_base).resolve();out=result_root(base)/'post_evaluation'
     stamp=json.loads((out/'cache/fingerprint.json').read_text())
     for path,size,mtime in stamp['inputs']['files']:
         p=Path(path)

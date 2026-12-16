@@ -1,7 +1,7 @@
 # Breast cancer analysis
 
 Pipeline for methylation-based CpG prediction, explanation and cohort follow-up.
-Run commands from `breast_cancer_analysis/` in the project environment. Relative dataset
+Unless a section specifies the repository root, run commands from `breast_cancer_analysis/` in the project environment. Relative dataset
 folders are resolved under this directory; absolute paths are also accepted.
 
 ## Commands
@@ -65,15 +65,17 @@ python evaluation/evaluate_datasets.py
 python evaluation/validate_results.py
 ```
 
+Run the XAI examples from the repository root. Choose one command.
+
 With no XAI options the pipeline explains the highest-probability likely-positive
 PNA node in the latest completed run. If no archives exist it uses current outputs.
 
 ```bash
-python run_pipeline.py --stage xai --folder "$dataset_folder"
-python run_pipeline.py --stage xai --folder "$dataset_folder" --run 1 --model PNA --node-id 9653
-python run_pipeline.py --stage xai --folder "$dataset_folder" --run run1 --model PNA --node-name cg08922032_C15orf2
-python run_pipeline.py --stage xai --folder "$dataset_folder" --run 2 --model GCN --node-id 10211 --xai-group RN
-python run_pipeline.py --stage xai --folder "$dataset_folder" --run 1 --model PNA --xai-group LP --top-k 5
+python breast_cancer_analysis/run_pipeline.py --stage xai --folder data_corr_0.33_knn_n_3000_n_neg_10000
+python breast_cancer_analysis/run_pipeline.py --stage xai --folder data_corr_0.33_knn_n_3000_n_neg_10000 --run 1 --model PNA --node-id 9653
+python breast_cancer_analysis/run_pipeline.py --stage xai --folder data_corr_0.33_knn_n_3000_n_neg_10000 --run 1 --model PNA --node-name cg08922032_C15orf2
+python breast_cancer_analysis/run_pipeline.py --stage xai --folder data_corr_0.33_knn_n_3000_n_neg_10000 --run 2 --model GCN --node-id 10211 --xai-group RN
+python breast_cancer_analysis/run_pipeline.py --stage xai --folder data_corr_0.33_knn_n_3000_n_neg_10000 --run 1 --model PNA --xai-group LP --top-k 5
 ```
 
 Choose one archived GNN from PNA, GCN, GraphSAGE, GATv2 and GraphTransformer.
@@ -96,8 +98,10 @@ tables. Repeating the same selection updates its plots.
 
 ### UMAP comparison for one archived GNN
 
+Run this command from the repository root.
+
 ```bash
-python run_pipeline.py --stage umap --folder "$dataset_folder" --run 1 --model PNA
+python breast_cancer_analysis/run_pipeline.py --stage umap --folder data_corr_0.33_knn_n_3000_n_neg_10000 --run 1 --model PNA
 ```
 
 The defaults are run 1 and PNA. Select a run by number or `runN` and choose

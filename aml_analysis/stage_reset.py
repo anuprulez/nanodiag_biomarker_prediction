@@ -25,7 +25,11 @@ def reset_stage_outputs(folder, stage, config, models=None):
         remove_output(folder, config.p_base_files)
         return
     if stage == 'compare-predictions':
-        remove_output(folder, folder / 'evaluation')
+        evaluation = folder / 'evaluation'
+        # Keep the compatibility link when outputs live under generated/.
+        if evaluation.is_symlink() and evaluation.resolve() == folder / 'generated' / 'evaluation':
+            evaluation = folder / 'generated' / 'evaluation'
+        remove_output(folder, evaluation)
         return
     if stage not in ('train', 'xai'):
         return  # Tuning resets its selected study directories via --fresh.

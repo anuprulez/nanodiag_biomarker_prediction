@@ -1,5 +1,6 @@
 """Immutable snapshots of successful pipeline training invocations."""
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -7,37 +8,114 @@ import tempfile
 from omegaconf import OmegaConf
 
 
+def prepare_run_layout(dataset):
+    """Keep live logs and archives under generated, with legacy relative links."""
+    dataset = Path(dataset)
+    generated = dataset/'generated'
+    generated.mkdir(parents=True, exist_ok=True)
+    for name in ('logs', 'runs'):
+        old, new = dataset/name, generated/name
+        if new.is_symlink() or (new.exists() and not new.is_dir()):
+            raise ValueError(f'Unexpected output path: {new}')
+        if old.is_symlink():
+            if old.resolve() != new.resolve():
+                raise ValueError(f'Unexpected output link: {old}')
+        elif old.exists():
+            if not old.is_dir() or new.exists():
+                raise FileExistsError(f'Cannot move {old} to {new} without a conflict')
+            old.rename(new)
+        new.mkdir(exist_ok=True)
+        if not old.is_symlink():
+            old.symlink_to(Path('generated')/name, target_is_directory=True)
+
+
+def run_root(dataset):
+    root = Path(dataset)/'generated'/'runs'
+    return root if root.is_dir() else Path(dataset)/'runs'
+
+
+def next_run_number(dataset):
+    numbers = [int(p.name[3:]) for p in run_root(dataset).glob('run*')
+               if re.fullmatch(r'run[1-9][0-9]*', p.name)]
+    return max(numbers, default=0) + 1
+
+
+def set_training_seeds(config, number):
+    if number < 1:
+        raise ValueError('Training run number must be positive')
+    base = int(config.SEED)
+    config.graph_sampling_seed = base
+    config.SEED = base + 10 * (number - 1)
+    if 'model_overrides' not in config:
+        config.model_overrides = {}
+    overrides = config.model_overrides
+    # Do not let tuned overrides reintroduce a different seed for one model.
+    for settings in overrides.values():
+        settings.graph_sampling_seed = base
+        settings.SEED = config.SEED
+
+
 def completed_runs(folder):
-    return sorted((p for p in (Path(folder)/'runs').glob('run*')
+    return sorted((p for p in run_root(folder).glob('run*')
                    if p.is_dir() and re.fullmatch(r'run[1-9][0-9]*', p.name)
                    and (p/'run.json').is_file()), key=lambda p: int(p.name[3:]))
 
 
-def archive_training_run(folder, config, log, models=None):
+def training_outputs(folder, config, models=None):
+    """Fingerprint output files without reading large checkpoints or tuning studies."""
+    from train_gnn.model_settings import apply_model_settings
+
+    root = (Path(folder)/'generated').resolve()
+    roots = [(root, Path())]
+    for model in models or config.model_type:
+        source = Path(apply_model_settings(config, model).p_generated_files).resolve()
+        if not source.is_relative_to(root):
+            roots.append((source, Path('custom')/model))
+
+    files = {}
+    for source, prefix in roots:
+        for directory, dirs, names in os.walk(source):
+            excluded = {'logs', 'runs', 'optuna', 'evaluation', 'accumulate_result', 'accumulate_results', 'accumulated_results'}
+            dirs[:] = [name for name in dirs if name.lower() not in excluded]
+            for name in names:
+                path = Path(directory)/name
+                if path.is_symlink() or not path.is_file():
+                    continue
+                stat = path.stat()
+                key = prefix/path.relative_to(source)
+                files[key] = (path, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+    return files
+
+
+def archive_training_run(folder, config, log, models=None, *, before, records=None):
     dataset = Path(folder)
-    folder = dataset/'runs'
-    folder.mkdir(exist_ok=True)
+    prepare_run_layout(dataset)
+    folder = run_root(dataset)
     selected = list(models or config.model_type)
     # A lock keeps simultaneous archive publication from claiming the same number.
     import fcntl
     with (folder/'.training_runs.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        numbers = [int(p.name[3:]) for p in folder.glob('run*')
-                   if re.fullmatch(r'run[1-9][0-9]*', p.name)]
-        target = folder/f'run{max(numbers, default=0)+1}'
+        target = folder/f'run{next_run_number(dataset)}'
         temporary = Path(tempfile.mkdtemp(prefix='.training-run-', dir=folder))
         try:
-            shutil.copytree(dataset/'generated', temporary/'generated')
-            from train_gnn.model_settings import apply_model_settings
-            root = (dataset/'generated').resolve()
-            for model in selected:
-                model_root = Path(apply_model_settings(config, model).p_generated_files).resolve()
-                if not model_root.is_relative_to(root):
-                    shutil.copytree(model_root, temporary/'generated'/'custom'/model)
+            output = temporary/'generated'
+            output.mkdir()
+            for relative, fingerprint in training_outputs(dataset, config, selected).items():
+                if before.get(relative) == fingerprint:
+                    continue
+                destination = output/relative
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(fingerprint[0], destination)
             (temporary/'logs').mkdir()
             shutil.copy2(log, temporary/'logs/train.log')
+            shutil.copy2(Path(log).with_suffix('.utc.log'), temporary/'logs/train.utc.log')
             OmegaConf.save(config, temporary/'config.yaml')
             (temporary/'run.json').write_text(json.dumps({'models': selected}, indent=2)+'\n')
+            if records is not None:
+                from reviewer_records import seal_run
+                shutil.copytree(records, temporary/'logs', dirs_exist_ok=True)
+                seal_run(temporary, selected)
             temporary.rename(target)
         except BaseException:
             shutil.rmtree(temporary, ignore_errors=True)
@@ -58,7 +136,7 @@ def run_name(value):
 def comparison_run(folder, value):
     """Load the archived settings and manifest without rebinding output roots."""
     folder = Path(folder).resolve()
-    run = folder/'runs'/run_name(value)
+    run = run_root(folder)/run_name(value)
     if not (run/'run.json').is_file() or not (run/'config.yaml').is_file():
         raise FileNotFoundError(f'Completed training run not found: {run}')
     config = OmegaConf.load(run/'config.yaml')

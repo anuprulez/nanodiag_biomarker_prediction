@@ -7,8 +7,10 @@ import os
 from pathlib import Path
 import re
 import subprocess
-from training_runs import archive_training_run, run_name, comparison_run
+from training_runs import archive_training_run, run_name, comparison_run, next_run_number, set_training_seeds, training_outputs, prepare_run_layout
 import sys
+import tempfile
+import shutil
 from omegaconf import OmegaConf
 from preprocessing_grid import preprocessing_configs
 from artifact_layout import LAYOUT,apply_artifact_layout,migrate_generated
@@ -129,6 +131,7 @@ def main():
     parser.add_argument('--pathway-gmt', type=Path, help='Local Reactome-compatible gene-set GMT for post-evaluation')
     parser.add_argument('--offline', action='store_true', help='Post-evaluation: use cached resources only, including expression')
     sys.path.insert(0,str(HERE.parent))
+    from reviewer_records import training_log
     from post_evaluation_support.cross_cohort_pipeline import add_arguments
     add_arguments(parser)
     parser.add_argument('--dry-run',action='store_true',help='Print commands without changing configs, files or running stages')
@@ -185,11 +188,16 @@ def main():
     stages=tuple(stage for stage in STAGES if stage not in ('accumulate','post-evaluation','niapu-rankings')) if args.stage=='all' else (args.stage,)
     env=os.environ.copy();env['PATH']=str(Path(sys.executable).parent)+os.pathsep+env.get('PATH','')
     env.update(OMP_NUM_THREADS='4',OPENBLAS_NUM_THREADS='4',MKL_NUM_THREADS='4',MPLBACKEND='Agg')
+    # Repeat only explicit full-model, single-folder training.
+    if args.stage == 'train' and args.folder and not args.models:
+        stages = ('train',) * 5
     for folder in folders:
-        for stage in stages:
-            # Clear this stage's log before config validation, cleanup or XAI lookup.
-            if not args.dry_run:
-                logs=folder/'logs';logs.mkdir(parents=True,exist_ok=True)
+        if not args.dry_run:
+            prepare_run_layout(folder)
+            logs = folder/'generated'/'logs'
+        for iteration, stage in enumerate(stages):
+            # Training logs belong to the individual run, including failed attempts.
+            if not args.dry_run and stage != 'train':
                 (logs/f'{stage}.log').write_text('')
             extra=[]
             if stage in ('preprocess','tune'):
@@ -231,7 +239,13 @@ def main():
                     extra+=['--run',args.run]
                 if fresh and not args.dry_run and not args.run:reset_stage_outputs(folder,stage,current,args.models)
                 if not args.dry_run:current=prepare_dataset(folder)
-                if stage=='train' and args.models:extra+=['--models',*args.models]
+                if stage=='train':
+                    number = next_run_number(folder)
+                    if args.dry_run and args.stage == 'train':
+                        number += iteration
+                    set_training_seeds(current, number)
+                    extra += ['--training-run', str(number)]
+                    if args.models:extra+=['--models',*args.models]
                 if stage=='xai':
                     extra+=['--model','PNA','--xai-group',args.xai_group,'--top-k',str(args.top_k)]
                     if args.node_id is not None:extra+=['--node-id',str(args.node_id)]
@@ -240,12 +254,24 @@ def main():
             command=[sys.executable,'-u',str(HERE/SCRIPTS[stage]),'--config',str(config_path),*extra]
             print(' '.join(command),flush=True)
             if args.dry_run:continue
-            logs=folder/'logs';logs.mkdir(exist_ok=True);log=logs/f'{stage}.log'
-            with log.open('w') as output:
+            if stage == 'train':
+                before = training_outputs(folder, current, args.models)
+                pending = Path(tempfile.mkdtemp(prefix=f'.run{number}-', dir=folder/'generated/runs'))
+                log = pending/'train.log'
+                records = pending/'records'
+                records.mkdir()
+                command.extend(['--review-records', str(records)])
+                print(f'Live training log: {log}', flush=True)
+            else:
+                log = logs/f'{stage}.log'
+            with (training_log(log) if stage == 'train' else log.open('w')) as output:
                 result=subprocess.run(command,cwd=HERE,env=env,stdout=output,stderr=subprocess.STDOUT)
-            if result.returncode:raise SystemExit(f'{stage} failed for {folder.name}; see {log}')
-            if stage=='train':
-                run=archive_training_run(folder,current,log,args.models)
+            if result.returncode:
+                raise SystemExit(f'{stage} failed for {folder.name}; see {log}')
+            if stage == 'train':
+                run = archive_training_run(folder, current, log, args.models, before=before, records=records)
+                log = run/'logs/train.log'
+                shutil.rmtree(pending)
                 print(f'{folder.name}: saved training run: {run}',flush=True)
             if stage=='preprocess':
                 subprocess.run([sys.executable,str(HERE/'preprocess_raw_data/validate_aml_outputs.py'),'--config',str(config_path)],cwd=HERE,env=env,check=True)

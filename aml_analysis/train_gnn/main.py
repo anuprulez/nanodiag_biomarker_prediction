@@ -11,6 +11,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from seed_inputs import validate_seed_manifest
 from dataset_configs import downstream_configs
+from training_runs import set_training_seeds
 from preprocessing_grid import preprocessing_configs, add_parameter_arguments, load_preprocessing_config
 from model_settings import apply_model_settings
 
@@ -79,17 +80,29 @@ def run_training(config_path="../config/config.yaml", args=None):
             if config.get('config_scope')=='dataset' and any(name not in config.model_type for name in names):
                 raise ValueError('Requested model has no tuned parameters in this dataset config')
             config.model_type=names
+    number = getattr(args, 'training_run', None)
+    if number is not None:
+        for config in configs:
+            set_training_seeds(config, number)
+    records = getattr(args, 'review_records', None)
+    if records is not None and len(configs) != 1:
+        raise ValueError('A reviewer archive requires one dataset')
+    if records is not None:
+        return run_training_config(configs[0], records)
     results = [run_training_config(config) for config in configs]
     return results[0] if len(results) == 1 else results
 
 
-def run_training_config(config):
+def run_training_config(config, records=None):
+    if records is not None:
+        sys.path.insert(0, str(HERE.parent.parent))
+        from reviewer_records import model_records
     validate_seed_manifest(config)
     configs, is_list = model_configs(config)  # Validate ALL names/paths before writing files.
     results, failures = {}, {}
     for current in configs:
         name = str(current.model_type)
-        print(f"\n=== Training {name} ===", flush=True)
+        print(f"\n=== Training {name} (seed={current.SEED}) ===", flush=True)
         for field in MODEL_OUTPUTS:
             if field in current:
                 Path(str(current[field])).expanduser().parent.mkdir(parents=True, exist_ok=True)
@@ -109,6 +122,8 @@ def run_training_config(config):
             if current.get('artifact_layout')=='split_v1':
                 from evaluation.extract_predictions import extract
                 extract(current.p_base,name,current.p_data,generated_dir=current.p_generated_files)
+            if records is not None:
+                model_records(current, records/name)
         except Exception as error:
             if not is_list:
                 raise
@@ -133,6 +148,8 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=HERE.parent / "config/config.yaml")
+    parser.add_argument("--review-records", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--training-run", type=int, help="Positive run number for reproducible model seeds")
     parser.add_argument("--models", nargs="+", help="Train only these tuned models")
     parser.add_argument("--folder", type=Path, help="Dataset folder relative to aml_analysis, or an absolute path")
     add_parameter_arguments(parser)

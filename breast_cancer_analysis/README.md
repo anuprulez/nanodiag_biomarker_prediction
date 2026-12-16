@@ -443,11 +443,12 @@ generated/
   data/
   models/
   plots/
-runs/run<number>/
+generated/runs/run<number>/
   config.yaml
   run.json
   generated/
   logs/train.log
+  logs/train.utc.log
 evaluation/
 accumulated_results/
   data/
@@ -469,7 +470,7 @@ accumulated_results/
         validation.json
         data/
         plots/
-logs/<stage>.log
+generated/logs/<non-training-stage>.log
 ```
 
 The cross-cohort `data/` directory contains per-CpG and per-gene results,
@@ -500,3 +501,29 @@ validation manifests describe the actual run.
 ## Complete candidate CpG table
 
 All 33 BC CpGs, both cohort delta-beta values, genes, gene regions, island contexts and probe coordinates are exported under `accumulated_results/post_evaluation/data/BC_33_CpG_genomic_context.{tsv,csv,md,json}`. Run `python run_pipeline.py --stage post-evaluation --folder data_corr_0.33_knn_n_3000_n_neg_10000 --post-evaluation-analysis candidate-tables --offline`. See the project README section “Complete candidate CpG tables” for column definitions and cohort provenance.
+
+### One training run with all eight models
+
+From the repository root, run this command once per desired run. The dataset
+must have tuned settings for every listed model.
+
+```bash
+python breast_cancer_analysis/run_pipeline.py --stage train --folder data_corr_0.33_knn_n_3000_n_neg_10000 --models PNA GCN GraphSAGE GATv2 GraphTransformer TabPFN TabICL XGBoost
+```
+
+With an empty `runs/` directory and the default seed of 32, the first successful
+invocation creates `generated/runs/run1/` with seed 32 for every model. Repeating the command creates
+`generated/runs/run2/` with seed 42 for every model and preserves `run1/`. The archive appears after
+all eight models succeed. See the [five-run seed table](../README.md#train-all-eight-models-one-run-at-a-time).
+
+### Five training runs for one dataset
+
+From the repository root, run this command once.
+
+```bash
+python breast_cancer_analysis/run_pipeline.py --stage train --folder data_corr_0.33_knn_n_3000_n_neg_10000
+```
+
+Each invocation appends five runs of all configured models, starting at the next available run number. Each successful run is archived before the next begins. Training stops on failure. Use `--dry-run` to preview the numbers. Explicit `--models` selections still train once.
+
+See [Reviewer records](../REVIEWER_RECORDS.md) for per-run evidence, figure inputs and integrity checks.

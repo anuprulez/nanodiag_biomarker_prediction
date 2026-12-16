@@ -71,15 +71,46 @@ python run_pipeline.py --stage tune --folder "$dataset_folder" --models PNA --tr
 python run_pipeline.py --stage train --folder "$dataset_folder" --models PNA
 ```
 
-Tuning uses training/validation partitions; repeated tuning calls resume studies
-and add trials. Each successful pipeline training invocation creates a new
-`runs/run<number>/` archive containing configuration, generated artifacts and
-training logs. Current artifacts remain under `generated/`.
+Tuning uses the training and validation partitions. Repeated tuning calls resume
+studies and add trials. The PNA-only command above creates one archive per
+successful invocation. Fixed-panel post-evaluation requires five completed PNA runs.
 
-The fixed-panel post-evaluation requires **five completed PNA runs**. For a new
-dataset, execute the training command five times in total. Check existing archives
-first: another training invocation creates another run. Direct calls to
-`train_gnn/main.py` do not create pipeline archives.
+#### Train all eight models one run at a time
+
+From the selected BC or AML directory, use the following command if all eight
+models have tuned settings in the dataset configuration.
+
+```bash
+python run_pipeline.py --stage train --folder "$dataset_folder" --models PNA GCN GraphSAGE GATv2 GraphTransformer TabPFN TabICL XGBoost
+```
+
+With explicit `--models`, each invocation trains the listed models once. The
+pipeline creates the next archive only after all selected models succeed.
+Starting with an empty `runs/` directory, repeating the command creates
+`run2/` after `run1/` and preserves earlier archives. Each dataset tracks its
+own run numbers. With the default base seed of 32, all models share one training seed per run.
+The seed increases by 10 with each run. Graph sampling stays fixed at 32.
+
+| Successful invocation | Archive | Seed for all models |
+|---|---|---|
+| 1 | `generated/runs/run1/` | 32 |
+| 2 | `generated/runs/run2/` | 42 |
+| 3 | `generated/runs/run3/` | 52 |
+| 4 | `generated/runs/run4/` | 62 |
+| 5 | `generated/runs/run5/` | 72 |
+
+**To append five runs in one command**, omit `--models` and keep `--folder`.
+This starts at the next available run number, even if some runs already exist.
+Add `--dry-run` to preview either command without training.
+
+```bash
+python run_pipeline.py --stage train --folder "$dataset_folder"
+```
+
+Each archive includes the configuration, logs and files created or updated during
+that training run. Optuna directories and unchanged files stay in the working
+`generated/` directory. Run only one training job per dataset at a time. Direct calls to `train_gnn/main.py` do not
+create pipeline archives.
 
 ### 2. Prepare the external methylation reference
 
@@ -243,19 +274,21 @@ Useful post-evaluation options:
 | `--dry-run` | Print the planned commands without running stages or changing outputs. |
 
 Changing the selected UMAP run replaces displayed figures/tables while retaining
-per-run coordinate caches. Training always creates a new archive. Check
-`<dataset>/logs/<stage>.log` and generated manifests when diagnosing failures.
+per-run coordinate caches. Training always creates a new archive. Training prints the live log path under `generated/runs/.runN-*/`. Failed
+attempts keep their logs there. A completed run stores both `train.log` and
+`train.utc.log` in `generated/runs/runN/logs/`. Other stages use `generated/logs/`.
 
 ## Output layout
 
-Paths are relative to the selected disease dataset directory:
+Paths are relative to the selected disease dataset directory. Relative links at
+`logs/` and `runs/` preserve existing commands. Each run keeps its own archived logs.
 
 ```text
 preprocessing_config.yaml
 config.yaml
 preprocessed/
-generated/{data,models,plots}/
-runs/run<number>/{config.yaml,run.json,generated/,logs/}
+generated/{data,models,plots,logs}/
+generated/runs/run<number>/{config.yaml,run.json,generated/,logs/}
 evaluation/
 accumulated_results/
   data/
@@ -284,7 +317,7 @@ accumulated_results/
     plots/niapu_umap_4.{pdf,svg,png}
     models/
     cache/
-logs/<stage>.log
+generated/logs/<non-training-stage>.log
 ```
 
 ## Interpretation

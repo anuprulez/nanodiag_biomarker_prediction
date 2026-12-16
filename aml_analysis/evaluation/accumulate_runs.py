@@ -65,12 +65,16 @@ def main():
             print(f"Accumulate {config.p_base}runs/run*/generated + evaluation/run* -> {config.p_base}accumulated_results")
             continue
         ensure_archived_evaluations(config, args.models)
-        from plot_degree_per_soft_label import plot_degree_per_soft_label
-        plot_degree_per_soft_label(config)
-        from train_gnn.plot_aggregations import plot_cumulative_runs
-        plot_cumulative_runs(config, args.models)
-        from accumulate_evaluation import accumulate_evaluation
-        accumulate_evaluation(config, args.models)
+        sys.path.insert(0, str(ROOT.parent))
+        from reviewer_records import aggregation_snapshot
+        from training_runs import completed_runs
+        with aggregation_snapshot(config.p_base, 'accumulate', completed_runs(config.p_base)):
+            from plot_degree_per_soft_label import plot_degree_per_soft_label
+            plot_degree_per_soft_label(config)
+            from train_gnn.plot_aggregations import plot_cumulative_runs
+            plot_cumulative_runs(config, args.models)
+            from accumulate_evaluation import accumulate_evaluation
+            accumulate_evaluation(config, args.models)
 
 
 if __name__ == '__main__':

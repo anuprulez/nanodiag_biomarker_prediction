@@ -74,9 +74,12 @@ def make_model(name, depth, args):
     raise ValueError(name)
 
 
-def fit_model(name, model, x, y, train, val, patience):
+def fit_model(name, model, x, y, train, val, patience, *, record_training=False):
     if name == 'XGBoost':
-        model.fit(x[train], y[train], eval_set=[(x[val], y[val])], verbose=False)
+        # XGBoost uses the last evaluation set for early stopping.
+        sets = [(x[train], y[train])] if record_training else []
+        sets.append((x[val], y[val]))
+        model.fit(x[train], y[train], eval_set=sets, verbose=False)
     elif name == 'CatBoost':
         model.fit(x[train], y[train], eval_set=(x[val], y[val]),
                   early_stopping_rounds=patience, use_best_model=True, verbose=False)

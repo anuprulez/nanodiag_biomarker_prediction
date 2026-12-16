@@ -2,8 +2,8 @@
 
 
 def result_root(dataset):
-    """BC stores its reports directly in generated. Preserve the AML layout."""
-    return dataset / ('generated' if dataset.parent.name == 'breast_cancer_analysis' else 'accumulated_results')
+    """Both disease pipelines store active reports directly in generated."""
+    return dataset / ('generated' if dataset.parent.name in ('breast_cancer_analysis','aml_analysis') else 'accumulated_results')
 
 
 def evaluation_summary(dataset):

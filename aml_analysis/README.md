@@ -1,7 +1,7 @@
 # AML analysis
 
 Pipeline for methylation-based CpG prediction, explanation and cohort follow-up.
-Run commands from `aml_analysis/` in the project environment. Relative dataset
+Unless a section specifies the repository root, run commands from `aml_analysis/` in the project environment. Relative dataset
 folders are resolved under this directory; absolute paths are also accepted.
 
 ## Commands
@@ -65,17 +65,17 @@ python evaluation/evaluate_datasets.py
 python evaluation/validate_results.py
 ```
 
-Then explain the top likely-positive prediction:
+From the repository root, explain the top likely-positive prediction.
 
 ```bash
-python run_pipeline.py --stage xai --folder "$dataset_folder"
+python aml_analysis/run_pipeline.py --stage xai --folder data_corr_0.33_knn_n_3000_n_neg_10000
 ```
 
 Useful alternatives:
 
 ```bash
-python run_pipeline.py --stage xai --folder "$dataset_folder" --xai-group LP --top-k 5
-python run_pipeline.py --stage xai --folder "$dataset_folder" --xai-group RN --top-k 5
+python aml_analysis/run_pipeline.py --stage xai --folder data_corr_0.33_knn_n_3000_n_neg_10000 --run 1 --model PNA --xai-group LP --top-k 5
+python aml_analysis/run_pipeline.py --stage xai --folder data_corr_0.33_knn_n_3000_n_neg_10000 --run 1 --model PNA --xai-group RN --top-k 5
 ```
 
 `LP` selects likely-positive predictions; `RN` selects predicted negatives.
@@ -83,12 +83,28 @@ python run_pipeline.py --stage xai --folder "$dataset_folder" --xai-group RN --t
 `pred_probs`, preserving file order for ties. `--node-id` overrides automatic
 selection; choose a graph ID from the selected dataset. Missing prediction exports
 are reconstructed from saved predictions; empty or insufficient groups fail
-explicitly. XAI currently uses PNA.
+explicitly. Choose PNA, GCN, GraphSAGE, GATv2 or GraphTransformer with
+`--model`. Supply `--run 1` or `--run run1` for archived artifacts. Without
+`--run`, XAI uses the latest completed training archive, falling back to
+current outputs when there are no archives. Use `--node-id` or `--node-name`.
+The node figures and tables go to `generated/xai/runN/<model>/<LP-or-RN>/`.
 
-Per-node composites are written to
-`generated/plots/XAI_combined_node_<id>_PNA.{pdf,png}`. LP combines the explanation
-subgraph, neighbor correlation and original/external delta beta; RN combines the
-explanation subgraph and all-seed correlation.
+```bash
+python aml_analysis/run_pipeline.py --stage xai --folder data_corr_0.33_knn_n_3000_n_neg_10000 --run 1 --model PNA --node-id 8295
+python aml_analysis/run_pipeline.py --stage xai --folder data_corr_0.33_knn_n_3000_n_neg_10000 --run 1 --model PNA --node-name cg02492791_SLC6A15
+```
+
+### UMAP comparison for one archived GNN
+
+Run this command from the repository root.
+
+```bash
+python aml_analysis/run_pipeline.py --stage umap --folder data_corr_0.33_knn_n_3000_n_neg_10000 --run 1 --model PNA
+```
+
+The standalone UMAP stage needs the selected training archive and uses run 1
+and PNA by default. It writes the NIAPU and final-layer comparison, coordinates,
+quality metrics and provenance to `generated/umap/runN/<model>/`.
 
 ### 5. Compare predictions
 
@@ -110,15 +126,24 @@ raise an error. Predicted-negative external comparisons use predicted class 5.
 
 ### 6. Accumulate completed runs
 
+Run this command from the repository root to include all available models.
+
 ```bash
-python run_pipeline.py --stage accumulate --folder "$dataset_folder" --models PNA
+python aml_analysis/run_pipeline.py --stage accumulate --folder data_corr_0.33_knn_n_3000_n_neg_10000
 ```
 
-Reads completed archives, rebuilds missing archived evaluation tables, and writes
-`accumulated_results/`. It does not train models. Outputs include run-level
-metrics and provenance, learning curves, overlap summaries, accuracy box plots,
-mean/median degree by soft label, and composite UMAP figures. CpGs with multiple
-gene annotations count once per run in overlap summaries.
+Writes the figure groups directly under `generated/`. Each has `data/` and
+`plots/` subdirectories. Append `--models PNA` to limit the comparison to PNA.
+When training archives are absent, five complete PNA evaluation folders can
+rebuild candidate analyses. Existing training summaries are preserved. This
+fallback cannot recreate training histories or checkpoints.
+
+The candidate groups share the five-run PNA intersection with absolute
+external Δβ ≥ 0.30, P < 0.01, FDR < 0.01 and matching nonzero directions.
+Patient classifiers use the selected features. The independent GSE63409
+analysis keeps all specimens from each donor in one fold. The expression
+scatter shows only CpGs with qualifying GSE15061 gene expression. Use
+`--offline` with populated caches. Paths are logged in `generated/logs/accumulate.log`.
 
 Prediction comparison also updates cumulative outputs. Run `accumulate` explicitly
 to regenerate all archived comparisons and summaries before post-evaluation.
@@ -129,10 +154,9 @@ to regenerate all archived comparisons and summaries before post-evaluation.
 python run_pipeline.py --stage post-evaluation --folder "$dataset_folder" --models PNA
 ```
 
-Requires the completed five-run PNA evaluation and the exact frozen **17-CpG
-panel**. Candidates are common to five runs and selected by external
+Requires the completed five-run PNA evaluation. Candidates are common to five runs and selected by external
 |delta beta| ≥ 0.30, P < 0.01, FDR < 0.01 and matching nonzero internal/external
-direction. A different panel size or identity fails rather than being substituted.
+direction. The count follows the five-run selection. The current AML panel contains 17 CpGs.
 
 The stage verifies original/external methylation effects, produces genomic
 annotation and Reactome enrichment when resources are available, renders the
@@ -162,7 +186,7 @@ No manual download or R command is required between these steps.
 
 The post-evaluation stage also creates candidate-panel adaptations of Figures 2,
 3, 4B/C and 6 from [Liu et al., 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7263199/)
-under `<dataset>/accumulated_results/post_evaluation/methylation_expression/publication_figures/`.
+under `<dataset>/generated/post_evaluation/methylation_expression/publication_figures/`.
 The existing cross-cohort scatterplot omits correlation coefficients and their
 P values and uses the requested two-line title with Δβ.
 
@@ -252,7 +276,7 @@ projection. These are descriptive scores of supplied labels, not disease
 accuracy or independent biological validation: NIAPU and NeDBIT share graph
 information, and PNA is trained to predict NIAPU. CpG–gene nodes can share a CpG.
 
-UMAP outputs are under `accumulated_results/niapu_comparison/`:
+UMAP outputs are under `generated/niapu_comparison/`:
 
 - `plots/niapu_umap_comparison.{pdf,svg,png}`: four-panel figure; individual
   `niapu_umap_1` through `niapu_umap_4` plots are exported too.
@@ -285,7 +309,7 @@ and final fitting on all original patients before external prediction. Targets
 are disease vs healthy, not NIAPU classes. No class weighting or external fitting
 is applied. Omit `--models`: this stage has a fixed four-classifier suite.
 
-Results are isolated in `<dataset>/accumulated_results/niapu_comparison/`:
+Results are isolated in `<dataset>/generated/niapu_comparison/`:
 
 ```text
 niapu_comparison/
@@ -464,17 +488,28 @@ generated/
   data/
   models/
   plots/
-generated/runs/run<number>/
-  config.yaml
-  run.json
-  generated/
-  logs/train.log
-  logs/train.utc.log
-evaluation/
-accumulated_results/
-  data/
-  evaluation/
-  plots/
+  optuna/
+  logs/
+  runs/run<number>/
+    config.yaml
+    run.json
+    generated/
+    logs/train.log
+    logs/train.utc.log
+  evaluation/run<number>/
+  evaluation_summary/
+  models_vs_metrics_mean_std/
+  training_validation_accuracy/
+  probe_degree_by_soft_label/
+  pna_cpg_overlap/
+  consensus_delta_beta/
+  external_delta_beta/
+  external_classification/
+  external_gene_expression_comparision/
+  independent_classification_gse63409/
+  aml_genomic_context/
+  umap/run<number>/<model>/
+  xai/run<number>/<model>/<LP-or-RN>/
   post_evaluation/
     REPORT.md
     manifest.json
@@ -491,7 +526,6 @@ accumulated_results/
         validation.json
         data/
         plots/
-generated/logs/<non-training-stage>.log
 ```
 
 The cross-cohort `data/` directory contains per-CpG and per-gene results,
@@ -524,7 +558,7 @@ validation manifests describe the actual run.
 
 ## Complete candidate CpG table
 
-All 17 AML CpGs, both cohort delta-beta values, genes, gene regions, island contexts and probe coordinates are exported under `accumulated_results/post_evaluation/data/AML_17_CpG_genomic_context.{tsv,csv,md,json}`. Run `python run_pipeline.py --stage post-evaluation --folder data_corr_0.33_knn_n_3000_n_neg_10000 --post-evaluation-analysis candidate-tables --offline`. See the project README section “Complete candidate CpG tables” for column definitions and cohort provenance.
+All 17 AML CpGs, both cohort delta-beta values, genes, gene regions, island contexts and probe coordinates are exported under `generated/post_evaluation/data/AML_17_CpG_genomic_context.{tsv,csv,md,json}`. Run `python run_pipeline.py --stage post-evaluation --folder data_corr_0.33_knn_n_3000_n_neg_10000 --post-evaluation-analysis candidate-tables --offline`. See the project README section “Complete candidate CpG tables” for column definitions and cohort provenance.
 
 ### One training run with all eight models
 
@@ -548,6 +582,11 @@ From the repository root, run this command once.
 python aml_analysis/run_pipeline.py --stage train --folder data_corr_0.33_knn_n_3000_n_neg_10000
 ```
 
-Each invocation appends five runs of all configured models, starting at the next available run number. Each successful run is archived before the next begins. Training stops on failure. Use `--dry-run` to preview the numbers. Explicit `--models` selections still train once.
+Each invocation appends five runs of all configured models, starting at the next available run number. Each successful run is archived before the next begins. Training stops on failure. Use `--dry-run` to preview the run numbers and shared seeds. Explicit `--models` selections still train once.
+
+All eight models share one training seed per run. With the default base seed of 32,
+runs 1–5 use 32, 42, 52, 62 and 72. Run 6 uses 82. Graph sampling stays at the
+base seed so the graph remains comparable across runs. Retrying the same run
+number gives the same training seed.
 
 See [Reviewer records](../REVIEWER_RECORDS.md) for per-run evidence, figure inputs and integrity checks.

@@ -31,7 +31,9 @@ def ensure_archived_evaluations(config, models=None):
             required = [output/f'{stem}_{model}_{suffix_tail}.tsv' for stem in
                         ('summary', 'criterion_sensitivity',
                          'likely_positive_common_unique_cpgs', 'negative_common_unique_cpgs')]
-            if all(path.is_file() for path in required):
+            manifest = run/'run.json'
+            if all(path.is_file() and (not manifest.is_file() or
+                    path.stat().st_mtime_ns >= manifest.stat().st_mtime_ns) for path in required):
                 continue
             current = apply_model_settings(archived, model)
             generated = archived_generated_root(folder, run, current, model)
@@ -55,6 +57,9 @@ def main():
     parser.add_argument('--config', type=Path, default=ROOT/'config/config.yaml')
     parser.add_argument('--models', nargs='+')
     parser.add_argument('--folder', type=Path)
+    parser.add_argument('--offline', action='store_true')
+    parser.add_argument('--refresh-expression', action='store_true')
+    parser.add_argument('--rscript')
     parser.add_argument('--dry-run', action='store_true')
     add_parameter_arguments(parser)
     args = parser.parse_args()
@@ -62,19 +67,43 @@ def main():
     os.chdir(ROOT/'train_gnn')
     for config in downstream_configs(config_path, args):
         if args.dry_run:
-            print(f"Accumulate {config.p_base}runs/run*/generated + evaluation/run* -> {config.p_base}accumulated_results")
+            print(f"Accumulate {config.p_base}runs/run*/generated + evaluation/run* -> {config.p_base}generated")
             continue
-        ensure_archived_evaluations(config, args.models)
         sys.path.insert(0, str(ROOT.parent))
-        from reviewer_records import aggregation_snapshot
+        from reviewer_records import aggregation_snapshot, result_inventory
         from training_runs import completed_runs
-        with aggregation_snapshot(config.p_base, 'accumulate', completed_runs(config.p_base)):
-            from plot_degree_per_soft_label import plot_degree_per_soft_label
+        from accumulated_figures import create_groups, evaluation_runs
+        from plot_degree_per_soft_label import plot_degree_per_soft_label
+        from train_gnn.plot_aggregations import plot_cumulative_runs, plot_likely_positive_cpg_overlap
+        from accumulate_evaluation import accumulate_evaluation
+        dataset = Path(config.p_base).resolve()
+        output = dataset/'generated'
+        archives = completed_runs(dataset)
+        models = list(args.models or config.model_type)
+        if archives:
+            ensure_archived_evaluations(config, args.models)
+            runs = archives
+        else:
+            runs = evaluation_runs(output, models)
+            print('Using five saved evaluation runs. Training archives unavailable, retaining existing training summaries.')
+        before = result_inventory(output)
+        with aggregation_snapshot(dataset, 'accumulate', runs, output=output):
             plot_degree_per_soft_label(config)
-            from train_gnn.plot_aggregations import plot_cumulative_runs
-            plot_cumulative_runs(config, args.models)
-            from accumulate_evaluation import accumulate_evaluation
-            accumulate_evaluation(config, args.models)
+            if archives:
+                plot_cumulative_runs(config, args.models)
+            elif 'PNA' in models:
+                suffix = 'PNA_' + dataset.name.removeprefix('data_')
+                plot_likely_positive_cpg_overlap(runs, output, config.get('dpi',200), suffix)
+            # Preserve single-run evaluations separately from the five-run PNA summary.
+            accumulate_evaluation(config, args.models if archives else ['PNA'])
+            if len(runs) == 5:
+                import matplotlib.pyplot as plt
+                with plt.rc_context({'axes.grid':False}):
+                    create_groups(config, runs, models, args, bool(archives))
+            for path,state in sorted(result_inventory(output).items()):
+                if state != before.get(path):
+                    print(f'Saved: {path}')
+        print(f'Accumulation complete: {output}')
 
 
 if __name__ == '__main__':

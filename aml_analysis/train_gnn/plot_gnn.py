@@ -326,10 +326,18 @@ def plot_feature_importance(data, node_mask, mean_mask, xai_node, chosen_model, 
 
     # Plot violin plot
     fig, ax = plt.subplots(figsize=(8, 6))
-    sns.violinplot(data=distributions)
+    sns.violinplot(data=distributions, cut=0, ax=ax)
     plt.xticks(range(3), labels)
     plt.ylabel("Feature importance")
-    plt.title("Feature importance distributions per group (NeDBIT, Healthy controls, AML)")
+    ax.set_title(f"AML: XAI node {xai_node} · {chosen_model} · {config.get('xai_run', 'current')}\n"
+                 "Feature importance distributions per group", pad=12)
+    stem = f"Feature_importance_violin_node_{xai_node}_edges_{n_edges}_epo_{n_epo}_{chosen_model}"
+    pd.DataFrame({
+        'mask': np.repeat(np.arange(1, len(node_mask)+1), num_features),
+        'feature_index': np.tile(np.arange(num_features), len(node_mask)),
+        'group': np.tile(np.asarray(group_names)[group_ids], len(node_mask)),
+        'importance': node_mask.ravel(),
+    }).to_csv(Path(config.p_data)/f'{stem}.tsv', sep='\t', index=False)
 
     # Overlay means
     for i, m in enumerate(means):
@@ -339,11 +347,11 @@ def plot_feature_importance(data, node_mask, mean_mask, xai_node, chosen_model, 
 
     plt.legend()
     plt.tight_layout()
-    plt.grid(True)
+    ax.grid(axis='y', alpha=.3)
+    fig.savefig(plot_local_path/f'{stem}.png', dpi=dpi, bbox_inches='tight')
     _save(
         fig,
-        plot_local_path
-        / f"Feature_importance_violin_node_{xai_node}_edges_{n_edges}_epo_{n_epo}_{chosen_model}.pdf",
+        plot_local_path / f"{stem}.pdf",
         dpi,
     )
     plt.close()
@@ -586,6 +594,8 @@ def plot_model_comparison(results, models, config):
         cbar.set_ticks(np.linspace(0., 1., 6))
         output = _as_path(config.p_plot)
         stem = f'Heatmap_avg_edges_{config.n_edges}_epochs_{config.n_epo}'
+        if config.get('aggregate_run_count'):
+            stem += '_five_runs' if config.aggregate_run_count == 5 else f'_{config.aggregate_run_count}_runs'
         # Save the same metric values used for both colors and annotations.
         pd.DataFrame(mat, index=pd.Index(models, name='model'), columns=metric_keys).to_csv(_as_path(config.get("p_data",config.p_plot)) / f'{stem}.csv')
         path = output / f'{stem}.pdf'

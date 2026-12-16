@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frozen 17-CpG AML transfer evaluation and donor-grouped CV on GSE63409."""
+"""Selected-panel AML transfer evaluation and donor-grouped CV on GSE63409."""
 from pathlib import Path
 import csv,gzip,json,hashlib,gc,sys
 from importlib.metadata import version
@@ -70,18 +70,22 @@ def prepare(parent,out,plan):
     x.to_csv(out/'data/independent_beta.tsv.gz',sep='\t',compression={'method':'gzip','mtime':0})
     annotations.to_csv(out/'data/sample_annotations.tsv',sep='\t')
     (out/'source/sample_metadata.json').write_text(json.dumps(meta,indent=2)+'\n')
-    audit=dict(n_specimens=74,AML_specimens=44,normal_specimens=30,AML_donors=15,normal_donors=5,n_features=17,
-               missing_values=int(x.isna().sum().sum()),overlapping_accessions=overlap,duplicate_17_CpG_profiles=duplicates,
+    audit=dict(n_specimens=74,AML_specimens=44,normal_specimens=30,AML_donors=15,normal_donors=5,n_features=len(wanted),
+               missing_values=int(x.isna().sum().sum()),overlapping_accessions=overlap,duplicate_CpG_profiles=duplicates,
                source_sha256=digest(source),selection_history='No GSE63409 inputs found in existing AML feature-selection scripts/manifests; previous studies GSE58477/GSE50660 and GSE62298/GSE40279')
     (out/'data/input_audit.json').write_text(json.dumps(audit,indent=2)+'\n')
     return x,annotations
 
 def main():
     torch.set_num_threads(4)
-    parent=ROOT/'data_corr_0.33_knn_n_3000_n_neg_10000/accumulated_results/post_evaluation'
+    parent=ROOT/'data_corr_0.33_knn_n_3000_n_neg_10000/generated/post_evaluation'
     out=ROOT/'evaluation/independent_classification/GSE63409'
     manifest=json.loads((parent/'classifier_comparison_manifest.json').read_text())
-    features=manifest['features']['candidates_only'];assert len(features)==17
+    features=manifest['features']['candidates_only']
+    evaluate(parent, out, features, manifest)
+
+
+def evaluate(parent, out, features, manifest):
     plan=dict(dataset='GSE63409',features=features,model_settings={name:(manifest['models'][name] if name in manifest['models'] else manifest['foundation_models'][name]['parameters']) for name in MODELS},
               selection_basis='Same study AML and healthy marrow, matching 450K platform; chosen before inspecting classifier outcomes',
               CV='Five stratified donor folds; fit preprocessing and classifier on training donors only; fixed CpGs and hyperparameters; no external tuning',threshold=.5,
@@ -139,12 +143,13 @@ def main():
     cv=pd.concat(cv,ignore_index=True)
     cv.to_csv(out/'cross_validation/out_of_fold_predictions.tsv',sep='\t',index=False)
     all_data=pd.concat(transfer+[cv],ignore_index=True);metrics=[]
+    all_data.to_csv(out/'data/predictions.tsv',sep='\t',index=False)
     for (cohort,name),d in all_data.groupby(['cohort','model'],sort=False):
         assert len(d)==74 and not d.sample_id.duplicated().any()
         assert np.isfinite(d.probability).all() and d.probability.between(0,1).all()
         assert np.array_equal(d.predicted_label_at_0_5,(d.probability>=.5).astype(int))
         tn,fp,fn,tp=confusion_matrix(d.label,d.predicted_label_at_0_5,labels=[0,1]).ravel()
-        metrics.append(dict(cohort=cohort,model=name,n_specimens=len(d),n_donors=d.donor.nunique(),accuracy=accuracy_score(d.label,d.predicted_label_at_0_5),
+        metrics.append(dict(cohort=cohort,model=name,n_features=len(features),n_specimens=len(d),n_donors=d.donor.nunique(),accuracy=accuracy_score(d.label,d.predicted_label_at_0_5),
             macro_F1=f1_score(d.label,d.predicted_label_at_0_5,average='macro'),AUROC=roc_auc_score(d.label,d.probability),AP=average_precision_score(d.label,d.probability),TN=int(tn),FP=int(fp),FN=int(fn),TP=int(tp)))
     metrics=pd.DataFrame(metrics);metrics.to_csv(out/'data/classification_metrics.tsv',sep='\t',index=False)
     (out/'evaluation_manifest.json').write_text(json.dumps(dict(plan_sha256=digest(plan_path),versions={p:version(p) for p in ['torch','scikit-learn','xgboost','tabpfn','tabicl']},

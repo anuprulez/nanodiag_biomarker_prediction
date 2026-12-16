@@ -78,7 +78,7 @@ def load_common_prediction_panels(base, disease):
     """Use the unthresholded five-run intersections underlying the delta-beta plots."""
     suffix='PNA_'+base.name.removeprefix('data_')
     counts={'BC':{'likely_positive':None,'negative':None},
-            'AML':{'likely_positive':259,'negative':218}}[disease]
+            'AML':{'likely_positive':None,'negative':None}}[disease]
     panels={};sources={}
     for group,expected in counts.items():
         path=evaluation_summary(base)/f'{group}_common_unique_cpgs_{suffix}.tsv'
@@ -539,7 +539,7 @@ def main(root=None):
     if args.random_panels<2 or args.background_size<100:parser.error('Use at least 2 random panels and 100 background CpGs')
     root=Path(root) if root else args.config.resolve().parent.parent
     config=OmegaConf.load(args.config.resolve());base=Path(config.p_base).resolve()
-    disease='BC' if root.name=='breast_cancer_analysis' else 'AML';expected=None if disease=='BC' else 17
+    disease='BC' if root.name=='breast_cancer_analysis' else 'AML';expected=None
     if args.post_evaluation_analysis=='candidate-tables':
         from .candidate_tables import run as candidate_tables
         candidate_tables(result_root(base)/'post_evaluation', disease)

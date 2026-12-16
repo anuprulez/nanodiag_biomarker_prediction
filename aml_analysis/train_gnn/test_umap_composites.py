@@ -83,12 +83,12 @@ class CompositeTests(unittest.TestCase):
             base=Path(temp)
             # PDF content is the subject of this check; avoid large raster exports.
             with patch.object(pymupdf.Page, 'get_pixmap') as render:
-                paths=plot_umap_run_composites(self.sources(base), base/'accumulated_results')
+                paths=plot_umap_run_composites(self.sources(base), base/'generated')
                 self.assertEqual(render.call_count, 2)
                 self.assertEqual(render.call_args.kwargs['dpi'], 300)
             self.assertEqual(len(paths), 4)
             for stage in ('before','after'):
-                with pymupdf.open(base/'accumulated_results'/'plots'/f'UMAP_{stage}_PNA_5_runs.pdf') as doc:
+                with pymupdf.open(base/'generated'/'plots'/f'UMAP_{stage}_PNA_5_runs.pdf') as doc:
                     self.assertEqual(len(doc), 1)
                     text=doc[0].get_text()
                     if stage == 'after':

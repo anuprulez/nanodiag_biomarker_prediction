@@ -80,11 +80,11 @@ def render_independent(out, source=SOURCE, count=33):
             colorbar.set_label('Within-class percentage',fontsize=15,labelpad=10)
             colorbar.ax.tick_params(labelsize=13,length=3)
             colorbar.outline.set_visible(False)
-        fig.suptitle(f'Breast cancer: {count} candidate CpGs',fontsize=25,y=.98)
+        fig.suptitle(f'Breast cancer: GSE52865 classification with {count} prioritised CpGs',fontsize=25,y=.98)
         save_publication(fig,out,'GSE52865_parts_C_D_confusion_matrices')
     predictions.to_csv(data/'predictions.tsv', sep='\t', index=False)
     pd.DataFrame(records).to_csv(data/'GSE52865_parts_C_D_confusion_counts.tsv',sep='\t',index=False)
-    manifest = dict(title=f'Breast cancer: {count} candidate CpGs',panels={letter:heading for letter,(_,heading,_) in zip('AB',cohorts)},
+    manifest = dict(title=f'Breast cancer: GSE52865 classification with {count} prioritised CpGs',panels={letter:heading for letter,(_,heading,_) in zip('AB',cohorts)},
                     sources={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in [independent_path, cv_path]},
                     n_features=count,threshold=.5,procedure='A reuses original-trained predictions; B uses stratified five-fold out-of-fold GSE52865 predictions with fixed features/settings, training-only imputation and no threshold tuning')
     (data/'GSE52865_parts_C_D_manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')

@@ -19,7 +19,7 @@ def add_arguments(parser):
 def prepare_fixed_inputs(root,config,out,offline=False):
     from .analysis import load_panel,read_original,original_metadata
     disease='BC' if root.name=='breast_cancer_analysis' else 'AML'
-    panel,_,internal,_=load_panel(Path(config.p_base),disease,None if disease=='BC' else 17)
+    panel,_,internal,_=load_panel(Path(config.p_base),disease,None)
     (out/'data').mkdir(parents=True,exist_ok=True)
     fixed=out/'data/fixed_candidate_panel.tsv'
     if fixed.exists():
@@ -104,6 +104,27 @@ def bc_expression_figures(out, executable=None, offline=False, refresh=False, ex
     return steps
 
 
+def aml_expression_figures(out, executable=None, offline=False, refresh=False):
+    base = out/'methylation_expression'
+    steps = {}
+    from .aml_cross_cohort_comparison import main as plot,prepare_expression,symbol_mapper
+    from .validate_aml_cross_cohort import main as validate
+    target=base/'cross_cohort_comparison';source=target/'source';data=target/'data'
+    for folder in [source,data,target/'plots']:folder.mkdir(parents=True,exist_ok=True)
+    download('https://ftp.ncbi.nlm.nih.gov/geo/series/GSE15nnn/GSE15061/matrix/GSE15061_series_matrix.txt.gz',source/'GSE15061_series_matrix.txt.gz',offline)
+    platform_table('GPL570',source/'GPL570_probe_annotation.tsv',offline)
+    hgnc=download(HGNC_URL,source/'HGNC_complete_set.tsv',offline)
+    inputs=[source/'GSE15061_series_matrix.txt.gz',source/'GPL570_probe_annotation.tsv',hgnc,HERE/'aml_cross_cohort_comparison.py']
+    outputs=[data/'GSE15061_DS_probe_expression.tsv.gz',data/'GPL570_unambiguous_probe_gene_mapping.tsv',data/'GSE15061_sample_metadata.tsv',data/'GSE15061_all_870_records_audit.tsv',data/'group_by_center_counts.tsv']
+    steps['expression']=cached_step('AML unique DS samples and probe mapping',inputs,outputs,source/'expression_cache.json',lambda:prepare_expression(target,symbol_mapper(hgnc)),refresh)
+    de=[data/f'all_genes_{model}_limma.tsv' for model in ['center_adjusted','unadjusted']]
+    steps['limma']=cached_step('AML center-adjusted and unadjusted limma',[*outputs[:3],HERE/'aml_expression_limma.R'],
+                              [*de,data/'GSE15061_normalized_gene_expression.tsv.gz',data/'design_center_adjusted.tsv',data/'design_unadjusted.tsv'],source/'limma_cache.json',
+                              lambda:subprocess.run([executable or rscript_path(),str(HERE/'aml_expression_limma.R'),str(target)],check=True),refresh)
+    plot(out,hgnc_path=hgnc);validate(out)
+    return steps
+
+
 def _run(root,config,rscript=None,offline=False,refresh=False):
     root=Path(root).resolve();out=result_root(Path(config.p_base).resolve())/'post_evaluation'
     executable=rscript_path(rscript)
@@ -115,22 +136,9 @@ def _run(root,config,rscript=None,offline=False,refresh=False):
         steps.update(bc_expression_figures(out, executable, offline, refresh, expected=expected))
         figure=base/'cross_cohort_comparison/plots/GSE66695_delta_beta_vs_TCGA_expression_log2FC'
     else:
-        from .aml_cross_cohort_comparison import main as plot,prepare_expression,symbol_mapper
-        from .validate_aml_cross_cohort import main as validate
-        target=base/'cross_cohort_comparison';source=target/'source';data=target/'data'
-        for folder in [source,data,target/'plots']:folder.mkdir(parents=True,exist_ok=True)
-        download('https://ftp.ncbi.nlm.nih.gov/geo/series/GSE15nnn/GSE15061/matrix/GSE15061_series_matrix.txt.gz',source/'GSE15061_series_matrix.txt.gz',offline)
-        platform_table('GPL570',source/'GPL570_probe_annotation.tsv',offline)
-        hgnc=download(HGNC_URL,source/'HGNC_complete_set.tsv',offline)
-        inputs=[source/'GSE15061_series_matrix.txt.gz',source/'GPL570_probe_annotation.tsv',hgnc,HERE/'aml_cross_cohort_comparison.py']
-        outputs=[data/'GSE15061_DS_probe_expression.tsv.gz',data/'GPL570_unambiguous_probe_gene_mapping.tsv',data/'GSE15061_sample_metadata.tsv',data/'GSE15061_all_870_records_audit.tsv',data/'group_by_center_counts.tsv']
-        steps['expression']=cached_step('AML unique DS samples and probe mapping',inputs,outputs,source/'expression_cache.json',lambda:prepare_expression(target,symbol_mapper(hgnc)),refresh)
-        de=[data/f'all_genes_{model}_limma.tsv' for model in ['center_adjusted','unadjusted']]
-        steps['limma']=cached_step('AML center-adjusted and unadjusted limma',[*outputs[:3],HERE/'aml_expression_limma.R'],
-                                  [*de,data/'GSE15061_normalized_gene_expression.tsv.gz',data/'design_center_adjusted.tsv',data/'design_unadjusted.tsv'],source/'limma_cache.json',
-                                  lambda:subprocess.run([executable,str(HERE/'aml_expression_limma.R'),str(target)],check=True),refresh)
-        plot(out,hgnc_path=hgnc);validate(out)
-        figure=target/'plots/AML_17_CpGs_methylation_vs_GSE15061_expression'
+        steps.update(aml_expression_figures(out, executable, offline, refresh))
+        count=len(pd.read_csv(out/'data/fixed_candidate_panel.tsv',sep='\t'))
+        figure=base/f'cross_cohort_comparison/plots/AML_{count}_CpGs_methylation_vs_GSE15061_expression'
     from .candidate_tables import run as candidate_tables
     candidate_tables(out, disease)
     from .expression_publication import run as publication_figures

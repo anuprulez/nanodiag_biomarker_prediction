@@ -15,7 +15,7 @@ def prepare_run_layout(dataset, *, include_results=False):
     generated.mkdir(parents=True, exist_ok=True)
     names = ['logs', 'runs']
     if include_results:
-        names.extend(['evaluation', 'accumulated_results'])
+        names.append('evaluation')
     for name in names:
         old, new = dataset/name, generated/name
         if new.is_symlink() or (new.exists() and not new.is_dir()):
@@ -46,7 +46,9 @@ def next_run_number(dataset):
 def set_training_seeds(config, number):
     if number < 1:
         raise ValueError('Training run number must be positive')
-    base = int(config.SEED)
+    # Derive every run from the original base, including when reusing an archived config.
+    base = int(config.get("training_base_seed", config.SEED))
+    config.training_base_seed = base
     config.graph_sampling_seed = base
     config.SEED = base + 10 * (number - 1)
     if 'model_overrides' not in config:
@@ -78,7 +80,10 @@ def training_outputs(folder, config, models=None):
     files = {}
     for source, prefix in roots:
         for directory, dirs, names in os.walk(source):
-            excluded = {'logs', 'runs', 'optuna', 'evaluation', 'accumulate_result', 'accumulate_results', 'accumulated_results'}
+            excluded = {'.accumulate_cache', 'logs', 'runs', 'optuna', 'umap', 'xai', 'evaluation', 'evaluation_summary', 'post_evaluation', 'retired_classifier_comparisons', 'niapu_comparison',
+                        'aml_genomic_context', 'consensus_delta_beta', 'external_classification', 'external_delta_beta',
+                        'external_gene_expression_comparision', 'independent_classification_gse63409',
+                        'models_vs_metrics_mean_std', 'pna_cpg_overlap', 'probe_degree_by_soft_label', 'training_validation_accuracy', 'accumulate_result', 'accumulate_results', 'accumulated_results'}
             dirs[:] = [name for name in dirs if name.lower() not in excluded]
             for name in names:
                 path = Path(directory)/name

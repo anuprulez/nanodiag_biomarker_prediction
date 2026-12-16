@@ -207,7 +207,7 @@ class AccumulationTests(unittest.TestCase):
                     pd.DataFrame(rows).to_csv(run/f'summary_{suffix}.tsv', sep='\t', index=False)
                     sensitivity_table(data).to_csv(run/f'criterion_sensitivity_{suffix}.tsv', sep='\t', index=False)
             accumulate_evaluation(Config(p_base=str(base), model_type=['PNA', 'GCN'], dpi=25))
-            output = base/'accumulated_results'/'evaluation'
+            output = base/'generated'/'evaluation_summary'
             for model in ('PNA', 'GCN'):
                 suffix = f'{model}_test'
                 provenance = json.loads((output/f'included_runs_{suffix}.json').read_text())

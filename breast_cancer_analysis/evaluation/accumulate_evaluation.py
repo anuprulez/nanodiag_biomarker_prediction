@@ -193,7 +193,9 @@ def threshold_delta_beta_composite(data, model, n_runs, effect_threshold):
                             **agreement_metrics(frame)))
     fig = validation_plots(threshold_data, summary, GROUPS,
                            'Mean original cohort', publication=True)
-    fig.suptitle(f'{model}: external cohort support across {n_runs} runs\n'
+    prioritised = int(threshold_data['likely_positive'].Meets_exploratory_criterion.sum())
+    detail = f' | {prioritised} prioritised CpGs' if effect_threshold == .30 else ''
+    fig.suptitle(f'{model}: external cohort support across {n_runs} runs{detail}\n'
                  f'Criterion: |External Δβ| ≥ {effect_threshold:.2f}; P < 0.01; FDR < 0.01; same nonzero direction',
                  fontsize=30, fontfamily='DejaVu Sans', fontweight='normal')
     return fig, pd.DataFrame(summary)

@@ -700,6 +700,8 @@ def resolve_explanation_node(data, config, node_id=None, node_name=None):
     if node_name is not None:
         nodes = pd.read_csv(config.p_out_genes, sep=r"\s+", header=None)
         matches = nodes.loc[nodes[1] == node_name, 0]
+        if matches.empty:
+            matches = nodes.loc[nodes[1].str.split('_').str[0] == node_name, 0]
         if len(matches) != 1:
             raise ValueError(f"Expected one node named {node_name!r} in {config.p_base}; found {len(matches)}")
         node_id = int(matches.iloc[0])
@@ -723,7 +725,10 @@ def explain_configuration(config, node_id=None, node_name=None):
     data = torch.load(config.p_torch_data, map_location="cpu", weights_only=False)
     node_i = resolve_explanation_node(data, config, node_id, node_name)
     model = load_model(config.p_torch_model, data, chosen_model, config)
-    collect_pred_labels(config)
+    for directory in (config.p_plot, config.p_data):
+        Path(directory).mkdir(parents=True, exist_ok=True)
+    if not config.get('xai_predictions_ready', False):
+        collect_pred_labels(config)
     print("Creating graph with all nodes ...", flush=True)
     graph = to_networkx(data, node_attrs=["x"], to_undirected=True)
     plotted_nodes = explain_candiate_gene(model, data, node_i, graph, chosen_model, config)
@@ -749,12 +754,35 @@ def run_explanations(config_path=None, args=None, node_id=None, node_name=None):
         if chosen_model.lower() not in GNN_MODELS:
             raise ValueError("GNNExplainer requires best_trained_model to be PNA, GCN, "
                              "GraphSAGE, GATv2 or GraphTransformer")
-        current = apply_model_settings(config, chosen_model)
-        for field in ('p_data','p_plot','p_model'):
-            if field in current:Path(current[field]).mkdir(parents=True,exist_ok=True)
+        from training_runs import completed_runs, comparison_run, archived_generated_root
+        from artifact_layout import artifact_file
         from xai_selection import select_xai_targets
+        dataset = Path(config.p_base).resolve()
+        runs = completed_runs(dataset)
+        requested = getattr(args, 'run', None) or (runs[-1].name if runs else None)
+        if requested:
+            run, config, models = comparison_run(dataset, requested)
+            if chosen_model not in models:
+                raise ValueError(f'{chosen_model} was not trained in {run.name}. Available models: {models}')
+        current = apply_model_settings(config, chosen_model)
         group = 'LP' if getattr(args, 'first_likely_positive', False) else getattr(args, 'xai_group', 'LP')
         current.xai_prediction_group = group
+        if 'p_generated_files' in current:
+            source = (archived_generated_root(dataset, run, current, chosen_model)
+                      if requested else Path(current.p_generated_files))
+            current.p_generated_files = str(source) + '/'
+            for key in ('p_torch_model', 'p_torch_data', 'p_train_probe_genes', 'p_dnam_features'):
+                if key in current:
+                    current[key] = str(artifact_file(source, Path(current[key]).name))
+            current.xai_run = run.name if requested else 'current'
+            output = dataset/'generated/xai'/current.xai_run/chosen_model/group
+            for key, part in [('p_data', 'data'), ('p_plot', 'plots')]:
+                current[key] = str(output/part) + '/'
+            print(f'XAI input: {source}, seed {current.get("SEED")}, output: {output}', flush=True)
+            if node_id is None and node_name is None:
+                Path(current.p_data).mkdir(parents=True, exist_ok=True)
+                collect_pred_labels(current)
+                current.xai_predictions_ready = True
         targets = select_xai_targets(
             current, node_id, node_name, group, getattr(args, 'top_k', 1),
             refresh_predictions=collect_pred_labels)
@@ -773,6 +801,7 @@ def main():
     from xai_selection import add_xai_selection_arguments
     add_xai_selection_arguments(parser)
     parser.add_argument("--config", type=Path, default=HERE.parent / "config/config.yaml")
+    parser.add_argument("--run", help="Run number or runN (default latest completed)")
     parser.add_argument("--model", choices=["PNA","GCN","GraphSAGE","GATv2","GraphTransformer"])
     parser.add_argument("--first-likely-positive", action="store_true", help="Compatibility alias for --xai-group LP; select highest-probability likely positives")
     add_parameter_arguments(parser)

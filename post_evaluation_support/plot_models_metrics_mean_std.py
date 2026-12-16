@@ -24,7 +24,7 @@ def create(disease, title):
     from reviewer_records import aggregation_snapshot
     base = ROOT / disease / CONFIG
     runs = [base / 'runs' / f'run{i}' for i in range(1, 6)]
-    with aggregation_snapshot(base, 'models_vs_metrics', runs, output=base/'generated' if disease == 'breast_cancer_analysis' else None):
+    with aggregation_snapshot(base, 'models_vs_metrics', runs, output=base/'generated'):
         render(disease, title)
 
 
@@ -34,8 +34,6 @@ def render(disease, title, *, base=None, runs=None, models=None):
     if len(runs) != 5:
         raise ValueError('The sample SD heatmap needs five completed runs')
     old = base / 'generated'
-    if disease != 'breast_cancer_analysis':
-        old = old / 'accumulated_results'
     models = list(models or json.loads((runs[0] / 'run.json').read_text())['models'])
     output = old / 'models_vs_metrics_mean_std'
     (output / 'data').mkdir(parents=True, exist_ok=True)

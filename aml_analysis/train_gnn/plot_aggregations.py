@@ -1299,7 +1299,7 @@ if __name__ == "__main__":
         plot_xai_nodes_raw_values_averaged_runs(current)
 
 
-def plot_likely_positive_cpg_overlap(runs, output, dpi=200):
+def plot_likely_positive_cpg_overlap(runs, output, dpi=200, evaluation_suffix=None):
     """Count unique CpG IDs by the number of PNA runs predicting them."""
     from collections import Counter
     import re
@@ -1307,10 +1307,13 @@ def plot_likely_positive_cpg_overlap(runs, output, dpi=200):
     memberships = {}
     sources = []
     for run in runs:
-        manifest = json.loads((run/'run.json').read_text())
-        if 'PNA' not in manifest['models']:
-            continue
-        paths = list((run/'generated').rglob('pred_likely_pos_aml_PNA.csv'))
+        if evaluation_suffix:
+            paths = [run/f'likely_positive_all_predictions_{evaluation_suffix}.tsv']
+        else:
+            manifest = json.loads((run/'run.json').read_text())
+            if 'PNA' not in manifest['models']:
+                continue
+            paths = list((run/'generated').rglob('pred_likely_pos_aml_PNA.csv'))
         if not paths:
             print(f'{run.name}: no PNA likely-positive export; excluded from CpG overlap', flush=True)
             continue
@@ -1472,7 +1475,7 @@ def plot_cumulative_runs(config, models=None):
         print(f'No archived training runs in {config.p_base}; cumulative plots skipped', flush=True)
         return
     models = list(models or config.model_type)
-    output = Path(config.p_base)/'accumulated_results'
+    output = Path(config.p_base)/'generated'
     if 'PNA' in models:
         from train_gnn.umap_composites import plot_umap_run_composites
         plot_umap_run_composites(runs, output, config.get('dpi', 300))
@@ -1522,6 +1525,7 @@ def plot_cumulative_runs(config, models=None):
     data_path = _as_path(current.p_data)
     pd.DataFrame(rows).to_csv(data_path/'metrics_mean_std.csv', index=False)
     (data_path/'included_runs.json').write_text(json.dumps(provenance, indent=2)+'\n')
+    current.aggregate_run_count = len(runs)
     plot_model_comparison(averages, list(averages), current)
     plot_metric_boxplots(histories, provenance, current)
 

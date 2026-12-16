@@ -41,7 +41,7 @@ def plot_degree_per_soft_label(config):
     import numpy as np
 
     summary = degree_statistics(config)
-    output = Path(config.p_base) / 'accumulated_results'
+    output = Path(config.p_base) / 'generated'
     (output / 'data').mkdir(parents=True, exist_ok=True)
     (output / 'plots').mkdir(parents=True, exist_ok=True)
     stem = 'degree_per_soft_label'

@@ -50,11 +50,11 @@ def run(dataset,out):
     pd.crosstab(external.series,external.group).to_csv(out/'external_study_by_disease.tsv',sep='\t')
     in_study=original.loc[original.series.eq('GSE58477')]
     pd.crosstab(in_study['characteristic:batch'],in_study.group).to_csv(out/'GSE58477_batch_by_group.tsv',sep='\t')
-    expr=dataset/'accumulated_results/post_evaluation/methylation_expression/cross_cohort_comparison/data'
+    expr=dataset/'generated/post_evaluation/methylation_expression/cross_cohort_comparison/data'
     emeta=pd.read_csv(expr/'GSE15061_sample_metadata.tsv',sep='\t')
     center=pd.crosstab(emeta.center,emeta.group);center.to_csv(out/'expression_center_by_group.tsv',sep='\t')
     assert emeta.biological_sample_id.is_unique and emeta.normalization_variant.eq('DS').all()
-    panel=pd.read_csv(dataset/'accumulated_results/post_evaluation/data/fixed_candidate_panel.tsv',sep='\t')
+    panel=pd.read_csv(dataset/'generated/post_evaluation/data/fixed_candidate_panel.tsv',sep='\t')
     assert panel.CpG_ID.is_unique and len(panel)==17
     source=ROOT/'raw/raw/GSE58477_series_matrix.txt.gz'
     targets=set(panel.CpG_ID);rows=[]

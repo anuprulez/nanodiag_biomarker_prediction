@@ -50,12 +50,10 @@ def main(base, *, candidate_only=False):
         promoter=bool(regions & {'TSS200','TSS1500'});body='Body' in regions
         return 'Promoter + gene body' if promoter and body else 'Promoter' if promoter else 'Gene body' if body else 'Other / unannotated'
     plotted['genomic_region_class']=frame.gene_regions.map(region_class)
-    plotted['plot_display_class']=plotted.genomic_region_class.replace({'Other / unannotated':'Unannotated in plot'})
-    plotted.loc[plotted.GSE66695_delta_beta.lt(0)&plotted.TCGA_BRCA_log2FC.lt(0),'plot_display_class']='Unannotated in plot'
     plotted['direction']=np.where(plotted.TCGA_BRCA_log2FC.isna(),'unavailable',np.where(plotted.GSE66695_delta_beta*plotted.TCGA_BRCA_log2FC<0,'inverse','same'))
     plotted['methylation_cohort']='GSE66695: 80 tumors / 40 normals'
     plotted['expression_cohort']='TCGA-BRCA: 775 tumors / 84 solid-tissue normals'
-    plotted.to_csv(out/f'data/all_{count}_cross_cohort_CpGs.tsv',sep='\t',index=False)
+    all_sites=plotted.copy()
     genes['direction']=np.where(genes.logFC.isna(),'unavailable',np.where(genes.original_delta_beta*genes.logFC<0,'inverse','same'))
     genes.to_csv(out/'data/gene_level_cross_cohort_results.tsv',sep='\t',index=False)
     genes.loc[genes.expression_selected].to_csv(out/'data/selected_gene_expression_results.tsv',sep='\t',index=False)
@@ -72,6 +70,9 @@ def main(base, *, candidate_only=False):
     with plt.rc_context({'font.family':'DejaVu Sans','font.size':14.3,'axes.labelsize':14.3,'xtick.labelsize':14.3,'ytick.labelsize':14.3,'pdf.fonttype':42,'svg.fonttype':'none'}):
         fig,ax=plt.subplots(figsize=(12.5,8.5))
         handles,legend_labels=scatter_context(ax,plotted,base.parent/'data/candidate_genomic_annotation.tsv','TCGA_BRCA_log2FC','GSE66695_delta_beta',out)
+        categories=pd.read_csv(out/'data/plotted_genomic_context.tsv',sep='\t').set_index('CpG_ID')
+        all_sites['plot_display_class']=all_sites.CpG_ID.map(categories.display_category)
+        all_sites.to_csv(out/f'data/all_{count}_cross_cohort_CpGs.tsv',sep='\t',index=False)
         # Symmetric expression limits put the biological zero at the panel center.
         x_extent = float(plotted['TCGA_BRCA_log2FC'].abs().max()) * 1.15
         ax.set_xlim(-x_extent, x_extent)
@@ -79,7 +80,7 @@ def main(base, *, candidate_only=False):
         ax.tick_params(direction='out', length=4, width=.8)
         ax.axvline(0,color='#aaaaaa',lw=1,zorder=0);ax.axhline(0,color='#aaaaaa',lw=1,zorder=0)
         ax.set(xlabel='TCGA-BRCA expression log₂FC (breast cancer / normal)',ylabel='GSE66695 methylation Δβ (breast cancer − normal)')
-        ax.set_title(f'Breast cancer: TCGA-BRCA gene expression\nwith Δβ of {len(plotted)} CpGs | FDR < 0.01 and p < 0.01',fontsize=16.9,pad=12)
+        ax.set_title(f'Breast cancer: TCGA-BRCA gene expression vs GSE66695 methylation\n{len(plotted)} of {count} prioritised CpGs | Gene expression P < 0.01 and FDR < 0.01',fontsize=16.9,pad=12)
         ax.spines[['top','right']].set_visible(False)
         fig.legend(handles,legend_labels,loc='lower center',bbox_to_anchor=(.53,.008),ncol=3,frameon=False,fontsize=10.5,columnspacing=1.3,handletextpad=.5,labelspacing=.45)
         fig.tight_layout(rect=[0,.105,1,1],pad=.65)

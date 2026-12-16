@@ -50,7 +50,7 @@ def main():
             print(' '.join(command),flush=True)
             if not args.dry_run:subprocess.run(command,check=True)
         if args.dry_run:
-            print(f'Cumulative plots from {config.p_base}runs/run*/generated -> {config.p_base}accumulated_results',flush=True)
+            print(f'Cumulative plots from {config.p_base}runs/run*/generated -> {config.p_base}generated',flush=True)
         else:
             from train_gnn.plot_aggregations import plot_cumulative_runs
             plot_cumulative_runs(config, models)

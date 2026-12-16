@@ -19,8 +19,8 @@ from post_evaluation_support.publication import STYLE, save_publication
 from post_evaluation_support.candidate_comparison import MODELS
 
 
-def main():
-    out = ROOT/'evaluation/independent_classification/GSE63409'
+def main(out=ROOT/'evaluation/independent_classification/GSE63409'):
+    count = len(json.loads((out/'frozen_analysis_plan.json').read_text())['features'])
     independent_path = out/'data/transfer_predictions.tsv'
     cv_path = out/'cross_validation/out_of_fold_predictions.tsv'
     independent = pd.read_csv(independent_path,sep='\t')
@@ -69,12 +69,12 @@ def main():
             colorbar.set_label('Within-class percentage',fontsize=15,labelpad=10)
             colorbar.ax.tick_params(labelsize=13,length=3)
             colorbar.outline.set_visible(False)
-        fig.suptitle('AML: 17 candidate CpGs',fontsize=25,y=.98)
+        fig.suptitle(f'AML: GSE63409 classification with {count} prioritised CpGs',fontsize=25,y=.98)
         save_publication(fig,out,'GSE63409_parts_C_D_confusion_matrices')
     pd.DataFrame(records).to_csv(out/'GSE63409_parts_C_D_confusion_counts.tsv',sep='\t',index=False)
-    manifest = dict(title='AML: 17 candidate CpGs',panels={letter:heading for letter,(_,heading,_) in zip('AB',cohorts)},
+    manifest = dict(title=f'AML: GSE63409 classification with {count} prioritised CpGs',panels={letter:heading for letter,(_,heading,_) in zip('AB',cohorts)},
                     sources={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in [independent_path,cv_path]},
-                    n_features=17,threshold=.5,procedure='A reuses original-trained predictions; B uses stratified five-fold donor-grouped out-of-fold GSE63409 predictions with fixed features/settings, training-only imputation and no threshold tuning')
+                    n_features=count,threshold=.5,procedure='A reuses original-trained predictions; B uses stratified five-fold donor-grouped out-of-fold GSE63409 predictions with fixed features/settings, training-only imputation and no threshold tuning')
     (out/'GSE63409_parts_C_D_manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     print(out/'plots/GSE63409_parts_C_D_confusion_matrices.pdf')
     print('Verified 8 confusion matrices; panels A and B each contain 74 specimens per model.')

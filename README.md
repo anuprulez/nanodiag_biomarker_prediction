@@ -215,47 +215,21 @@ attempts keep their logs there. A completed run stores both `train.log` and
 
 ## Output layout
 
-Each disease directory has an `external_evaluation/` folder for shared reference inputs and scripts.
-Run-derived outputs live in each dataset’s `generated/` folder. Dataset-level links at
-`evaluation/`, `logs/`, and `runs/` preserve existing commands.
+Each disease directory keeps shared reference inputs and scripts in
+`external_evaluation/`. For a selected dataset, `config.yaml` describes the
+pipeline settings and `preprocessed/` holds the prepared inputs. Outputs are
+written under `generated/` as the corresponding stages run.
 
-```text
-preprocessing_config.yaml
-config.yaml
-preprocessed/
-generated/
-  data/
-  models/
-  plots/
-  logs/<non-training-stage>.log
-  runs/run<number>/{config.yaml,run.json,generated/,logs/}
-  evaluation/run<number>/
-  evaluation_summary/
-  reviewer_aggregations/
-  post_evaluation/
-    REPORT.md
-    manifest.json
-    candidate_cohort_comparison.pdf
-    methylation_expression/
-      cross_cohort_comparison/{REPORT.md,manifest.json,validation.json,data/,plots/}
-  niapu_comparison/
-    REPORT.md
-    UMAP_REPORT.md
-    selection_manifest.json
-    umap_manifest.json
-    candidate_cohort_comparison.pdf
-    data/
-      selected_niapu_CpGs.tsv
-      niapu_umap_coordinates.tsv
-      niapu_umap_quality.tsv
-    plots/niapu_umap_comparison.{pdf,svg,png}
-    plots/niapu_umap_1.{pdf,svg,png}
-    plots/niapu_umap_2.{pdf,svg,png}
-    plots/niapu_umap_3.{pdf,svg,png}
-    plots/niapu_umap_4.{pdf,svg,png}
-    models/
-    cache/
-```
+| Path under `generated/` | Contents |
+| --- | --- |
+| `data/`, `models/`, `plots/` | Working tables, model checkpoints, and figures |
+| `runs/run<number>/` | Archived training configuration, artifacts, and logs |
+| `evaluation/` | Prediction comparisons, with archived results in `run<number>/` |
+| `evaluation_summary/` | Summary tables and figures across runs |
+| `consensus_delta_beta/` | Five-run consensus CpG tables and Δβ figures |
+| `independent_classification_gse52865/` (BC), `independent_classification_gse63409/` (AML) | Independent cohort classification results |
+| `post_evaluation/` | Candidate-panel and cross-cohort follow-up reports |
+| `logs/` | Pipeline stage logs |
 
 ## Interpretation
 

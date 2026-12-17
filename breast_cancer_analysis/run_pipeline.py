@@ -132,7 +132,7 @@ def main():
     parser.add_argument('--search-space',type=Path)
     parser.add_argument('--offline', action='store_true', help='Accumulate with cached resources only, including expression')
     sys.path.insert(0,str(HERE.parent))
-    from reviewer_records import training_log
+    from experiment_records import training_log
     parser.add_argument('--rscript', help='Rscript executable with limma and statmod')
     parser.add_argument('--refresh-expression', action='store_true', help='Refit expression models using cached sources')
     parser.add_argument('--dry-run',action='store_true',help='Print commands without changing configs, files or running stages')
@@ -267,7 +267,7 @@ def main():
                 log = pending/'train.log'
                 records = pending/'records'
                 records.mkdir()
-                command.extend(['--review-records', str(records)])
+                command.extend(['--experiment-records', str(records)])
                 print(f'Live training log: {log}', flush=True)
             else:
                 log = logs/f'{stage}.log'

@@ -246,8 +246,12 @@ def importance(generated, number, xai, node):
 
 
 def genomic_context(dataset, number, is_bc):
-    data = (dataset.parent.parent/'breast_cancer_analysis'/dataset.name/'generated'
-            /'reviewer_aggregations'/HISTORICAL/('bc_genomic_context_33' if is_bc else 'aml_genomic_context_17')/'data')
+    generated = dataset.parent.parent/'breast_cancer_analysis'/dataset.name/'generated'
+    panel = 'bc_genomic_context_33' if is_bc else 'aml_genomic_context_17'
+    relative_data = Path(HISTORICAL)/panel/'data'
+    data = generated/'aggregation_snapshots'/relative_data
+    if not data.is_dir():
+        data = generated/'reviewer_aggregations'/relative_data
     return Figure(number, 'Genomic context of selected CpGs', [
         source_table(data/'reference_figure2_counts.tsv', 'Panels A–D — plotted counts and percentages'),
         source_table(data/'annotation.tsv', 'CpG annotations'),

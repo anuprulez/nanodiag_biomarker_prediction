@@ -21,7 +21,7 @@ METRICS = {
 def create(disease, title):
     import sys
     sys.path.insert(0, str(ROOT))
-    from reviewer_records import aggregation_snapshot
+    from experiment_records import aggregation_snapshot
     base = ROOT / disease / CONFIG
     runs = [base / 'runs' / f'run{i}' for i in range(1, 6)]
     with aggregation_snapshot(base, 'models_vs_metrics', runs, output=base/'generated'):

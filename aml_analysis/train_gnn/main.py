@@ -6,7 +6,7 @@ import traceback
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from reviewer_records import write_utc_log
+from experiment_records import write_utc_log
 
 from omegaconf import OmegaConf
 
@@ -87,7 +87,7 @@ def run_training(config_path="../config/config.yaml", args=None):
     if number is not None:
         for config in configs:
             set_training_seeds(config, number)
-    records = getattr(args, 'review_records', None)
+    records = getattr(args, 'experiment_records', None)
     if records is not None and len(configs) != 1:
         raise ValueError('A reviewer archive requires one dataset')
     if records is not None:
@@ -99,7 +99,7 @@ def run_training(config_path="../config/config.yaml", args=None):
 def run_training_config(config, records=None):
     if records is not None:
         sys.path.insert(0, str(HERE.parent.parent))
-        from reviewer_records import model_records
+        from experiment_records import model_records
     validate_seed_manifest(config)
     configs, is_list = model_configs(config)  # Validate ALL names/paths before writing files.
     results, failures = {}, {}
@@ -151,7 +151,7 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=HERE.parent / "config/config.yaml")
-    parser.add_argument("--review-records", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--experiment-records", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--training-run", type=int, help="Positive run number for reproducible model seeds")
     parser.add_argument("--models", nargs="+", help="Train only these tuned models")
     parser.add_argument("--folder", type=Path, help="Dataset folder relative to aml_analysis, or an absolute path")

@@ -49,6 +49,14 @@ For offline reproduction, restore these four files into
 Online runs can download these inputs. The GSE237036 files in the same folder
 belong to the historical PBMC audit and are outside the manuscript workflow.
 
+### Shared genomic annotation
+
+Include `post_evaluation_support/resources/GPL13534_context.tsv.gz` once in
+`published_results.tar.gz`, preserving its repository-relative path. Both
+diseases use this snapshot to annotate CpGs in the genomic-context figures.
+The two `fixed_*_CpGs.tsv` files are optional references for fixed-panel checks.
+The manuscript pipeline selects its panels from the five published runs.
+
 ## 2. Public data to download
 
 | Purpose | AML | Breast cancer |

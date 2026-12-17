@@ -119,7 +119,7 @@ def archive_training_run(folder, config, log, models=None, *, before, records=No
             OmegaConf.save(config, temporary/'config.yaml')
             (temporary/'run.json').write_text(json.dumps({'models': selected}, indent=2)+'\n')
             if records is not None:
-                from reviewer_records import seal_run
+                from experiment_records import seal_run
                 shutil.copytree(records, temporary/'logs', dirs_exist_ok=True)
                 seal_run(temporary, selected)
             temporary.rename(target)

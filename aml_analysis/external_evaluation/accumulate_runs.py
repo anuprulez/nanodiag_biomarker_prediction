@@ -79,7 +79,7 @@ def main():
             print(f"Accumulate {config.p_base}runs/run*/generated + evaluation/run* -> {config.p_base}generated")
             continue
         sys.path.insert(0, str(ROOT.parent))
-        from reviewer_records import aggregation_snapshot, result_inventory
+        from experiment_records import aggregation_snapshot, result_inventory
         from pipeline_support.training_runs import completed_runs
         from accumulated_figures import create_groups, evaluation_runs, training_summary
         from plot_degree_per_soft_label import plot_degree_per_soft_label

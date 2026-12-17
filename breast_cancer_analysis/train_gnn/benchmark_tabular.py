@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from reviewer_records import write_utc_log
+from experiment_records import write_utc_log
 import time
 import traceback
 import joblib

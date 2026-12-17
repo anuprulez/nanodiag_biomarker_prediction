@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from . import analysis, publication
-from reviewer_records import write_json
+from experiment_records import write_json
 
 
 def disease_name(disease):

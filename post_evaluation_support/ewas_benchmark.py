@@ -35,7 +35,7 @@ def sources(d,validation):
             meta = pd.read_table(g/'independent_classification_gse52865/data/independent_sample_annotations.tsv')
             meta['block'] = meta.title.str.replace(r'^OAS_[NT]','',regex=True)
         else:
-            src = root/'evaluation/independent_classification/GSE63409/source/GSE63409_series_matrix.txt.gz'
+            src = g/'historical_independent_classification_gse63409/source/GSE63409_series_matrix.txt.gz'
             meta = pd.read_table(g/'independent_classification_gse63409/data/sample_annotations.tsv')
             meta['block'] = meta.donor
     else:

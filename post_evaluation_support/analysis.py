@@ -29,7 +29,7 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from . import result_root, evaluation_summary
+from . import result_root, evaluation_summary, external_evaluation_root
 from .annotation_publication import annotation_figure, reactome_figure
 from .publication import performance_figure, external_distribution_figure, forest_figure, save_publication
 
@@ -118,7 +118,7 @@ def read_original(path, wanted):
 
 
 def load_geo_module(root, disease):
-    path = root/('evaluation/geo_common.py' if disease == 'BC' else 'preprocess_raw_data/geo_common.py')
+    path = external_evaluation_root(root)/'geo_common.py' if disease == 'BC' else root/'preprocess_raw_data/geo_common.py'
     spec = importlib.util.spec_from_file_location('post_eval_geo_'+disease, path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -130,12 +130,12 @@ def read_external(root, disease, wanted):
     matrices, records = [], []
     series = ('GSE101961', 'GSE226569') if disease == 'BC' else ('GSE40279', 'GSE62298')
     for label, study in enumerate(series):
-        path = root/'evaluation/raw'/f'{study}_series_matrix.txt.gz'
+        path = external_evaluation_root(root)/'raw'/f'{study}_series_matrix.txt.gz'
         with gzip.open(path, 'rt') as source:
             samples, meta = geo.read_header(source)
         rows = {}
         if disease == 'BC':
-            iterator = geo.rows(study, root/'evaluation/raw')
+            iterator = geo.rows(study, external_evaluation_root(root)/'raw')
             for cpg, values in iterator:
                 if cpg in wanted:
                     rows[cpg] = pd.to_numeric(pd.Series(values), errors='coerce').to_numpy(float)
@@ -173,7 +173,7 @@ def get_matrices(root, config, wanted, out):
     cache = out/'cache'
     cache.mkdir(exist_ok=True)
     disease = 'BC' if root.name == 'breast_cancer_analysis' else 'AML'
-    inputs = [Path(config.p_arrays), Path(config.p_sample_metadata)] + sorted((root/'evaluation/raw').glob('*.gz'))
+    inputs = [Path(config.p_arrays), Path(config.p_sample_metadata)] + sorted((external_evaluation_root(root)/'raw').glob('*.gz'))
     fingerprint = dict(wanted=sorted(wanted), files=[(str(p), p.stat().st_size, p.stat().st_mtime_ns) for p in inputs])
     token = hashlib.sha256(json.dumps(fingerprint).encode()).hexdigest()
     stamp = cache/'fingerprint.json'
@@ -452,7 +452,7 @@ def annotation_and_pathways(root,panel,background,out,gmt=None,offline=False):
         previous.unlink(missing_ok=True)
     candidates=list(panel.CpG_ID)
     annotation=root/'raw/GPL13534_probe_annotation.tsv'
-    if not annotation.exists():annotation=root/'evaluation/raw/GPL13534_probe_annotation.tsv'
+    if not annotation.exists():annotation=external_evaluation_root(root)/'raw/GPL13534_probe_annotation.tsv'
     ann=pd.read_csv(annotation,sep='\t',dtype=str).rename(columns={'ID':'CpG_ID'})
     ann=ann.drop_duplicates('CpG_ID').set_index('CpG_ID')
     genes_col=next((c for c in ['UCSC_RefGene_Name','Genes','Gene'] if c in ann),None)
@@ -470,7 +470,7 @@ def annotation_and_pathways(root,panel,background,out,gmt=None,offline=False):
     selected.to_csv(out/'data/candidate_genomic_annotation.tsv',sep='\t',index=False)
     disease = 'Breast cancer' if 'breast_cancer' in str(root) else 'AML'
     save_publication(annotation_figure(selected, disease), out, 'genomic_annotation')
-    resources=root/'evaluation/post_evaluation_resources';resources.mkdir(parents=True,exist_ok=True)
+    resources=external_evaluation_root(root)/'post_evaluation_resources';resources.mkdir(parents=True,exist_ok=True)
     if gmt is None:
         gmt=resources/'ReactomePathways.gmt'
         if not gmt.exists() and not offline:
@@ -554,7 +554,7 @@ def main(root=None):
     panel.to_csv(out/'data/fixed_candidate_panel.tsv',sep='\t',index=False)
     seed_frame=pd.read_csv(config.p_seeds,sep='\t')
     seeds=set(seed_frame['probeID' if disease=='BC' else 'CpG_ID'])
-    shared=pd.read_csv(root/'evaluation/results/shared_cpg_statistics.tsv',sep='\t',usecols=['CpG_ID'])
+    shared=pd.read_csv(external_evaluation_root(root)/'results/shared_cpg_statistics.tsv',sep='\t',usecols=['CpG_ID'])
     universe=sorted(set(shared.CpG_ID));rng=np.random.default_rng(RANDOM_SEED)
     available=sorted(set(universe)-seeds-set(panel.CpG_ID))
     pool=list(rng.choice(available,min(args.background_size,len(available)),replace=False))

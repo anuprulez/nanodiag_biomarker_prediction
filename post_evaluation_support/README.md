@@ -1,7 +1,7 @@
 # Fixed-panel post-evaluation
 
 Shared patient-level follow-up for the **33 breast-cancer CpGs** and **17 AML CpGs**.
-The per-disease entry point is `evaluation/post_evaluation.py`; normally invoke it
+The entry point for both diseases is `external_evaluation/post_evaluation.py`. Normally invoke it
 through `run_pipeline.py --stage post-evaluation` from the disease directory.
 
 ## Run
@@ -12,7 +12,7 @@ python run_pipeline.py --stage post-evaluation \
 ```
 
 The fixed panels are reconstructed from
-`accumulated_results/evaluation/likely_positive_common_unique_cpgs_PNA_<parameters>.tsv`:
+`generated/evaluation_summary/likely_positive_common_unique_cpgs_PNA_<parameters>.tsv`:
 
 - present among likely-positive predictions in all **five** runs;
 - **|external Δβ| ≥ 0.30**, **external P < 0.01**, **external BH FDR < 0.01**;
@@ -49,7 +49,7 @@ conflicting duplicated beta rows are rejected. Patient means are recomputed
 from raw values and must reproduce the original/external evaluation effects.
 Original metadata are joined by sample identifier, never by incidental row order.
 
-Outputs go to `<dataset>/accumulated_results/post_evaluation/`:
+Outputs go to `<dataset>/generated/post_evaluation/`:
 
 | Output | Contents |
 |---|---|
@@ -74,7 +74,7 @@ distribution figure also include editable SVG, 300-dpi PNG and embedded-font PDF
 Performance figures contain ROC and PR panels only; calibration is omitted.
 The combined external distribution figure preserves all individual patient points
 (rasterized in PDF), with vector text and boxplot elements. Pipeline stdout/stderr is captured in
-`<dataset>/logs/post-evaluation.log`.
+`<dataset>/generated/logs/post-evaluation.log`.
 
 ## Patient-level modeling
 
@@ -135,7 +135,7 @@ Gene annotation does not establish a regulatory relationship.
 
 The default pathway resource is the official Reactome GMT:
 `https://reactome.org/download/current/ReactomePathways.gmt.zip`.
-It is downloaded once under `<disease>/evaluation/post_evaluation_resources/`;
+It is downloaded once into `post_evaluation_resources/` inside the disease’s external evaluation directory.
 the actual GMT checksum is recorded. Use a fixed local GMT for exact resource
 version reproducibility. Network errors or `--offline` without a cached GMT
 produce an explicit analysis-status entry; they do not stop other analyses.
@@ -196,10 +196,10 @@ with no calibration panel or footer. The original three-model patient-CV compari
 is saved separately and does not replace the existing feature-panel CV figure.
 
 If post-evaluation caches already exist, run the model comparison alone from
-either disease directory:
+either disease directory.
 
 ```bash
-python evaluation/compare_patient_classifiers.py   --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml
+python external_evaluation/compare_patient_classifiers.py   --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml
 ```
 
 This validates cached input fingerprints and reuses the exact feature lists.
@@ -220,7 +220,7 @@ Prespecified model settings:
 - Seed `20261031`; tree models use four CPU workers. There is no external-driven
   hyperparameter search or class rebalancing.
 
-Outputs under `accumulated_results/post_evaluation/`:
+Outputs under `generated/post_evaluation/`:
 
 - `CLASSIFIER_COMPARISON.md`: all model/panel/cohort results and interpretation.
 - `classifier_comparison_manifest.json`: settings, versions and exact model feature order.
@@ -242,10 +242,10 @@ for an untouched cohort still apply. No model is chosen using external scores.
 
 ## Inverse-class-weighted comparisons
 
-Run from either disease directory:
+Run from either disease directory.
 
 ```bash
-python evaluation/compare_patient_classifiers.py   --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml   --inverse-class-weighting
+python external_evaluation/compare_patient_classifiers.py   --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml   --inverse-class-weighting
 ```
 
 This trains the same three models on the same seed/candidate panels with
@@ -313,10 +313,10 @@ Package versions, checkpoint hashes and every parameter are recorded in the
 comparison manifest. The installed packages are TabPFN 8.0.0 and TabICL 2.2.0;
 checkpoint/model generations are v3 and v2, respectively.
 
-To add or refresh only the pretrained classifiers from validated caches:
+To refresh the pretrained classifiers from validated caches, run from either disease directory.
 
 ```bash
-python evaluation/compare_foundation_classifiers.py   --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml
+python external_evaluation/compare_foundation_classifiers.py   --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml
 ```
 
 Both classical-model weight settings must already exist. Full post-evaluation
@@ -382,7 +382,7 @@ has no matched expression in its GEO record). Fetch only the selected rows:
 
 ```bash
 python -m post_evaluation_support.fetch_bc_expression
-python -m post_evaluation_support.methylation_expression --out breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/accumulated_results/post_evaluation/methylation_expression
+python -m post_evaluation_support.methylation_expression --out breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/post_evaluation/methylation_expression
 ```
 
 This is a separate follow-up command, not a model-training or panel-selection
@@ -407,8 +407,8 @@ of gene expression logFC with original/external BC Δβ and paired TCGA Δβ.
 
 ```bash
 python -m post_evaluation_support.fetch_bc_expression_genome
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 Rscript post_evaluation_support/bc_differential_expression.R breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/accumulated_results/post_evaluation/methylation_expression
-python -m post_evaluation_support.bc_direction_concordance --base breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/accumulated_results/post_evaluation/methylation_expression
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 Rscript post_evaluation_support/bc_differential_expression.R breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/post_evaluation/methylation_expression
+python -m post_evaluation_support.bc_direction_concordance --base breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/post_evaluation/methylation_expression
 ```
 
 The primary limma model uses 77 paired patients and patient fixed effects;
@@ -438,8 +438,8 @@ explicitly approximate Fisher-z intervals; raw CIs use patient bootstrap.
 
 ```bash
 python -m post_evaluation_support.fetch_bc_robust_sources
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m post_evaluation_support.bc_robust_associations --base breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/accumulated_results/post_evaluation/methylation_expression
-python -m post_evaluation_support.bc_updated_priority_plot --base breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/accumulated_results/post_evaluation/methylation_expression
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m post_evaluation_support.bc_robust_associations --base breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/post_evaluation/methylation_expression
+python -m post_evaluation_support.bc_updated_priority_plot --base breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/post_evaluation/methylation_expression
 ```
 
 This requires the cached whole-expression matrix from the preceding limma
@@ -527,7 +527,7 @@ R discovery checks `--rscript`, `RSCRIPT`, `PATH`, then an existing ancestor's
 stage does not silently replace limma with a different statistical method.
 Use `--rscript /path/to/Rscript` for another installation.
 
-Flags (also accepted by both `evaluation/post_evaluation.py` wrappers):
+Both disease-specific `post_evaluation.py` wrappers accept these flags.
 
 - `--post-evaluation-analysis all` (default): existing post-evaluation plus the
   new cross-cohort workflow. `cross-cohort` skips unrelated classifier training.
@@ -564,7 +564,7 @@ following sample family. It never downloads all family sample records.
 Outputs within each selected dataset:
 
 ```text
-accumulated_results/post_evaluation/
+generated/post_evaluation/
   data/fixed_candidate_panel.tsv
   data/candidate_genomic_annotation.tsv
   data/original_candidate_beta.tsv.gz
@@ -582,7 +582,7 @@ accumulated_results/post_evaluation/
 
 AML's raw source, normalized matrices and genome-wide limma tables are inside
 `cross_cohort_comparison/source` and `cross_cohort_comparison/data`. Logs remain
-at `<dataset>/logs/post-evaluation.log`.
+at `<dataset>/generated/logs/post-evaluation.log`.
 
 Main scripts: `cross_cohort_pipeline.py` orchestrates; `expression_resources.py`
 handles downloads and R discovery; `fetch_bc_expression.py` and
@@ -622,7 +622,7 @@ python aml_analysis/run_pipeline.py --stage post-evaluation --folder data_corr_0
 python breast_cancer_analysis/run_pipeline.py --stage post-evaluation --folder data_corr_0.33_knn_n_3000_n_neg_10000 --post-evaluation-analysis candidate-tables --offline
 ```
 
-Outputs are in each dataset's `accumulated_results/post_evaluation/data/`: `AML_17_CpG_genomic_context.{tsv,csv,md,json}` or `BC_33_CpG_genomic_context.{tsv,csv,md,json}`. CSV and TSV retain full numeric precision; Markdown displays six decimal places. JSON records input hashes and source columns. These exports require existing `fixed_candidate_panel.tsv` and `candidate_genomic_annotation.tsv`; missing or mismatched inputs fail explicitly.
+Outputs are in each dataset's `generated/post_evaluation/data/`: `AML_17_CpG_genomic_context.{tsv,csv,md,json}` or `BC_33_CpG_genomic_context.{tsv,csv,md,json}`. CSV and TSV retain full numeric precision; Markdown displays six decimal places. JSON records input hashes and source columns. These exports require existing `fixed_candidate_panel.tsv` and `candidate_genomic_annotation.tsv`; missing or mismatched inputs fail explicitly.
 
 Columns: `CpG_site`, `Gene`, `Delta_beta_external`, `Delta_beta_original`, `Gene_locations`, `Island_locations`, `Chromosome`, and `CpG_coordinate_MAPINFO`. CSV/TSV additionally preserve `Gene_annotation_raw` and `Gene_locations_raw`, including repeated transcript entries. Display columns deduplicate semicolon-separated genes/regions without discarding unique memberships; their list positions should not be interpreted as gene-region pairs. Coordinates are CpG probe coordinates copied from the legacy GPL13534 annotation, not gene boundaries or newly mapped positions.
 

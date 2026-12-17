@@ -114,17 +114,17 @@ create pipeline archives.
 
 ### 2. Prepare the external methylation reference
 
-Run once before external comparison or explanation figures that require it:
+Run the following from either disease directory before external comparison or explanation figures that require the reference.
 
 ```bash
-python evaluation/download_datasets.py
-python evaluation/evaluate_datasets.py
-python evaluation/validate_results.py
+python external_evaluation/download_datasets.py
+python external_evaluation/evaluate_datasets.py
+python external_evaluation/validate_results.py
 ```
 
 These helpers reuse downloaded files at their expected cache paths. See the
-[BC evaluation README](breast_cancer_analysis/evaluation/README.md) or
-[AML evaluation README](aml_analysis/evaluation/README.md) for details.
+[BC evaluation README](breast_cancer_analysis/external_evaluation/README.md) or
+[AML evaluation README](aml_analysis/external_evaluation/README.md) for details.
 
 ### 3. Explain and compare predictions
 
@@ -280,20 +280,23 @@ attempts keep their logs there. A completed run stores both `train.log` and
 
 ## Output layout
 
-Paths are relative to the selected disease dataset directory. Relative links at
-`logs/` and `runs/` preserve existing commands. Each run keeps its own archived logs.
+Each disease directory has an `external_evaluation/` folder for shared reference inputs and scripts.
+Run-derived outputs live in each dataset’s `generated/` folder. Dataset-level links at
+`evaluation/`, `logs/`, and `runs/` preserve existing commands.
 
 ```text
 preprocessing_config.yaml
 config.yaml
 preprocessed/
-generated/{data,models,plots,logs}/
-generated/runs/run<number>/{config.yaml,run.json,generated/,logs/}
-evaluation/
-accumulated_results/
+generated/
   data/
-  evaluation/
+  models/
   plots/
+  logs/<non-training-stage>.log
+  runs/run<number>/{config.yaml,run.json,generated/,logs/}
+  evaluation/run<number>/
+  evaluation_summary/
+  reviewer_aggregations/
   post_evaluation/
     REPORT.md
     manifest.json
@@ -317,7 +320,6 @@ accumulated_results/
     plots/niapu_umap_4.{pdf,svg,png}
     models/
     cache/
-generated/logs/<non-training-stage>.log
 ```
 
 ## Interpretation
@@ -346,7 +348,7 @@ python aml_analysis/run_pipeline.py --stage post-evaluation --folder data_corr_0
 python breast_cancer_analysis/run_pipeline.py --stage post-evaluation --folder data_corr_0.33_knn_n_3000_n_neg_10000 --post-evaluation-analysis candidate-tables --offline
 ```
 
-Outputs are in each dataset's `accumulated_results/post_evaluation/data/`: `AML_17_CpG_genomic_context.{tsv,csv,md,json}` or `BC_33_CpG_genomic_context.{tsv,csv,md,json}`. CSV and TSV retain full numeric precision; Markdown displays six decimal places. JSON records input hashes and source columns. These exports require existing `fixed_candidate_panel.tsv` and `candidate_genomic_annotation.tsv`; missing or mismatched inputs fail explicitly.
+Outputs are in each dataset's `generated/post_evaluation/data/`: `AML_17_CpG_genomic_context.{tsv,csv,md,json}` or `BC_33_CpG_genomic_context.{tsv,csv,md,json}`. CSV and TSV retain full numeric precision; Markdown displays six decimal places. JSON records input hashes and source columns. These exports require existing `fixed_candidate_panel.tsv` and `candidate_genomic_annotation.tsv`; missing or mismatched inputs fail explicitly.
 
 Columns: `CpG_site`, `Gene`, `Delta_beta_external`, `Delta_beta_original`, `Gene_locations`, `Island_locations`, `Chromosome`, and `CpG_coordinate_MAPINFO`. CSV/TSV additionally preserve `Gene_annotation_raw` and `Gene_locations_raw`, including repeated transcript entries. Display columns deduplicate semicolon-separated genes/regions without discarding unique memberships; their list positions should not be interpreted as gene-region pairs. Coordinates are CpG probe coordinates copied from the legacy GPL13534 annotation, not gene boundaries or newly mapped positions.
 

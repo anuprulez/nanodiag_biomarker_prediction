@@ -575,7 +575,7 @@ def prioritise_center_and_positive_nodes(center_node, ranking, positive_nodes):
 
 def collect_pred_labels(config):
     print("Collecting datasets ...")
-    from evaluation.extract_predictions import extract
+    from external_evaluation.extract_predictions import extract
     extract(config.p_base,str(config.model_type),config.p_data,generated_dir=config.p_generated_files)
     df_labels = pd.read_csv(Path(config.p_data)/f'all_test_predictions_{config.model_type}.tsv',sep='\t')
 

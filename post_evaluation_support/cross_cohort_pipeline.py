@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse,json,subprocess
 import numpy as np
 import pandas as pd
-from . import result_root
+from . import result_root, external_evaluation_root
 from .expression_resources import download,platform_table,rscript_path,digest,HGNC_URL
 
 HERE=Path(__file__).resolve().parent
@@ -29,7 +29,7 @@ def prepare_fixed_inputs(root,config,out,offline=False):
     else:panel.to_csv(fixed,sep='\t',index=False)
     annotation_path=out/'data/candidate_genomic_annotation.tsv'
     if not annotation_path.exists():
-        sources=[root/'raw/GPL13534_probe_annotation.tsv',root/'evaluation/raw/GPL13534_probe_annotation.tsv']
+        sources=[root/'raw/GPL13534_probe_annotation.tsv',external_evaluation_root(root)/'raw/GPL13534_probe_annotation.tsv']
         source=next((p for p in sources if p.exists()),None)
         if source is None:source=platform_table('GPL13534',out/'methylation_expression/source/GPL13534_probe_annotation.tsv',offline)
         ann=pd.read_csv(source,sep='\t',dtype=str).rename(columns={'ID':'CpG_ID'}).drop_duplicates('CpG_ID').set_index('CpG_ID')

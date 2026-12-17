@@ -450,7 +450,7 @@ def create_neighbor_correlation_plots(dataset, node_id, model='PNA', *, xai_plot
     features = Path(features or generated/'data'/f'dnam_features_bc_{model}.csv')
     metadata = Path(metadata or ROOT/'raw/sample_metadata.tsv')
     matrix = Path(matrix or ROOT/'raw/GSE66695_matrix_processed.txt.gz')
-    external = Path(external or ROOT/'evaluation/results/cpg_gene_beta_comparison.tsv')
+    external = Path(external or ROOT/'external_evaluation/results/cpg_gene_beta_comparison.tsv')
     requested_names = list(nodes.values())
     if prediction_group == 'RN':
         requested_names = list(dict.fromkeys(requested_names+table.loc[table.seed_score.gt(0), 'name'].tolist()))

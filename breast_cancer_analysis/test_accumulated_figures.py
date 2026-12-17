@@ -8,7 +8,7 @@ import unittest
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from evaluation.accumulated_figures import group_folder, group_run_plots, validate_panel
+from external_evaluation.accumulated_figures import group_folder, group_run_plots, validate_panel
 from reviewer_records import training_log
 
 

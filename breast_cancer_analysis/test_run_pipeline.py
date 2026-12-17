@@ -267,7 +267,7 @@ class PipelineFolderTests(unittest.TestCase):
         path=folder/'generated/data/pred_likely_pos_bc_PNA.csv';path.unlink()
         def reconstruct(*args,**kwargs):
             path.write_text('test_gene_ids\ttest_gene_names\n23\tcg00000001_GENE\n')
-        with patch('evaluation.extract_predictions.extract',side_effect=reconstruct) as extract:
+        with patch('external_evaluation.extract_predictions.extract',side_effect=reconstruct) as extract:
             self.assertEqual(pipeline.first_likely_positive_node(folder,config),23)
         extract.assert_called_once()
 

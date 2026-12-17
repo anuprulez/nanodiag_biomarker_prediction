@@ -1,4 +1,5 @@
 """Generate EWAS benchmarking reports after fitting the original and replication arrays."""
+from . import external_evaluation_root
 from .ewas_benchmark import layout, METHODS, KLIST, write, sources
 from .aml_cross_cohort_comparison import symbol_mapper
 import numpy as np
@@ -56,7 +57,7 @@ def expression(d,ids):
     root,ds,g,out = layout(d)
     base = g/'.accumulate_cache/expression/methylation_expression'
     if d=='bc':
-        ann = root/'evaluation/raw/GPL13534_probe_annotation.tsv'
+        ann = external_evaluation_root(root)/'raw/GPL13534_probe_annotation.tsv'
         src = base/'direction_concordance/data/all_genes_blocked_limma.tsv'
         canonical = lambda name: {'C7orf20':'GET4'}.get(name,name)
     else:

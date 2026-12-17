@@ -60,9 +60,9 @@ Prepare the external methylation reference once before external comparisons or
 explanation figures that use it. These helpers reuse downloaded files:
 
 ```bash
-python evaluation/download_datasets.py
-python evaluation/evaluate_datasets.py
-python evaluation/validate_results.py
+python external_evaluation/download_datasets.py
+python external_evaluation/evaluate_datasets.py
+python external_evaluation/validate_results.py
 ```
 
 Run the XAI examples from the repository root. Choose one command.
@@ -132,7 +132,14 @@ python run_pipeline.py --stage compare-predictions \
   --folder "$dataset_folder" --models PNA --run run1
 ```
 
-Current results go to `evaluation/`; archived results go to `evaluation/run1/`.
+Current results go to `<dataset>/generated/evaluation/`. Archived comparisons go to
+`<dataset>/generated/evaluation/run1/` and corresponding run folders. The dataset-level
+`evaluation/` path is a compatibility link.
+
+The analysis-level `external_evaluation/` directory contains the evaluation code, shared
+external GEO inputs, and reference statistics. For the main dataset, historical PNA and
+GSE52865 reports, the original-source audit, preprocessing score comparisons, and reviewer
+snapshots live under `generated/`.
 `--run` is supported only for prediction comparison. Missing runs or models
 raise an error. Predicted-negative external comparisons use predicted class 5.
 
@@ -400,7 +407,7 @@ python run_pipeline.py --stage compare-preprocess --folders \
   data_corr_0.2_knn_n_3000_n_neg_10000
 ```
 
-Outputs go to `evaluation/preprocessing_comparison/`; missing run1 scores appear
+Outputs go to `data_corr_0.33_knn_n_3000_n_neg_10000/generated/preprocessing_comparison/`; missing run1 scores appear
 as N/A. Omit `--folders` to compare matching folders.
 
 `--stage all` runs preprocess, tune, train, XAI and prediction comparison once,
@@ -555,7 +562,7 @@ can influence effects. Cross-cohort delta beta versus log2FC compares features;
 it is not a correlation between methylation and expression across matched
 patients and does not establish causation. Annotation-based mappings are candidate regulatory hypotheses, not confirmed targets.
 
-See [external methylation evaluation](evaluation/README.md) for reference-cohort
+See [external methylation evaluation](external_evaluation/README.md) for reference-cohort
 preparation and [shared post-evaluation methods](../post_evaluation_support/README.md)
 for detailed modeling and statistical procedures. Generated `REPORT.md` and
 validation manifests describe the actual run.

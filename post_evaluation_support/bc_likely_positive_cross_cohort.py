@@ -4,6 +4,7 @@ import json,hashlib,argparse
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from . import external_evaluation_root
 from .publication import save_publication
 from .point_labels import label_cpg_points
 from .bc_cross_cohort_comparison import statistics
@@ -15,7 +16,7 @@ def main(base):
     panel=pd.read_csv(source,sep='\t')
     assert len(panel)==189 and panel.CpG_ID.is_unique and panel.n_runs.eq(5).all()
     assert np.isfinite(panel[['Internal_delta_beta_BC_minus_healthy','Delta_beta_BC_minus_healthy']]).all().all()
-    annotation_path=disease/'evaluation/raw/GPL13534_probe_annotation.tsv'
+    annotation_path=external_evaluation_root(disease)/'raw/GPL13534_probe_annotation.tsv'
     annotation=pd.read_csv(annotation_path,sep='\t',dtype=str).drop_duplicates('ID').set_index('ID')
     context_path=Path(__file__).parent/'resources/GPL13534_context.tsv.gz'
     context=pd.read_csv(context_path,sep='\t',dtype=str).drop_duplicates('ID').set_index('ID')

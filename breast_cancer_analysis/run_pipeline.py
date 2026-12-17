@@ -20,10 +20,10 @@ from stage_reset import reset_stage_outputs
 HERE=Path(__file__).resolve().parent
 PATTERN=re.compile(r'^data_corr_([0-9.eE+-]+)_knn_n_(\d+)_n_neg_(\d+)$')
 STAGES=('umap','preprocess','tune','train','xai','compare-predictions','accumulate','post-evaluation','niapu-rankings')
-SCRIPTS={'umap':'evaluation/run_umap.py','preprocess':'preprocess_raw_data/process_raw_illumina_arrays_bc.py',
+SCRIPTS={'umap':'external_evaluation/run_umap.py','preprocess':'preprocess_raw_data/process_raw_illumina_arrays_bc.py',
          'tune':'train_gnn/tune_models.py','train':'train_gnn/main.py',
-         'accumulate':'evaluation/accumulate_runs.py','xai':'train_gnn/run_xai_explainer.py','compare-predictions':'evaluation/run_comparisons.py',
-         'post-evaluation':'evaluation/post_evaluation.py','niapu-rankings':'evaluation/niapu_rankings.py'}
+         'accumulate':'external_evaluation/accumulate_runs.py','xai':'train_gnn/run_xai_explainer.py','compare-predictions':'external_evaluation/run_comparisons.py',
+         'post-evaluation':'external_evaluation/post_evaluation.py','niapu-rankings':'external_evaluation/niapu_rankings.py'}
 
 
 def absolute(path):
@@ -95,7 +95,7 @@ def prepare_dataset(folder,dry_run=False):
 
 def first_likely_positive_node(folder,config):
     from train_gnn.model_settings import apply_model_settings
-    from evaluation.extract_predictions import extract
+    from external_evaluation.extract_predictions import extract
     current=apply_model_settings(config,'PNA')
     path=Path(current.p_pred_likely_pos)
     if not path.is_file():
@@ -153,7 +153,7 @@ def main():
     if args.stage == 'compare-preprocess':
         if args.run is not None:parser.error('compare-preprocess always uses run1; omit --run')
         comparison_folders = args.folders or ([args.folder] if args.folder else sorted(HERE.glob('data_corr_*_knn_n_*_n_neg_*')))
-        command = [sys.executable, '-u', str(HERE/'evaluation/compare_heatmaps.py'),
+        command = [sys.executable, '-u', str(HERE/'external_evaluation/compare_heatmaps.py'),
                    '--folders', *[str(folder) for folder in comparison_folders]]
         if args.models: command += ['--models', *args.models]
         print(' '.join(command), flush=True)

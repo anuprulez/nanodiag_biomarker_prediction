@@ -13,7 +13,7 @@ from omegaconf import OmegaConf
 
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parent/'data_corr_0.33_knn_n_3000_n_neg_10000'
-HISTORY = BASE/'reviewer_aggregations'
+HISTORY = BASE/'generated/reviewer_aggregations'
 
 
 def prepare(folder, seed):
@@ -45,7 +45,7 @@ def prepare(folder, seed):
 
 
 def replay(multi_seed=False):
-    out = BASE/('pna_multiseed_replay' if multi_seed else 'pna_historical_replay')/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    out = BASE/'generated'/('pna_multiseed_replay' if multi_seed else 'pna_historical_replay')/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     out.mkdir(parents=True)
     print(out,flush=True)
     with zipfile.ZipFile(HISTORY/'historical_before_retraining.zip') as archive:

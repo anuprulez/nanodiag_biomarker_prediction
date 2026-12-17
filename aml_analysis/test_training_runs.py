@@ -74,7 +74,7 @@ class TrainingRunTests(unittest.TestCase):
 
     def test_comparison_routes_saved_and_current_artifacts(self):
         from unittest.mock import patch
-        from evaluation import run_comparisons as runner
+        from external_evaluation import run_comparisons as runner
         import os
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)

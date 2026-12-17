@@ -8,7 +8,7 @@ import pandas as pd
 from omegaconf import OmegaConf
 from sklearn.model_selection import StratifiedKFold
 from scipy.stats import binomtest
-from . import result_root
+from . import result_root, external_evaluation_root
 from .analysis import RANDOM_SEED,digest,get_matrices,score,bootstrap_metrics
 from .classifiers import fit_patient_model,classification_metrics,PARAMETERS
 
@@ -40,7 +40,7 @@ def select_candidates(frame,internal,external):
 
 
 def replication_module(root):
-    spec=importlib.util.spec_from_file_location('niapu_replication_'+root.name,root/'evaluation/replication_metrics.py')
+    spec=importlib.util.spec_from_file_location('niapu_replication_'+root.name,external_evaluation_root(root)/'replication_metrics.py')
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
 
 
@@ -52,8 +52,8 @@ def prepare(root,config,out):
     nodes.to_csv(out/'data/all_niapu_nodes.tsv',sep='\t',index=False)
     lp.to_csv(out/'data/niapu_likely_positive_nodes.tsv',sep='\t',index=False)
     cpgs.to_csv(out/'data/niapu_likely_positive_unique_CpGs.tsv',sep='\t',index=False)
-    reference=root/'evaluation/results/shared_cpg_statistics.tsv'
-    if not reference.exists():raise FileNotFoundError(f'{reference}: prepare evaluation/download_datasets.py and evaluation/evaluate_datasets.py first')
+    reference=external_evaluation_root(root)/'results/shared_cpg_statistics.tsv'
+    if not reference.exists():raise FileNotFoundError(f'{reference}: run download_datasets.py and evaluate_datasets.py in {reference.parent.parent} first')
     rep=replication_module(root)
     universe=rep.external_inference(pd.read_csv(reference,sep='\t'))
     universe.to_csv(out/'data/external_full_test_universe.tsv.gz',sep='\t',index=False)

@@ -120,7 +120,7 @@ def run_training_config(config, records=None):
                 torch.cuda.manual_seed_all(int(current.SEED))
             results[name] = train_one_model(current)
             if current.get('artifact_layout')=='split_v1':
-                from evaluation.extract_predictions import extract
+                from external_evaluation.extract_predictions import extract
                 extract(current.p_base,name,current.p_data,generated_dir=current.p_generated_files)
             if records is not None:
                 model_records(current, records/name)

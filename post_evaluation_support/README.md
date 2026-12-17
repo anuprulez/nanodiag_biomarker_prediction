@@ -186,6 +186,16 @@ python -m unittest post_evaluation_support.test_analysis
 
 Per-disease routing tests are in `test_run_pipeline.py`.
 
+## Independent methylation classification cohorts
+
+| Disease | GEO cohort | Cross-validation unit | Output under `<dataset>/generated/` |
+| --- | --- | --- | --- |
+| Breast cancer | [GSE52865](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52865), 40 breast tumors and 17 morphologically normal breast specimens | Specimen | `independent_classification_gse52865/` |
+| AML | [GSE63409](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63409), 74 specimens from 15 AML donors and 5 control donors | Donor | `independent_classification_gse63409/` |
+
+The reports give original-trained transfer and within-cohort cross-validation
+results separately.
+
 ## Three patient classifiers
 
 `post-evaluation` now additionally trains **logistic regression, Random Forest
@@ -550,7 +560,7 @@ original GSE66695 80-tumor/40-normal delta beta. HGNC GET4 mapping is retained.
 No purity/copy-number follow-up or matched patient-correlation result is
 required as a pre-existing cache to produce the cross-cohort plot.
 
-AML downloads GSE15061 and the GPL570 annotation independently of BC, plus an
+AML downloads [GSE15061](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE15061) and the GPL570 annotation independently of BC, plus an
 HGNC snapshot. Only the DS representation of each biological sample is used:
 202 AML and 69 non-leukemic marrow samples; MDS and duplicate DQN3 records are
 excluded. DS signals are log2 transformed, quantile normalized, and averaged

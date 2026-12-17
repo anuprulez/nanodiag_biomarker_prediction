@@ -172,72 +172,6 @@ python run_pipeline.py --stage post-evaluation \
 Missing expression resources are downloaded, matrices prepared, limma fitted,
 CpG/gene effects compared, results validated and publication figures exported.
 
-## NIAPU rankings and UMAP
-
-This separate stage provides both an exploratory patient-classifier comparison
-using NIAPU likely positives and a four-panel UMAP comparison:
-
-```bash
-python run_pipeline.py --stage niapu-rankings --folder "$dataset_folder" --run run1
-```
-
-It is not automatically included in `--stage all`. The `naipu-rankings` spelling
-is accepted as an alias. Omit `--models`; the patient-classifier suite is fixed.
-
-### Likely-positive patient-classifier comparison
-
-Reads **NIAPU class 2 only**, without a GNN probability filter, top-N cutoff or
-five-run intersection. Multiple gene annotations are collapsed to unique CpGs.
-Externally measured sites must satisfy all of:
-
-- Absolute external delta beta ≥ 0.30.
-- External Welch P < 0.01.
-- BH FDR < 0.01 over the full shared external CpG test universe.
-- Matching nonzero original/external methylation directions.
-
-The selected panel size is determined by these criteria, rather than fixed at
-33 or 17. Random Forest, XGBoost, TabPFN and TabICL classify disease versus healthy
-samples using the same patient-comparison framework. To run this portion without
-a trained PNA archive:
-
-```bash
-python run_pipeline.py --stage niapu-rankings --folder "$dataset_folder" --skip-umap
-```
-
-### Publication UMAP comparison
-
-Requires one archived PNA run, rather than five runs or external methylation
-resources. To regenerate only these figures:
-
-```bash
-python run_pipeline.py --stage naipu-rankings \
-  --folder "$dataset_folder" --run run1 --umap-only
-```
-
-All panels use **all held-out test CpG–gene nodes**, without a likely-positive
-filter. Nodes represent CpG/gene annotations, not patients; multiple nodes can
-share a CpG. Labels and node IDs are verified against archived artifacts.
-
-| Panel | Subplot title | Input representation |
-| --- | --- | --- |
-| A | NIAPU labels, NeDBIT features | Configured graph-derived NeDBIT features. |
-| B | NIAPU labels, NeDBIT + DNA methylation features | Combined feature blocks. |
-| C | NIAPU labels, DNA methylation features | Patient methylation measurements describing each node. |
-| D | PNA labels, Final PNAConv representation | Saved final PNA message-passing output, colored by PNA predictions. |
-
-Panel D uses the learned output after the final residual PNAConv and LayerNorm,
-not raw combined features or class probabilities. It has 256 dimensions in the
-reference `run1` models and is projected separately with UMAP. Panels A–C use
-median-imputed, standardized feature columns with equal total variance per block;
-panel D uses saved latent values without additional scaling.
-
-UMAP parameters come from the selected archived run. Reference `run1` settings
-for both diseases are **20 neighbors, min_dist=0.8, correlation distance, seed 32**.
-Colors follow the existing training UMAPs: positive seed blue, likely positive
-orange, weakly negative green, likely negative red and reliable negative purple.
-Figures omit scores and subtitles; quality scores remain in a separate TSV.
-Exports include PDF, editable SVG and 300-dpi PNG, with individual panel files.
-
 ## Datasets
 
 Sample counts below describe the analysis sets documented in the disease READMEs.
@@ -246,6 +180,9 @@ Sample counts below describe the analysis sets documented in the disease READMEs
 | --- | --- | --- |
 | Original methylation | [GSE66695](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE66695): 80 tumors, 40 normals. | [GSE58477](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE58477): 62 AML; [GSE50660](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE50660): 464 blood controls. |
 | External methylation | [GSE226569](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE226569): 694 tumors; [GSE101961](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE101961): 121 controls. | [GSE62298](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE62298): 68 AML; [GSE40279](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE40279): 656 controls. |
+| Independent methylation classification | [GSE52865](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52865), 40 breast tumors and 17 morphologically normal breast specimens; specimen-level cross-validation. | [GSE63409](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63409), 74 specimens from 15 AML donors and 5 control donors; donor-grouped cross-validation. |
+| Historical source audit | [GSE237036](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE237036), historical PBMC methylation cohort used in the original-source audit. | |
+| Alternate cohorts | [GSE69914](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE69914), alternate breast-tissue methylation cohort with a preparation script. | [GSE9476](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE9476), alternate gene-expression cohort assessed during dataset selection. |
 | Independent expression | [TCGA-BRCA HiSeqV2 via UCSC Xena](https://xenabrowser.net/datapages/?dataset=TCGA.BRCA.sampleMap%2FHiSeqV2&host=https%3A%2F%2Ftcga.xenahubs.net): selected 775 tumors, 84 normals. | [GSE15061](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE15061): 202 AML, 69 non-leukemic marrow samples. |
 
 Cross-cohort plots use **X = expression log2FC** and **Y = original-cohort

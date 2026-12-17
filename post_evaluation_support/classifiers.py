@@ -417,7 +417,7 @@ def main(root):
     for path,size,mtime in stamp['inputs']['files']:
         p=Path(path)
         if (p.stat().st_size,p.stat().st_mtime_ns)!=(size,mtime):
-            raise ValueError('Cached raw data are stale; run --stage post-evaluation first')
+            raise ValueError('Cached raw data are stale; run external_evaluation/post_evaluation.py with the dataset config first')
     original=pd.read_pickle(out/'cache/original.pkl');external=pd.read_pickle(out/'cache/external.pkl')
     ometa=original_metadata(config,original)
     emeta=pd.read_csv(out/'cache/external_metadata.tsv',sep='\t',index_col=0).loc[external.index]

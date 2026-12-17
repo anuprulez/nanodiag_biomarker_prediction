@@ -17,7 +17,7 @@ EXTERNAL_INPUTS = {
            'GSE226569_Methy_ProcessedMatrix.csv.gz', 'GPL13534_probe_annotation.tsv'),
     'aml': ('GSE40279_series_matrix.txt.gz', 'GSE62298_series_matrix.txt.gz'),
 }
-STAGES = ('train', 'compare-predictions', 'accumulate', 'xai', 'umap', 'post-evaluation')
+STAGES = ('train', 'compare-predictions', 'accumulate', 'xai', 'umap')
 
 
 def settings(disease, kind):
@@ -156,7 +156,7 @@ def main():
         cache = dataset/'generated'/cache_path
         if not cache.is_file() or not cache.stat().st_size:
             raise ValueError(f'Missing independent GEO cache: {cache}. Restore it or run online.')
-    if set(requested) & {'compare-predictions', 'accumulate', 'post-evaluation'}:
+    if set(requested) & {'compare-predictions', 'accumulate'}:
         prepare_reference(root, args.disease, args.offline, execute)
     if not args.dry_run:
         install_settings(dataset, frozen, preprocessing)
@@ -173,8 +173,6 @@ def main():
             pipeline(stage, '--run', 'run1', '--model', 'PNA')
         elif stage == 'accumulate':
             pipeline(stage, *models, *offline)
-        else:
-            pipeline(stage, '--models', 'PNA', *offline)
 
 
 if __name__ == '__main__':

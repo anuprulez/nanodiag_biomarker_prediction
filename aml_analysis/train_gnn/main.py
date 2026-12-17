@@ -5,6 +5,9 @@ from pathlib import Path
 import traceback
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from reviewer_records import write_utc_log
+
 from omegaconf import OmegaConf
 
 HERE = Path(__file__).resolve().parent
@@ -129,7 +132,7 @@ def run_training_config(config, records=None):
                 raise
             failures[name] = f"{type(error).__name__}: {error}"
             log = Path(current.p_data) / f"training_error_{name}.log"
-            log.write_text(traceback.format_exc())
+            write_utc_log(log, traceback.format_exc())
             print(f"{name} FAILED: {error}; see {log}", flush=True)
         finally:
             import gc

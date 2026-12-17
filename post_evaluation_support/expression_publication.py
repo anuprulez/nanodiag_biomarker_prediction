@@ -228,7 +228,7 @@ Exports: vector PDF, editable SVG and 300-dpi PNG. The five-page candidate_methy
 From the disease directory:
 
 ```bash
-python run_pipeline.py --stage post-evaluation --folder data_corr_0.33_knn_n_3000_n_neg_10000 --post-evaluation-analysis cross-cohort
+python external_evaluation/post_evaluation.py --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --post-evaluation-analysis cross-cohort
 ```
 
 Standalone from the repository root after the existing cross-cohort results are available:

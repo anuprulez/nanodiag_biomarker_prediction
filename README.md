@@ -132,9 +132,9 @@ AML uses 82, 92, 102, 112 and 122. Graph sampling uses seed 32 for both.
 To make an XAI plot for a particular CpG, use `--node-name` or `--node-id` and
 the corresponding `--xai-group LP` or `RN`.
 
-The manuscript figures use the outputs from these stages. The optional
-`--stage post-evaluation` runs additional patient-classification, enrichment,
-and follow-up analyses.
+These stages produce the manuscript figures. The standalone
+`external_evaluation/post_evaluation.py` script is available for additional
+patient-classification and enrichment analyses.
 
 #### Preprocessing benchmark across ten configurations
 
@@ -194,8 +194,7 @@ python reproduction/reproduce.py aml
 
 The runner validates restored inputs, installs relocatable configs, and trains
 missing PNA runs through `run5`. It then compares predictions, accumulates
-results, runs PNA XAI and UMAP for `run1`, and runs the optional advanced
-post-evaluation analyses. Add
+results, and runs PNA XAI and UMAP for `run1`. Add
 `--models PNA GCN GraphSAGE GATv2 GraphTransformer TabPFN TabICL XGBoost` for the
 eight-model benchmark on the selected dataset. To regenerate the ten-configuration
 heatmap, also restore the other nine preprocessing snapshots and their
@@ -257,20 +256,21 @@ are downloaded; UMAP-only execution uses archived local artifacts and does not
 download an external cohort. Input/settings fingerprints govern reuse of model,
 expression and UMAP caches. A final plot alone does not replace required sources.
 
-Useful post-evaluation options:
+Useful accumulation options:
 
 | Option | Purpose |
 | --- | --- |
 | `--offline` | Require cached resources; fail if required caches are missing or incompatible. |
 | `--refresh-expression` | Rebuild expression matrices and refit limma while reusing downloaded sources. |
 | `--rscript /path/to/Rscript` | Choose an R installation. |
-| `--pathway-gmt /path/to/ReactomePathways.gmt` | Supply a local pathway resource. |
 | `--dry-run` | Print the planned commands without running stages or changing outputs. |
 
 Changing the selected UMAP run replaces displayed figures/tables while retaining
 per-run coordinate caches. Training always creates a new archive. Training prints the live log path under `generated/runs/.runN-*/`. Failed
 attempts keep their logs there. A completed run stores both `train.log` and
 `train.utc.log` in `generated/runs/runN/logs/`. Other stages use `generated/logs/`.
+New logs use an ISO 8601 UTC timestamp on each line and `START` and `END`
+markers around each invocation.
 
 ## Export manuscript figure datasets
 
@@ -332,8 +332,8 @@ coverage, source hashes, statistical assumptions and run-specific results.
 `post_evaluation_support/candidate_tables.py` exports tables for all CpGs in the selected AML or BC candidate panel. No CpGs are removed for missing expression or annotation, and multi-gene sites remain one row per CpG. Exports are automatically refreshed by the `all` and `cross-cohort` post-evaluation analyses. To regenerate only these tables from existing saved inputs, run from the project directory containing the disease folders:
 
 ```bash
-python aml_analysis/run_pipeline.py --stage post-evaluation --folder data_corr_0.33_knn_n_3000_n_neg_10000 --post-evaluation-analysis candidate-tables --offline
-python breast_cancer_analysis/run_pipeline.py --stage post-evaluation --folder data_corr_0.33_knn_n_3000_n_neg_10000 --post-evaluation-analysis candidate-tables --offline
+python aml_analysis/external_evaluation/post_evaluation.py --config aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --post-evaluation-analysis candidate-tables --offline
+python breast_cancer_analysis/external_evaluation/post_evaluation.py --config breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --post-evaluation-analysis candidate-tables --offline
 ```
 
 Outputs are in each dataset's `generated/post_evaluation/data/`: `AML_17_CpG_genomic_context.{tsv,csv,md,json}` or `BC_33_CpG_genomic_context.{tsv,csv,md,json}`. CSV and TSV retain full numeric precision; Markdown displays six decimal places. JSON records input hashes and source columns. These exports require existing `fixed_candidate_panel.tsv` and `candidate_genomic_annotation.tsv`; missing or mismatched inputs fail explicitly.

@@ -20,11 +20,11 @@ from pipeline_support.stage_reset import reset_stage_outputs
 
 HERE=Path(__file__).resolve().parent
 PATTERN=re.compile(r'^data_corr_([0-9.eE+-]+)_knn_n_(\d+)_n_neg_(\d+)$')
-STAGES=('umap','preprocess','tune','train','xai','compare-predictions','accumulate','post-evaluation','niapu-rankings','publish')
+STAGES=('umap','preprocess','tune','train','xai','compare-predictions','accumulate','niapu-rankings','publish')
 SCRIPTS={'umap':'external_evaluation/run_umap.py','preprocess':'preprocess_raw_data/process_raw_illumina_arrays_bc.py',
          'tune':'train_gnn/tune_models.py','train':'train_gnn/main.py',
          'accumulate':'external_evaluation/accumulate_runs.py','xai':'train_gnn/run_xai_explainer.py','compare-predictions':'external_evaluation/run_comparisons.py',
-         'post-evaluation':'external_evaluation/post_evaluation.py','niapu-rankings':'external_evaluation/niapu_rankings.py'}
+         'niapu-rankings':'external_evaluation/niapu_rankings.py'}
 
 
 def absolute(path):
@@ -130,14 +130,11 @@ def main():
     parser.add_argument('--timeout',type=float)
     parser.add_argument('--study-tag')
     parser.add_argument('--search-space',type=Path)
-    parser.add_argument('--random-panels', type=int, default=30, help='Matched backgrounds for post-evaluation')
-    parser.add_argument('--background-size', type=int, default=800, help='Sampled CpG background for post-evaluation')
-    parser.add_argument('--pathway-gmt', type=Path, help='Local Reactome-compatible gene-set GMT for post-evaluation')
-    parser.add_argument('--offline', action='store_true', help='Post-evaluation: use cached resources only, including expression')
+    parser.add_argument('--offline', action='store_true', help='Accumulate with cached resources only, including expression')
     sys.path.insert(0,str(HERE.parent))
     from reviewer_records import training_log
-    from post_evaluation_support.cross_cohort_pipeline import add_arguments
-    add_arguments(parser)
+    parser.add_argument('--rscript', help='Rscript executable with limma and statmod')
+    parser.add_argument('--refresh-expression', action='store_true', help='Refit expression models using cached sources')
     parser.add_argument('--dry-run',action='store_true',help='Print commands without changing configs, files or running stages')
     umap_options=parser.add_mutually_exclusive_group()
     umap_options.add_argument('--umap-only',action='store_true',help='NIAPU stage: create four UMAP panels without patient classifiers')
@@ -184,16 +181,12 @@ def main():
             else:print(f'Skipping untuned dataset for prediction comparison: {folder}',flush=True)
         folders=ready
         if not folders:raise FileNotFoundError('No tuned dataset configs available for prediction comparison')
-    if args.stage=='post-evaluation' and args.folder is None and source.get('config_scope')!='dataset':
-        folders=[folder for folder in folders if (folder/'config.yaml').is_file() and
-                 list((folder/'generated/evaluation_summary').glob('likely_positive_common_unique_cpgs_PNA_*.tsv'))]
-        if not folders:raise FileNotFoundError('No five-run PNA evaluation available; run compare-predictions/accumulate first')
     if args.stage=='niapu-rankings' and args.folder is None:
         folders=[folder for folder in folders if (folder/'preprocessed/out_gene_rankings_bc.csv').is_file()
                  and ((folder/'config.yaml').is_file() or (folder/'preprocessing_config.yaml').is_file())]
         if not folders:raise FileNotFoundError('No NIAPU rankings available; run --stage preprocess first')
     fresh=args.folder is None and source.get('config_scope')!='dataset'
-    stages=tuple(s for s in STAGES if s not in ('umap','accumulate','post-evaluation','niapu-rankings','publish')) if args.stage=='all' else (args.stage,)
+    stages=tuple(s for s in STAGES if s not in ('umap','accumulate','niapu-rankings','publish')) if args.stage=='all' else (args.stage,)
     env=os.environ.copy();env['PATH']=str(Path(sys.executable).parent)+os.pathsep+env.get('PATH','')
     env.update(OMP_NUM_THREADS='4',OPENBLAS_NUM_THREADS='4',MKL_NUM_THREADS='4',MPLBACKEND='Agg')
     # Repeat only explicit full-model, single-folder training.
@@ -202,12 +195,9 @@ def main():
     for folder in folders:
         if not args.dry_run:
             prepare_run_layout(folder, include_results=any(
-                stage in ('compare-predictions', 'accumulate', 'post-evaluation') for stage in stages))
+                stage in ('compare-predictions', 'accumulate') for stage in stages))
             logs = folder/'generated'/'logs'
         for iteration, stage in enumerate(stages):
-            # Training logs belong to the individual run, including failed attempts.
-            if not args.dry_run and stage != 'train':
-                (logs/f'{stage}.log').write_text('')
             extra=[]
             if stage in ('preprocess','tune'):
                 current=preprocessing_for_folder(source,folder)
@@ -238,16 +228,6 @@ def main():
                 if args.run:extra+=['--run',args.run]
                 if args.umap_only:extra.append('--umap-only')
                 if args.skip_umap:extra.append('--skip-umap')
-            elif stage=='post-evaluation':
-                config_path=folder/'config.yaml'
-                if not config_path.is_file():raise FileNotFoundError(f'{config_path} missing')
-                extra += ['--models', *(args.models or ['PNA']), '--random-panels', str(args.random_panels),
-                          '--background-size', str(args.background_size)]
-                if args.pathway_gmt:extra += ['--pathway-gmt', str(args.pathway_gmt.resolve())]
-                if args.offline:extra.append('--offline')
-                extra += ['--post-evaluation-analysis',args.post_evaluation_analysis]
-                if args.rscript:extra += ['--rscript',args.rscript]
-                if args.refresh_expression:extra.append('--refresh-expression')
             else:
                 current=prepare_dataset(folder,True);config_path=folder/'config.yaml'
                 if stage=='compare-predictions' and args.run:
@@ -291,10 +271,12 @@ def main():
                 print(f'Live training log: {log}', flush=True)
             else:
                 log = logs/f'{stage}.log'
-            capture = (training_log(log, timestamp_only=stage == 'accumulate')
-                       if stage in ('train', 'accumulate') else log.open('w'))
-            with capture as output:
+            with training_log(log, timestamp_only=stage != 'train') as output:
                 result=subprocess.run(command,cwd=HERE,env=env,stdout=output,stderr=subprocess.STDOUT)
+                if stage == 'preprocess' and not result.returncode:
+                    validation = HERE/'preprocess_raw_data/validate_bc_outputs.py'
+                    result = subprocess.run([sys.executable, '-u', str(validation), '--config', str(config_path)],
+                                            cwd=HERE, env=env, stdout=output, stderr=subprocess.STDOUT)
             if result.returncode:
                 raise SystemExit(f'{stage} failed for {folder.name}; see {log}')
             if stage == 'train':
@@ -302,8 +284,6 @@ def main():
                 log = run/'logs/train.log'
                 shutil.rmtree(pending)
                 print(f'{folder.name}: saved training run: {run}',flush=True)
-            if stage=='preprocess':
-                subprocess.run([sys.executable,str(HERE/'preprocess_raw_data/validate_bc_outputs.py'),'--config',str(config_path)],cwd=HERE,env=env,check=True)
             print(f'{folder.name}: {stage} complete; log: {log}',flush=True)
 
 

@@ -198,7 +198,7 @@ Use `--refresh-expression` to rebuild the genome matrix and repeat the limma fit
 ### Optional post-evaluation
 
 ```bash
-python run_pipeline.py --stage post-evaluation --folder "$dataset_folder" --models PNA
+python external_evaluation/post_evaluation.py --config "$dataset_folder/config.yaml" --models PNA
 ```
 
 Requires the completed five-run PNA evaluation. Candidates are common to five runs and selected by external
@@ -219,8 +219,7 @@ performed for this patient comparison.
 To run only the download-to-plot methylation/expression analysis:
 
 ```bash
-python run_pipeline.py --stage post-evaluation \
-  --folder "$dataset_folder" --post-evaluation-analysis cross-cohort
+python external_evaluation/post_evaluation.py --config "$dataset_folder/config.yaml" --post-evaluation-analysis cross-cohort
 ```
 
 This mode uses the selected panel and original methylation inputs, without running
@@ -251,12 +250,6 @@ Run these with the standard stage, or use `--post-evaluation-analysis cross-coho
 to avoid rerunning patient classifiers. Existing source downloads are reused.
 
 ### Other supported commands
-
-Preview a command without running stages or modifying outputs:
-
-```bash
-python run_pipeline.py --stage post-evaluation --folder "$dataset_folder" --dry-run
-```
 
 Compare **run1** validation/test scores across preprocessing folders:
 
@@ -429,7 +422,7 @@ validation manifests describe the actual run.
 
 ## Complete candidate CpG table
 
-All selected BC CpGs, both cohort delta-beta values, genes, gene regions, island contexts and probe coordinates are exported under `generated/post_evaluation/data/BC_<count>_CpG_genomic_context.{tsv,csv,md,json}`. Run `python run_pipeline.py --stage post-evaluation --folder data_corr_0.33_knn_n_3000_n_neg_10000 --post-evaluation-analysis candidate-tables --offline`. See the project README section “Complete candidate CpG tables” for column definitions and cohort provenance.
+All selected BC CpGs, both cohort delta-beta values, genes, gene regions, island contexts and probe coordinates are exported under `generated/post_evaluation/data/BC_<count>_CpG_genomic_context.{tsv,csv,md,json}`. Run `python external_evaluation/post_evaluation.py --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --post-evaluation-analysis candidate-tables --offline`. See the project README section “Complete candidate CpG tables” for column definitions and cohort provenance.
 
 ### One training run with all eight models
 

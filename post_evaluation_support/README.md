@@ -1,14 +1,12 @@
 # Fixed-panel post-evaluation
 
 Shared patient-level follow-up for the **33 breast-cancer CpGs** and **17 AML CpGs**.
-The entry point for both diseases is `external_evaluation/post_evaluation.py`. Normally invoke it
-through `run_pipeline.py --stage post-evaluation` from the disease directory.
+Run `external_evaluation/post_evaluation.py` directly from the disease directory.
 
 ## Run
 
 ```bash
-python run_pipeline.py --stage post-evaluation \
-  --folder data_corr_0.33_knn_n_3000_n_neg_10000 --models PNA
+python external_evaluation/post_evaluation.py --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --models PNA
 ```
 
 The fixed panels are reconstructed from
@@ -22,22 +20,17 @@ The stage fails if this rule no longer yields exactly the 33 BC or 17 AML IDs
 frozen in `resources/fixed_*_CpGs.tsv`. It
 never silently replaces the panel, reruns training, or changes seeds. Run the
 archived comparisons and accumulation first if those input tables are absent.
-Only PNA is supported for these fixed panels. Without `--folder`, the runner
-selects folders that already contain accumulated PNA evaluation tables; each
-must satisfy the fixed-panel rule. The stage is **explicitly opt-in** and is not
-included in `--stage all`, which can run before the five-run panel exists.
+The script supports PNA and reads the dataset configuration passed via `--config`.
 
-Useful options (also accepted by the pipeline):
+Useful options:
 
 ```bash
-# Inspect routing without writing any files.
-python run_pipeline.py --stage post-evaluation --folder data_corr_0.33_knn_n_3000_n_neg_10000 --dry-run
 # Use a supplied gene-symbol GMT instead of fetching Reactome.
-python run_pipeline.py --stage post-evaluation --folder data_corr_0.33_knn_n_3000_n_neg_10000 --pathway-gmt /absolute/path/pathways.gmt
+python external_evaluation/post_evaluation.py --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --pathway-gmt /absolute/path/pathways.gmt
 # Do not download pathway resources; other analyses still run.
-python run_pipeline.py --stage post-evaluation --folder data_corr_0.33_knn_n_3000_n_neg_10000 --offline
+python external_evaluation/post_evaluation.py --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --offline
 # Change the descriptive matched-background comparison budget.
-python run_pipeline.py --stage post-evaluation --folder data_corr_0.33_knn_n_3000_n_neg_10000 --random-panels 50 --background-size 1500
+python external_evaluation/post_evaluation.py --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --random-panels 50 --background-size 1500
 ```
 
 ## Inputs and outputs
@@ -277,7 +270,7 @@ solid-color model curves) are exported as PDF/SVG/PNG:
 - The corresponding `original_patient_CV_classifier_*` plots.
 
 The weighted combined ROC/PR figure is also saved in this subdirectory.
-Full `--stage post-evaluation` now produces both the unweighted and weighted
+The standalone post-evaluation script now produces both the unweighted and weighted
 comparisons. The original unweighted artifacts remain available for comparison.
 Evaluation metrics and confusion counts use actual, unweighted patients; the PR
 chance baseline remains the actual cohort disease proportion. Classification
@@ -480,16 +473,13 @@ workflow automatically, after the existing patient/classifier analyses. To run
 just these analyses through the same stage (from the repository root):
 
 ```bash
-python breast_cancer_analysis/run_pipeline.py --stage post-evaluation \
-  --folder data_corr_0.33_knn_n_3000_n_neg_10000 \
+python breast_cancer_analysis/external_evaluation/post_evaluation.py --config breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml \
   --post-evaluation-analysis cross-cohort
-python aml_analysis/run_pipeline.py --stage post-evaluation \
-  --folder data_corr_0.33_knn_n_3000_n_neg_10000 \
+python aml_analysis/external_evaluation/post_evaluation.py --config aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml \
   --post-evaluation-analysis cross-cohort
 ```
 
-`--folder` follows the existing pipeline convention: relative folder names are
-resolved under the disease directory, or an absolute path can be supplied.
+`--config` points to the tuned dataset configuration.
 The frozen five-run panels and original training methylation matrix/metadata
 must already exist (produced by the upstream pipeline). This stage does not
 reselect CpGs or substitute external methylation deltas. It prepares missing
@@ -589,7 +579,7 @@ remain explicit in the generated report; automation does not remove them.
 ## Candidate-panel expression publication figures
 
 `expression_publication.py` runs automatically after the cross-cohort analysis in
-`--stage post-evaluation`, including `--post-evaluation-analysis cross-cohort`.
+`post_evaluation.py`, including `--post-evaluation-analysis cross-cohort`.
 It writes `methylation_expression/publication_figures/` inside post-evaluation.
 These are selected-panel adaptations of Liu et al. (2020), Figures 2, 3, 4B/C and
 6: context distributions, observed effect maps, original/external β heatmaps and
@@ -603,8 +593,8 @@ hashes. Main scatterplots omit correlation annotations and use Δβ in their tit
 `post_evaluation_support/candidate_tables.py` exports exhaustive tables for all 17 AML and 33 BC frozen candidate CpGs. No CpGs are removed for missing expression or annotation, and multi-gene sites remain one row per CpG. Exports are automatically refreshed by the `all` and `cross-cohort` post-evaluation analyses. To regenerate only these tables from existing saved inputs, run from the project directory containing the disease folders:
 
 ```bash
-python aml_analysis/run_pipeline.py --stage post-evaluation --folder data_corr_0.33_knn_n_3000_n_neg_10000 --post-evaluation-analysis candidate-tables --offline
-python breast_cancer_analysis/run_pipeline.py --stage post-evaluation --folder data_corr_0.33_knn_n_3000_n_neg_10000 --post-evaluation-analysis candidate-tables --offline
+python aml_analysis/external_evaluation/post_evaluation.py --config aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --post-evaluation-analysis candidate-tables --offline
+python breast_cancer_analysis/external_evaluation/post_evaluation.py --config breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --post-evaluation-analysis candidate-tables --offline
 ```
 
 Outputs are in each dataset's `generated/post_evaluation/data/`: `AML_17_CpG_genomic_context.{tsv,csv,md,json}` or `BC_33_CpG_genomic_context.{tsv,csv,md,json}`. CSV and TSV retain full numeric precision; Markdown displays six decimal places. JSON records input hashes and source columns. These exports require existing `fixed_candidate_panel.tsv` and `candidate_genomic_annotation.tsv`; missing or mismatched inputs fail explicitly.

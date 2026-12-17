@@ -120,11 +120,12 @@ models). Use `--models PNA` to limit outputs. Without `--run`, it reads current
 ## Evaluation accumulation across training runs
 
 Run `python run_pipeline.py --stage accumulate` from the analysis directory
-(with the same folder/model selectors as the other stages). This includes
-archived comparisons in `<dataset>/generated/evaluation/run1/` through `run5/` and any
-additional completed evaluation runs. Generate those comparisons first using
-`--stage compare-predictions --run run1` (repeat for each archived run).
-Comparisons also refresh accumulated evaluation outputs automatically.
+with the same folder and model selectors as the other stages. Accumulation
+rebuilds missing or outdated comparison tables for the selected models
+available in the completed training archives.
+Rebuilt per-run tables go to `<dataset>/generated/evaluation/run<number>/`.
+Use `--stage compare-predictions --run run1` for standalone plots and tables
+from a single archived run.
 
 Outputs are in `<dataset>/generated/evaluation_summary/`, separately for each
 model and dataset suffix:

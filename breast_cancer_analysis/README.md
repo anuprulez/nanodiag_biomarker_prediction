@@ -10,10 +10,9 @@ Restore released inputs and run the BC workflow using the [Zenodo reproduction g
 
 Run stages in this order:
 
-`preprocess → tune → train → xai → compare-predictions → accumulate → post-evaluation`
+`preprocess → tune → train → xai → accumulate`
 
-The commands below use one dataset and PNA, the model required for the fixed-panel
-post-evaluation. Add other models to `--models` when needed.
+The commands below use one dataset and PNA, the model used for the published CpG panel. Add other models to `--models` when needed.
 
 ```bash
 dataset_folder=data_corr_0.33_knn_n_3000_n_neg_10000
@@ -120,7 +119,13 @@ Look under `generated/umap/run<number>/<model>/` for the combined
 and quality tables in `data/`, cached coordinates, a report and a manifest
 with source hashes. The stage log is `generated/logs/umap.log`.
 
-### 5. Compare predictions
+### 5. Compare predictions for a single run (optional)
+
+For the published five-run BC comparisons, run `accumulate` directly.
+With five completed archives and PNA selected, it rebuilds missing or
+outdated PNA comparison tables. Cross-run comparisons for other models use
+their existing per-run tables.
+Use this optional stage for standalone per-run plots and tables.
 
 ```bash
 python run_pipeline.py --stage compare-predictions --folder "$dataset_folder" --models PNA
@@ -161,7 +166,7 @@ has `data/` and `plots/` under `generated/<group>/`. The spelling of
 |---|---|
 | `models_vs_metrics_mean_std` | All selected models, seven metrics, mean ± sample SD (ddof 1) across five runs |
 | `consensus_delta_beta` | PNA likely-positive CpG Venn diagram and five-run external support plots, including the 0.30 threshold |
-| `external_delta_beta` | External methylation distributions for the current intersection passing absolute external Δβ ≥ 0.30, P < 0.01, FDR < 0.01 and matching nonzero signs (31 CpGs in the December runs) |
+| `external_delta_beta` | External methylation distributions for the current intersection passing absolute external Δβ ≥ 0.30, P < 0.01, FDR < 0.01 and matching nonzero signs (31 PNA-prioritised CpG sites in the published runs) |
 | `external_classification` | Current five-run panel, four confusion matrices per cohort, original five-fold patient CV and transfer to the external cohort |
 | `external_gene_expression_comparision` | Current five-run panel, original Δβ against patient-blocked TCGA-BRCA log₂FC, averaging only genes with P < 0.01 and genome-wide BH FDR < 0.01 (22 plotted CpGs from the current 31) |
 | `training_validation_accuracy` | Training and validation accuracy by epoch for five GNNs, with the corresponding mean and SD tables |
@@ -172,8 +177,8 @@ has `data/` and `plots/` under `generated/<group>/`. The spelling of
 
 All candidate groups use the same ranked IDs from
 `generated/external_delta_beta/data/selected_cpgs.tsv`. The current five archives
-have 341 shared likely-positive CpGs, 177 with external measurements and 31
-meeting the full criterion. The expression table keeps all 31. Only the 22 with
+have 341 shared likely-positive CpGs, of which 177 have external measurements.
+The 31 sites meeting the full criterion form the published PNA-prioritised panel. The expression table keeps all 31. Only the 22 with
 qualifying gene expression appear in the scatter plot. Counts can change with new runs.
 The complete genomic table is in `generated/bc_genomic_context/data/BC_31_CpG_genomic_context.tsv`.
 The original GNNs stay fixed. Patient classifiers are fitted using the selected

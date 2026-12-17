@@ -116,14 +116,18 @@ python external_evaluation/download_datasets.py
 python external_evaluation/evaluate_datasets.py
 python external_evaluation/validate_results.py
 
-for run in {1..5}; do
-  python run_pipeline.py --stage compare-predictions --folder "$dataset" --models "${models[@]}" --run "$run"
-done
-
 python run_pipeline.py --stage accumulate --folder "$dataset" --models "${models[@]}"
 python run_pipeline.py --stage xai --folder "$dataset" --run run1 --model PNA --xai-group LP
 python run_pipeline.py --stage umap --folder "$dataset" --run run1 --model PNA
 ```
+
+For the published five-run comparisons, run `accumulate` once the training
+archives and external methylation reference are in place. It rebuilds the
+required per-run PNA tables for BC and the required tables for selected models
+available in the AML archives. For BC cross-run comparisons of other models,
+generate their per-run comparison tables first. Use
+`--stage compare-predictions --run run1 --models PNA` to generate standalone
+plots for a single archived run.
 
 Tuning selects models on validation data. Each successful training command
 with an explicit model list creates one archive. Repeat the loop only in a
@@ -329,14 +333,21 @@ coverage, source hashes, statistical assumptions and run-specific results.
 
 ## Complete candidate CpG tables
 
-`post_evaluation_support/candidate_tables.py` exports tables for all CpGs in the selected AML or BC candidate panel. No CpGs are removed for missing expression or annotation, and multi-gene sites remain one row per CpG. Exports are automatically refreshed by the `all` and `cross-cohort` post-evaluation analyses. To regenerate only these tables from existing saved inputs, run from the project directory containing the disease folders:
+The `accumulate` stage exports genomic-context tables for the 31
+PNA-prioritised breast cancer CpG sites and 17 AML CpG sites in the published
+five-run panels. Run the following commands from the repository root.
 
 ```bash
-python aml_analysis/external_evaluation/post_evaluation.py --config aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --post-evaluation-analysis candidate-tables --offline
-python breast_cancer_analysis/external_evaluation/post_evaluation.py --config breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --post-evaluation-analysis candidate-tables --offline
+python breast_cancer_analysis/run_pipeline.py --stage accumulate --folder data_corr_0.33_knn_n_3000_n_neg_10000
+python aml_analysis/run_pipeline.py --stage accumulate --folder data_corr_0.33_knn_n_3000_n_neg_10000
 ```
 
-Outputs are in each dataset's `generated/post_evaluation/data/`: `AML_17_CpG_genomic_context.{tsv,csv,md,json}` or `BC_33_CpG_genomic_context.{tsv,csv,md,json}`. CSV and TSV retain full numeric precision; Markdown displays six decimal places. JSON records input hashes and source columns. These exports require existing `fixed_candidate_panel.tsv` and `candidate_genomic_annotation.tsv`; missing or mismatched inputs fail explicitly.
+Look for these TSVs inside each dataset directory.
+
+| Disease | Genomic-context table |
+| --- | --- |
+| Breast cancer | `generated/bc_genomic_context/data/BC_31_CpG_genomic_context.tsv` |
+| AML | `generated/aml_genomic_context/data/AML_17_CpG_genomic_context.tsv` |
 
 Columns: `CpG_site`, `Gene`, `Delta_beta_external`, `Delta_beta_original`, `Gene_locations`, `Island_locations`, `Chromosome`, and `CpG_coordinate_MAPINFO`. CSV/TSV additionally preserve `Gene_annotation_raw` and `Gene_locations_raw`, including repeated transcript entries. Display columns deduplicate semicolon-separated genes/regions without discarding unique memberships; their list positions should not be interpreted as gene-region pairs. Coordinates are CpG probe coordinates copied from the legacy GPL13534 annotation, not gene boundaries or newly mapped positions.
 

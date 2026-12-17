@@ -1,7 +1,12 @@
-# Fixed-panel post-evaluation
+# Shared evaluation methods and archived fixed-panel analyses
 
-Shared patient-level follow-up for the **33 breast-cancer CpGs** and **17 AML CpGs**.
-Run `external_evaluation/post_evaluation.py` directly from the disease directory.
+The current breast cancer panel contains **31 PNA-prioritised CpG sites**.
+The AML panel contains **17 CpG sites**. Use the
+[dataset and reproduction instructions](../README.md#complete-candidate-cpg-tables)
+to regenerate the current tables with `accumulate`.
+
+The fixed-panel commands and outputs documented below describe the archived
+post-evaluation workflow, including the historical 33-site breast cancer panel.
 
 ## Run
 
@@ -19,7 +24,8 @@ The fixed panels are reconstructed from
 The stage fails if this rule no longer yields exactly the 33 BC or 17 AML IDs
 frozen in `resources/fixed_*_CpGs.tsv`. It
 never silently replaces the panel, reruns training, or changes seeds. Run the
-archived comparisons and accumulation first if those input tables are absent.
+`accumulate` stage on the published training archives if those input tables
+are absent.
 The script supports PNA and reads the dataset configuration passed via `--config`.
 
 Useful options:

@@ -10,10 +10,9 @@ Restore released inputs and run the AML workflow using the [Zenodo reproduction 
 
 Run stages in this order:
 
-`preprocess → tune → train → xai → compare-predictions → accumulate → post-evaluation`
+`preprocess → tune → train → xai → accumulate`
 
-The commands below use one dataset and PNA, the model required for the fixed-panel
-post-evaluation. Add other models to `--models` when needed.
+The commands below use one dataset and PNA, the model used for the published CpG panel. Add other models to `--models` when needed.
 
 ```bash
 dataset_folder=data_corr_0.33_knn_n_3000_n_neg_10000
@@ -108,7 +107,12 @@ The standalone UMAP stage needs the selected training archive and uses run 1
 and PNA by default. It writes the NIAPU and final-layer comparison, coordinates,
 quality metrics and provenance to `generated/umap/runN/<model>/`.
 
-### 5. Compare predictions
+### 5. Compare predictions for a single run (optional)
+
+For the published five-run AML comparisons, run `accumulate` directly.
+It rebuilds missing or outdated comparison tables for the selected models
+available in the completed training archives.
+Use this optional stage for standalone per-run plots and tables.
 
 ```bash
 python run_pipeline.py --stage compare-predictions --folder "$dataset_folder" --models PNA
@@ -428,7 +432,10 @@ validation manifests describe the actual run.
 
 ## Complete candidate CpG table
 
-All 17 AML CpGs, both cohort delta-beta values, genes, gene regions, island contexts and probe coordinates are exported under `generated/post_evaluation/data/AML_17_CpG_genomic_context.{tsv,csv,md,json}`. Run `python external_evaluation/post_evaluation.py --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --post-evaluation-analysis candidate-tables --offline`. See the project README section “Complete candidate CpG tables” for column definitions and cohort provenance.
+The `accumulate` stage exports all 17 AML CpGs to
+`generated/aml_genomic_context/data/AML_17_CpG_genomic_context.tsv`.
+See [Complete candidate CpG tables](../README.md#complete-candidate-cpg-tables)
+for the commands, column definitions and cohort provenance.
 
 ### One training run with all eight models
 

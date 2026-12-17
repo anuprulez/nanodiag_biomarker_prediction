@@ -281,8 +281,6 @@ folder for reproducible work on one dataset.
 | External methylation controls | [GSE101961](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE101961) | 121 controls |
 | External methylation cases | [GSE226569](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE226569) | 694 tumors |
 | Independent methylation classification | [GSE52865](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52865) | 40 tumors and 17 morphologically normal specimens. Original-trained transfer and five-fold specimen-level cross-validation. |
-| Historical source audit | [GSE237036](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE237036) | PBMC methylation used in the historical PNA comparison and original-source audit. |
-| Alternate methylation cohort | [GSE69914](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE69914) | Breast tissue cohort supported by `preprocess_raw_data/prepare_gse69914.py`. |
 | Independent expression | [TCGA-BRCA HiSeqV2, UCSC Xena](https://xenabrowser.net/datapages/?dataset=TCGA.BRCA.sampleMap%2FHiSeqV2&host=https%3A%2F%2Ftcga.xenahubs.net) | Selected set: 775 tumors, 84 normals |
 
 The expression-filtered plot uses **X = TCGA-BRCA expression log2FC** and

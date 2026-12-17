@@ -260,7 +260,6 @@ python run_pipeline.py --stage compare_data_overlap --folder "$dataset_folder"
 | External methylation controls | [GSE40279](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE40279) | 656 controls |
 | External methylation cases | [GSE62298](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE62298) | 68 AML samples |
 | Independent methylation classification | [GSE63409](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63409) | 74 specimens from 15 AML and 5 control donors. Original-trained transfer and five-fold donor-grouped cross-validation. |
-| Alternate expression cohort | [GSE9476](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE9476) | Assessed during expression dataset selection. GSE15061 supplies the main expression analysis. |
 | Independent expression | [GSE15061](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE15061) | 202 AML, 69 non-leukemic marrow samples |
 
 The plot uses **X = GSE15061 expression log2FC** and **Y = original methylation

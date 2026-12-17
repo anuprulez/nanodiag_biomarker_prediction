@@ -1,7 +1,7 @@
 """Bind per-model breast cancer settings without changing other model families."""
 import copy
 from omegaconf import OmegaConf
-from artifact_layout import apply_artifact_layout
+from pipeline_support.artifact_layout import apply_artifact_layout
 
 
 def apply_model_settings(config, model_name):

@@ -23,10 +23,10 @@ import utils
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from preprocessing_grid import preprocessing_configs, add_parameter_arguments, load_preprocessing_config
+from pipeline_support.preprocessing_grid import preprocessing_configs, add_parameter_arguments, load_preprocessing_config
 from model_settings import apply_model_settings
-from seed_inputs import validate_seed_manifest
-from dataset_configs import downstream_configs
+from pipeline_support.seed_inputs import validate_seed_manifest
+from pipeline_support.dataset_configs import downstream_configs
 
 GNN_MODELS = {"pna", "gcn", "graphsage", "gatv2", "graphtransformer"}
 
@@ -539,8 +539,8 @@ def run_explanations(config_path=None, args=None, node_id=None, node_name=None):
         if chosen_model.lower() not in GNN_MODELS:
             raise ValueError("GNNExplainer requires best_trained_model to be PNA, GCN, "
                              "GraphSAGE, GATv2 or GraphTransformer")
-        from training_runs import completed_runs, comparison_run, archived_generated_root
-        from artifact_layout import artifact_file
+        from pipeline_support.training_runs import completed_runs, comparison_run, archived_generated_root
+        from pipeline_support.artifact_layout import artifact_file
         from xai_selection import select_xai_targets
         dataset = Path(config.p_base).resolve()
         runs = completed_runs(dataset)

@@ -184,7 +184,7 @@ From `nanodiag_biomarker_prediction`:
 python -m unittest post_evaluation_support.test_analysis
 ```
 
-Per-disease routing tests are in `test_run_pipeline.py`.
+Per-disease routing tests are in `tests/test_run_pipeline.py`.
 
 ## Independent methylation classification cohorts
 

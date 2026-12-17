@@ -46,7 +46,7 @@ class XaiCombinationTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             source = Path(directory) / 'config.yaml'
             OmegaConf.save(config, source)
-            with patch('training_runs.completed_runs', return_value=[]), patch.object(xai, 'explain_configuration') as explain, contextlib.redirect_stdout(io.StringIO()):
+            with patch('pipeline_support.training_runs.completed_runs', return_value=[]), patch.object(xai, 'explain_configuration') as explain, contextlib.redirect_stdout(io.StringIO()):
                 xai.run_explanations(source, node_name='cg00000001_GENE')
             self.assertEqual(explain.call_count, 48)
             bases = set()
@@ -66,7 +66,7 @@ class XaiCombinationTests(unittest.TestCase):
             source = Path(directory) / 'config.yaml'
             OmegaConf.save(self.config(), source)
             args = SimpleNamespace(corr_threshold=0.5, knn_neighbours=1500, size_negative=5000)
-            with patch('training_runs.completed_runs', return_value=[]), patch.object(xai, 'explain_configuration') as explain, contextlib.redirect_stdout(io.StringIO()):
+            with patch('pipeline_support.training_runs.completed_runs', return_value=[]), patch.object(xai, 'explain_configuration') as explain, contextlib.redirect_stdout(io.StringIO()):
                 xai.run_explanations(source, args, node_id=7)
             explain.assert_called_once()
             self.assertEqual(Path(explain.call_args.args[0].p_base),xai.HERE.parent/'data_corr_0.5_knn_n_1500_n_neg_5000')

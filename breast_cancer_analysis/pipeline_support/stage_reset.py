@@ -2,7 +2,7 @@
 from pathlib import Path
 import re
 import shutil
-from artifact_layout import artifact_kind, DATA_KEYS, MODEL_KEYS
+from .artifact_layout import artifact_kind, DATA_KEYS, MODEL_KEYS
 from train_gnn.model_settings import apply_model_settings
 
 XAI_PREFIXES = ('df_xai_', 'Feature_importance_', 'Explanation_', 'Explaination_')

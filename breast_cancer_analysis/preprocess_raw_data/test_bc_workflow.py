@@ -3,8 +3,8 @@ import tempfile
 from pathlib import Path
 import unittest
 from omegaconf import OmegaConf
-from preprocessing_grid import preprocessing_configs
-from seed_inputs import seed_signature, write_seed_manifest, validate_seed_manifest
+from pipeline_support.preprocessing_grid import preprocessing_configs
+from pipeline_support.seed_inputs import seed_signature, write_seed_manifest, validate_seed_manifest
 
 class BreastCancerWorkflowTests(unittest.TestCase):
     def test_grid_isolates_outputs_and_shares_bc_inputs(self):

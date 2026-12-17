@@ -17,44 +17,156 @@ configuration, statistical models and detailed output descriptions.
 | [aml_analysis/](aml_analysis/README.md) | AML pipeline, configuration and evaluation. |
 | [post_evaluation_support/](post_evaluation_support/README.md) | Shared patient-classifier, expression, publication-plot and validation code. |
 
-Each disease has its own `run_pipeline.py`. Run the commands below **inside the
-chosen disease directory**. Relative dataset folders resolve under that directory;
-absolute dataset paths are also accepted.
+Each disease has its own `run_pipeline.py`. Run its stage commands from the
+chosen disease directory. Run `reproduce.py` from the repository root.
+Relative dataset paths resolve under the disease directory.
+
+Both disease directories use the same structure for Python code.
+`run_pipeline.py` is the command-line entry point. Pipeline configuration,
+seed provenance, and artifact management live in `pipeline_support/`.
+Stage implementations live in `preprocess_raw_data/`, `train_gnn/`, and
+`external_evaluation/`. Pipeline-level tests live in `tests/`.
 
 ## Environment and inputs
 
-Use the project ML environment with compatible PyTorch/PyG, sampling extensions,
-NumPy, pandas, SciPy, scikit-learn, matplotlib, umap-learn, OmegaConf and the
-selected model dependencies. Dependency lists are under each disease's
-`train_gnn/` directory:
-
-- `requirements-benchmark.txt`: benchmark/model dependencies.
-- `requirements-sampling.txt`: graph sampling dependencies.
-- `requirements-optuna.txt`: tuning dependencies.
-- `requirements-plotting.txt`: plot composition dependencies.
-
-Original methylation, annotation, seed and sample-metadata files must be present
-at the configured paths before preprocessing. `config/config.yaml` controls
-preprocessing; `config/optuna.yaml` defines search spaces and runtime defaults.
-Preprocessing saves `<dataset>/preprocessing_config.yaml`; tuning creates the
-dataset-specific `config.yaml`. Foundation-model checkpoints must be available
-locally or accessible through the configured downloader.
-
-Cross-cohort expression analysis additionally requires **R with limma and statmod**.
-The optional environment below supports that analysis, rather than the entire
-GNN workflow. Run from a disease directory:
+Create the Python environment from the repository root. The sampling
+requirements target PyTorch 2.5.1 with CUDA 12.1. Use matching PyG extensions
+if your PyTorch or CUDA build differs.
 
 ```bash
-conda env create -f ../post_evaluation_support/environment-cross-cohort.yml
-conda activate nanodiag-cross-cohort
+conda env create -f env.yml
+conda activate nanodiag_biomarker_gnn
+python -m pip install "omegaconf>=2.3,<3" "scanpy==1.11.5" \
+  -r breast_cancer_analysis/train_gnn/requirements-benchmark.txt \
+  -r breast_cancer_analysis/train_gnn/requirements-sampling.txt \
+  -r breast_cancer_analysis/train_gnn/requirements-optuna.txt \
+  -r breast_cancer_analysis/train_gnn/requirements-plotting.txt
 ```
+
+Graph preprocessing uses `nedbit-features-calculator`; AML also uses
+`apu-label-propagation`. BC builds its bundled label-propagation source with
+`cc` or `gcc`.
+
+Cross-cohort expression analysis also uses R with `limma` and `statmod`. Keep
+the Python environment active and point `RSCRIPT` to an R installation with
+both packages. The [cross-cohort environment file](post_evaluation_support/environment-cross-cohort.yml)
+can provide a separate R environment. Run `conda env create -f
+post_evaluation_support/environment-cross-cohort.yml` to create it.
+
+External GEO datasets, independent cohorts,
+expression data and the exact TabPFN and TabICL checkpoints can be downloaded
+during the workflows below or restored from their caches.
 
 ## Reproducibility
 
-### Restore the Zenodo inputs
+| Starting point | Workflow |
+| --- | --- |
+| Prepared original-cohort files in `raw/` | [Run the experiment from scratch](#run-the-experiment-from-scratch), including graph preprocessing, optimisation and training. |
+| Zenodo `raw/` and complete `preprocessed/` | [Run from preprocessed datasets](#run-from-preprocessed-datasets), reusing the released splits and tuned settings. |
+| Zenodo inputs and all five published run archives | [Reproduce the published results](#reproduce-the-published-results) from the original predictions. |
 
-From the repository root, restore each Zenodo bundle while preserving this
-directory structure. Here `<disease>` is `breast_cancer_analysis` or `aml_analysis`.
+### Run the experiment from scratch
+
+Use a fresh checkout for a new experiment. For each disease, populate its
+`raw/` directory before running graph preprocessing. Either restore the prepared
+original-cohort files from Zenodo or rebuild them from GEO using the preparation
+scripts below. The [Zenodo packaging guide](Zenodo_reproducibility.md) lists the
+files to keep.
+
+| Disease | Original inputs expected by `config/config.yaml` |
+| --- | --- |
+| BC | `raw/GSE66695_matrix_processed.txt.gz`, `raw/sample_metadata.tsv`, `raw/probe_genes.csv`, `raw/seed_probes.csv`, and `raw/GPL13534_platform.csv` |
+| AML | `raw/harmonised/combined_beta_cpg_gene.tsv.gz`, `raw/harmonised/sample_metadata.tsv`, `raw/harmonised/cpg_gene_mapping.tsv`, `raw/aml_top200_cpg_gene_delta_beta.tsv`, and `raw/GPL13534_probe_annotation.tsv` |
+| Both | `raw/snp_7998probes.vh20151030.txt` and `raw/cross_reactive_probes.csv` |
+
+For AML, supply the GPL13534 platform snapshot or SOFT file and the two
+probe exclusion lists. From `aml_analysis/`:
+
+```bash
+python preprocess_raw_data/download_geo_datasets.py
+python preprocess_raw_data/harmonise_geo_datasets.py
+python preprocess_raw_data/annotate_combined_beta.py --apply
+python preprocess_raw_data/select_aml_differential_cpgs.py
+```
+
+For BC, supply the two exclusion lists and the original `raw/seed_probes.csv`
+as a bootstrap input. The GSE66695 preparation script reads this seed file
+before reconstructing the MeinteR seed list. From `breast_cancer_analysis/`:
+
+```bash
+python external_evaluation/download_datasets.py
+python preprocess_raw_data/prepare_gse66695.py --output-dir raw
+```
+
+Repeat the following commands inside **each** disease directory. The model
+list runs the eight-model benchmark. Use `models=(PNA)` for the PNA-only workflow.
+
+```bash
+dataset=data_corr_0.33_knn_n_3000_n_neg_10000
+models=(PNA GCN GraphSAGE GATv2 GraphTransformer TabPFN TabICL XGBoost)
+
+python run_pipeline.py --stage preprocess --folder "$dataset"
+python run_pipeline.py --stage tune --folder "$dataset" --models "${models[@]}" --trials 25
+
+for run in {1..5}; do
+  python run_pipeline.py --stage train --folder "$dataset" --models "${models[@]}"
+done
+
+python external_evaluation/download_datasets.py
+python external_evaluation/evaluate_datasets.py
+python external_evaluation/validate_results.py
+
+for run in {1..5}; do
+  python run_pipeline.py --stage compare-predictions --folder "$dataset" --models "${models[@]}" --run "$run"
+done
+
+python run_pipeline.py --stage accumulate --folder "$dataset" --models "${models[@]}"
+python run_pipeline.py --stage xai --folder "$dataset" --run run1 --model PNA --xai-group LP
+python run_pipeline.py --stage umap --folder "$dataset" --run run1 --model PNA
+python run_pipeline.py --stage post-evaluation --folder "$dataset" --models PNA
+```
+
+Tuning selects models on validation data. Each successful training command
+with an explicit model list creates one archive. Repeat the loop only in a
+dataset without existing run archives. BC uses seeds 32, 42, 52, 62 and 72.
+AML uses 82, 92, 102, 112 and 122. Graph sampling uses seed 32 for both.
+To make an XAI plot for a particular CpG, use `--node-name` or `--node-id` and
+the corresponding `--xai-group LP` or `RN`.
+
+#### Preprocessing benchmark across ten configurations
+
+The macro-F1 heatmaps use the validation and held-out test scores from the
+first archived run of each configuration. After completing the selected
+dataset above, run one optimised training run for each of the other nine
+configurations in both disease directories.
+
+```bash
+sweep=(
+  data_corr_0.2_knn_n_3000_n_neg_10000
+  data_corr_0.5_knn_n_3000_n_neg_10000
+  data_corr_0.7_knn_n_3000_n_neg_10000
+  data_corr_0.33_knn_n_500_n_neg_10000
+  data_corr_0.33_knn_n_1500_n_neg_10000
+  data_corr_0.33_knn_n_4500_n_neg_10000
+  data_corr_0.33_knn_n_3000_n_neg_5000
+  data_corr_0.33_knn_n_500_n_neg_15000
+  data_corr_0.33_knn_n_1500_n_neg_15000
+)
+for folder in "${sweep[@]}"; do
+  python run_pipeline.py --stage preprocess --folder "$folder"
+  python run_pipeline.py --stage tune --folder "$folder" --models "${models[@]}" --trials 25
+  python run_pipeline.py --stage train --folder "$folder" --models "${models[@]}"
+done
+python external_evaluation/compare_macro_f1_heatmaps.py \
+  --folders "$dataset" "${sweep[@]}" --models "${models[@]}"
+```
+
+If a model cannot fit a configuration on available hardware, run the remaining
+models for that configuration. The macro-F1 tables retain missing cells.
+
+### Run from preprocessed datasets
+
+Restore each Zenodo bundle in the repository using this layout:
 
 ```text
 <disease>/
@@ -63,12 +175,12 @@ directory structure. Here `<disease>` is `breast_cancer_analysis` or `aml_analys
     preprocessed/
 ```
 
-Use the prepared original methylation matrices, seed files, annotations and
-sample metadata from the release. Preserve the full `preprocessed/` directory,
-including split files and manifests. The runner checks these inputs and writes
-the released configuration with paths for the current checkout.
+Here `<disease>` is `breast_cancer_analysis` or `aml_analysis`. Keep the full
+preprocessing snapshot, including the graph and feature tables, seed and split
+manifests, and train/validation/test files. Keep the matching original cohort
+matrix, sample metadata, annotation, and seed inputs in `raw/`.
 
-### Run the workflow
+From the repository root:
 
 ```bash
 python reproduce.py bc --dry-run
@@ -77,163 +189,43 @@ python reproduce.py bc
 python reproduce.py aml
 ```
 
-The default workflow uses frozen PNA settings, fills any missing runs from
-`run1` through `run5`, compares predictions, accumulates results, runs PNA XAI
-and UMAP for `run1`, and runs post-evaluation. BC uses seeds 32, 42, 52, 62 and
-72. AML uses 82, 92, 102, 112 and 122. The runner uses public GEO downloaders
-when external methylation sources are absent. Keep network access available
-for independent GEO, expression and pretrained checkpoints, and install the
-Python and R dependencies above. The full benchmark can be requested with
-`--models PNA GCN GraphSAGE GATv2 GraphTransformer TabPFN TabICL XGBoost`.
+The runner validates restored inputs, installs relocatable configs, and trains
+missing PNA runs through `run5`. It then compares predictions, accumulates
+results, runs PNA XAI and UMAP for `run1`, and runs post-evaluation. Add
+`--models PNA GCN GraphSAGE GATv2 GraphTransformer TabPFN TabICL XGBoost` for the
+eight-model benchmark on the selected dataset. To regenerate the ten-configuration
+heatmap, also restore the other nine preprocessing snapshots and their
+`run1` archives, or generate those runs as described above.
 
-Use `--stage prepare` to validate inputs and install configurations only.
-Use `--stage tune --trials 25` in a checkout without archived runs to start
-a new search. Tuning can change the selected settings and subsequent results.
-Other stages can be rerun individually with `--stage`.
+Use `--stage prepare` to install configs without running experiments.
+Use `--stage tune --trials 25` in a checkout without archived runs to start a
+new search on the restored splits. Use `--stage` to rerun an individual step.
 
 ### Reproduce the published results
 
-To reproduce the published candidate selection from the original predictions,
-restore the five published run archives under `generated/runs/` before invoking
-the runner. Retraining from restored inputs is a fresh numerical run and can
-differ across software versions or hardware. Use `--offline` only with the
-external GEO, independent-cohort, expression and model caches restored.
-The AML independent-cohort cache uses
-`generated/historical_independent_classification_gse63409/source/GSE63409_series_matrix.txt.gz`.
-The BC independent-cohort cache uses
-`generated/.accumulate_cache/independent/source/GSE52865_series_matrix.txt.gz`.
-See the [Zenodo data audit](ZENODO_DATA_AUDIT.md) for the full input inventory.
+Restore `generated/runs/run1/` through `run5/` for each disease before invoking
+`reproduce.py`. The current published selection contains 31 BC and 17 AML CpGs.
+Fresh training can produce a different selection even with the released settings,
+especially when software or hardware differs.
+
+For an offline run, restore the external methylation, independent-cohort,
+expression, and model caches before passing `--offline`. The independent GEO
+matrix paths beneath the selected dataset are:
+
+- BC: `generated/.accumulate_cache/independent/source/GSE52865_series_matrix.txt.gz`
+- AML: `generated/historical_independent_classification_gse63409/source/GSE63409_series_matrix.txt.gz`
+
+The [publish stage](#export-manuscript-figure-datasets) packages the source data
+for the revision figures after their inputs are available. It uses the two
+manuscript PDFs and the saved figure sources, including historical genomic
+annotation snapshots.
 
 ### Verification
 
 Temporary restore layouts for both diseases passed input validation and
-stage-routing checks. The released model settings matched the five archived
-configurations for each disease, apart from the scheduled seed fields.
-All 74 targeted pipeline and training-archive tests passed. Full retraining
-and post-evaluation were not rerun as part of these checks.
-
-## Pipeline commands
-
-Choose a disease directory from the repository root, then set the dataset:
-
-```bash
-cd breast_cancer_analysis
-# For AML, use: cd aml_analysis  (from the repository root)
-dataset_folder=data_corr_0.33_knn_n_3000_n_neg_10000
-```
-
-The main stage order is:
-
-`preprocess → tune → train → xai → compare-predictions → accumulate → post-evaluation`
-
-### 1. Preprocess, tune and train
-
-```bash
-python run_pipeline.py --stage preprocess --folder "$dataset_folder"
-python run_pipeline.py --stage tune --folder "$dataset_folder" --models PNA --trials 25
-python run_pipeline.py --stage train --folder "$dataset_folder" --models PNA
-```
-
-Tuning uses the training and validation partitions. Repeated tuning calls resume
-studies and add trials. The PNA-only command above creates one archive per
-successful invocation. Fixed-panel post-evaluation requires five completed PNA runs.
-
-#### Train all eight models one run at a time
-
-From the selected BC or AML directory, use the following command if all eight
-models have tuned settings in the dataset configuration.
-
-```bash
-python run_pipeline.py --stage train --folder "$dataset_folder" --models PNA GCN GraphSAGE GATv2 GraphTransformer TabPFN TabICL XGBoost
-```
-
-With explicit `--models`, each invocation trains the listed models once. The
-pipeline creates the next archive only after all selected models succeed.
-Starting with an empty `runs/` directory, repeating the command creates
-`run2/` after `run1/` and preserves earlier archives. Each dataset tracks its
-own run numbers. With the default base seed of 32, all models share one training seed per run.
-The seed increases by 10 with each run. Graph sampling stays fixed at 32.
-
-| Successful invocation | Archive | Seed for all models |
-|---|---|---|
-| 1 | `generated/runs/run1/` | 32 |
-| 2 | `generated/runs/run2/` | 42 |
-| 3 | `generated/runs/run3/` | 52 |
-| 4 | `generated/runs/run4/` | 62 |
-| 5 | `generated/runs/run5/` | 72 |
-
-**To append five runs in one command**, omit `--models` and keep `--folder`.
-This starts at the next available run number, even if some runs already exist.
-Add `--dry-run` to preview either command without training.
-
-```bash
-python run_pipeline.py --stage train --folder "$dataset_folder"
-```
-
-Each archive includes the configuration, logs and files created or updated during
-that training run. Optuna directories and unchanged files stay in the working
-`generated/` directory. Run only one training job per dataset at a time. Direct calls to `train_gnn/main.py` do not
-create pipeline archives.
-
-### 2. Prepare the external methylation reference
-
-Run the following from either disease directory before external comparison or explanation figures that require the reference.
-
-```bash
-python external_evaluation/download_datasets.py
-python external_evaluation/evaluate_datasets.py
-python external_evaluation/validate_results.py
-```
-
-These helpers reuse downloaded files at their expected cache paths. See the
-[BC evaluation README](breast_cancer_analysis/external_evaluation/README.md) or
-[AML evaluation README](aml_analysis/external_evaluation/README.md) for details.
-
-### 3. Explain and compare predictions
-
-```bash
-python run_pipeline.py --stage xai --folder "$dataset_folder" --xai-group LP --top-k 5
-python run_pipeline.py --stage compare-predictions --folder "$dataset_folder" --models PNA
-```
-
-XAI uses PNA. `LP` selects likely-positive predictions; `RN` selects predicted
-negatives. `--node-id` selects a particular graph node instead of automatic ranking.
-For comparison of an archived run:
-
-```bash
-python run_pipeline.py --stage compare-predictions \
-  --folder "$dataset_folder" --models PNA --run run1
-```
-
-### 4. Accumulate and run post-evaluation
-
-After completing the required runs:
-
-```bash
-python run_pipeline.py --stage accumulate --folder "$dataset_folder" --models PNA
-python run_pipeline.py --stage post-evaluation --folder "$dataset_folder" --models PNA
-```
-
-Accumulation rebuilds archived comparisons and run summaries without training.
-Post-evaluation uses the exact frozen panel: **33 CpGs for BC** and **17 for AML**.
-It verifies methylation effects, prepares genomic annotation and Reactome
-analysis when resources are available, compares patient classifiers, and runs
-cross-cohort methylation/expression analysis. Incompatible panel identities or
-sizes fail explicitly.
-
-The patient-classifier comparison uses Random Forest, XGBoost, TabPFN and TabICL,
-with original-patient five-fold CV and final original-trained models applied to
-the external cohort. It exports ROC, precision–recall and confusion-matrix plots.
-
-To run only the complete cross-cohort expression workflow:
-
-```bash
-python run_pipeline.py --stage post-evaluation \
-  --folder "$dataset_folder" --post-evaluation-analysis cross-cohort
-```
-
-Missing expression resources are downloaded, matrices prepared, limma fitted,
-CpG/gene effects compared, results validated and publication figures exported.
+stage-routing checks. The released settings matched five archived configurations
+per disease, apart from the scheduled seed fields. Full retraining and
+post-evaluation were not rerun as part of these documentation checks.
 
 ## Datasets
 
@@ -250,7 +242,7 @@ Cross-cohort plots use **X = expression log2FC** and **Y = original-cohort
 methylation delta beta**. BC uses a patient-blocked limma model with paired-patient
 sensitivity analysis. AML uses DS records only, excluding duplicate DQN3 records
 and MDS specimens, with a group-plus-study-center primary model. AML expression
-coverage is 16 of 17 frozen CpGs: cg07911080–PRHOXNB/URAD lacks an unambiguous
+coverage is 16 of 17 selected CpGs: cg07911080–PRHOXNB/URAD lacks an unambiguous
 expression probe. AML expression controls are non-leukemic marrow, not necessarily
 healthy volunteers.
 
@@ -275,6 +267,26 @@ Changing the selected UMAP run replaces displayed figures/tables while retaining
 per-run coordinate caches. Training always creates a new archive. Training prints the live log path under `generated/runs/.runN-*/`. Failed
 attempts keep their logs there. A completed run stores both `train.log` and
 `train.utc.log` in `generated/runs/runN/logs/`. Other stages use `generated/logs/`.
+
+## Export manuscript figure datasets
+
+Run the `publish` stage from either disease directory after the manuscript
+figure sources are available. Install that directory’s plotting requirements
+first with `python -m pip install -r train_gnn/requirements-plotting.txt`.
+
+```bash
+python run_pipeline.py --stage publish --folder data_corr_0.33_knn_n_3000_n_neg_10000
+```
+
+The stage uses the two **Revision 1** manuscript PDFs in the repository root.
+It writes one combined Excel workbook at the repository root under
+`generated/all_figures_datasets/all_figures_datasets.xlsx`. It includes a
+figure index and one worksheet per figure from Figures 2–9 and S1–S24.
+The index records caption discrepancies where the published artwork uses
+different counts. Exported source paths and publish logs are relative to the
+repository root. The stage also writes the ten-configuration run1 macro-F1
+tables and heatmaps under each dataset's
+`generated/model_macro_f1_by_preprocessing/{data,plots}/`.
 
 ## Output layout
 
@@ -313,7 +325,7 @@ coverage, source hashes, statistical assumptions and run-specific results.
 
 ## Complete candidate CpG tables
 
-`post_evaluation_support/candidate_tables.py` exports exhaustive tables for all 17 AML and 33 BC frozen candidate CpGs. No CpGs are removed for missing expression or annotation, and multi-gene sites remain one row per CpG. Exports are automatically refreshed by the `all` and `cross-cohort` post-evaluation analyses. To regenerate only these tables from existing saved inputs, run from the project directory containing the disease folders:
+`post_evaluation_support/candidate_tables.py` exports tables for all CpGs in the selected AML or BC candidate panel. No CpGs are removed for missing expression or annotation, and multi-gene sites remain one row per CpG. Exports are automatically refreshed by the `all` and `cross-cohort` post-evaluation analyses. To regenerate only these tables from existing saved inputs, run from the project directory containing the disease folders:
 
 ```bash
 python aml_analysis/run_pipeline.py --stage post-evaluation --folder data_corr_0.33_knn_n_3000_n_neg_10000 --post-evaluation-analysis candidate-tables --offline

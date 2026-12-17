@@ -25,7 +25,7 @@ def load_predictor(study, config, output):
     name = str(config.model_type)
     if name not in GNN_MODELS:
         import joblib
-        from artifact_layout import apply_artifact_layout
+        from pipeline_support.artifact_layout import apply_artifact_layout
         from train_tabular import load_training_dataset
         from benchmark_tabular import predict
         prepared = copy.deepcopy(config)

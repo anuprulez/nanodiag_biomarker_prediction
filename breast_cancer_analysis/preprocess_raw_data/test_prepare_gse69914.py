@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 from omegaconf import OmegaConf
 from prepare_gse69914 import prepare,select_samples,differential
-from preprocessing_grid import preprocessing_configs
+from pipeline_support.preprocessing_grid import preprocessing_configs
 
 class Gse69914PreparationTests(unittest.TestCase):
     def test_selection_uses_status_and_excludes_adjacent_and_brca(self):

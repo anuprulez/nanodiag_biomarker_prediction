@@ -4,6 +4,8 @@ Pipeline for methylation-based CpG prediction, explanation and cohort follow-up.
 Unless a section specifies the repository root, run commands from `aml_analysis/` in the project environment. Relative dataset
 folders are resolved under this directory; absolute paths are also accepted.
 
+Restore released inputs and run the AML workflow using the [Zenodo reproduction guide](../README.md#reproducibility).
+
 ## Commands
 
 Run stages in this order:

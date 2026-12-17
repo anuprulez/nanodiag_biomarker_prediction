@@ -49,6 +49,69 @@ conda env create -f ../post_evaluation_support/environment-cross-cohort.yml
 conda activate nanodiag-cross-cohort
 ```
 
+## Reproducibility
+
+### Restore the Zenodo inputs
+
+From the repository root, restore each Zenodo bundle while preserving this
+directory structure. Here `<disease>` is `breast_cancer_analysis` or `aml_analysis`.
+
+```text
+<disease>/
+  raw/
+  data_corr_0.33_knn_n_3000_n_neg_10000/
+    preprocessed/
+```
+
+Use the prepared original methylation matrices, seed files, annotations and
+sample metadata from the release. Preserve the full `preprocessed/` directory,
+including split files and manifests. The runner checks these inputs and writes
+the released configuration with paths for the current checkout.
+
+### Run the workflow
+
+```bash
+python reproduce.py bc --dry-run
+python reproduce.py aml --dry-run
+python reproduce.py bc
+python reproduce.py aml
+```
+
+The default workflow uses frozen PNA settings, fills any missing runs from
+`run1` through `run5`, compares predictions, accumulates results, runs PNA XAI
+and UMAP for `run1`, and runs post-evaluation. BC uses seeds 32, 42, 52, 62 and
+72. AML uses 82, 92, 102, 112 and 122. The runner uses public GEO downloaders
+when external methylation sources are absent. Keep network access available
+for independent GEO, expression and pretrained checkpoints, and install the
+Python and R dependencies above. The full benchmark can be requested with
+`--models PNA GCN GraphSAGE GATv2 GraphTransformer TabPFN TabICL XGBoost`.
+
+Use `--stage prepare` to validate inputs and install configurations only.
+Use `--stage tune --trials 25` in a checkout without archived runs to start
+a new search. Tuning can change the selected settings and subsequent results.
+Other stages can be rerun individually with `--stage`.
+
+### Reproduce the published results
+
+To reproduce the published candidate selection from the original predictions,
+restore the five published run archives under `generated/runs/` before invoking
+the runner. Retraining from restored inputs is a fresh numerical run and can
+differ across software versions or hardware. Use `--offline` only with the
+external GEO, independent-cohort, expression and model caches restored.
+The AML independent-cohort cache uses
+`generated/historical_independent_classification_gse63409/source/GSE63409_series_matrix.txt.gz`.
+The BC independent-cohort cache uses
+`generated/.accumulate_cache/independent/source/GSE52865_series_matrix.txt.gz`.
+See the [Zenodo data audit](ZENODO_DATA_AUDIT.md) for the full input inventory.
+
+### Verification
+
+Temporary restore layouts for both diseases passed input validation and
+stage-routing checks. The released model settings matched the five archived
+configurations for each disease, apart from the scheduled seed fields.
+All 74 targeted pipeline and training-archive tests passed. Full retraining
+and post-evaluation were not rerun as part of these checks.
+
 ## Pipeline commands
 
 Choose a disease directory from the repository root, then set the dataset:

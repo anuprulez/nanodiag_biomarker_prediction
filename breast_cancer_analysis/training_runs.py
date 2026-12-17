@@ -140,12 +140,23 @@ def run_name(value):
 
 
 def comparison_run(folder, value):
-    """Load the archived settings and manifest without rebinding output roots."""
+    """Load archived settings, relocating checkout paths in memory if needed."""
     folder = Path(folder).resolve()
     run = run_root(folder)/run_name(value)
     if not (run/'run.json').is_file() or not (run/'config.yaml').is_file():
         raise FileNotFoundError(f'Completed training run not found: {run}')
     config = OmegaConf.load(run/'config.yaml')
+    previous = Path(config.get('p_base', str(folder)))
+    if previous.is_absolute() and previous != folder:
+        repo = Path(__file__).resolve().parents[1]
+        previous_repo = previous.parents[1]
+        # The archive configuration and its checksums remain immutable on disk.
+        text = OmegaConf.to_yaml(config)
+        for disease in ('breast_cancer_analysis', 'aml_analysis'):
+            text = text.replace(str(previous_repo/disease) + '/', str(repo/disease) + '/')
+        relocated = repo/previous.parent.name/previous.name
+        text = text.replace(str(relocated) + '/', str(folder) + '/')
+        config = OmegaConf.create(text)
     config.p_base = str(folder)+'/'
     manifest = json.loads((run/'run.json').read_text())
     return run, config, manifest['models']

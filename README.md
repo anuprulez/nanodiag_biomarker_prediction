@@ -173,19 +173,28 @@ models for that configuration. The macro-F1 tables retain missing cells.
 
 ### Run from preprocessed datasets
 
-Restore each Zenodo bundle in the repository using this layout:
+Package these paths in `aml_inputs.tar.gz` and `bc_inputs.tar.gz` and extract
+each archive from the repository root.
 
 ```text
 <disease>/
   raw/
   data_corr_0.33_knn_n_3000_n_neg_10000/
     preprocessed/
+  external_evaluation/
+    raw/
+    results/
 ```
 
 Here `<disease>` is `breast_cancer_analysis` or `aml_analysis`. Keep the full
-preprocessing snapshot, including the graph and feature tables, seed and split
-manifests, and train/validation/test files. Keep the matching original cohort
-matrix, sample metadata, annotation, and seed inputs in `raw/`.
+preprocessing snapshot and the matching original cohort inputs in `raw/`.
+The external GEO matrices and supporting inputs go in
+`external_evaluation/raw/`. Keep the exact manuscript reference TSVs and
+validation reports in `external_evaluation/results/`. Prediction comparison
+and XAI use the reference tables. Full accumulation also uses the raw external
+matrices for patient-level plots and classification. The
+[Zenodo packaging guide](Zenodo_reproducibility.md#1-inputs-to-archive) lists
+the files for each disease.
 
 From the repository root:
 

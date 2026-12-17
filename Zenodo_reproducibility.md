@@ -28,8 +28,14 @@ manuscript, together with the GSE40279 and GSE62298 sample lists,
 `analysis_report.json`, and `validation_report.json`. Prediction comparison,
 XAI, and the Δβ figures use these reference tables.
 
-For offline reproduction, also restore the GSE40279 and GSE62298 matrices into
-`aml_analysis/external_evaluation/raw/`. Online runs can download these matrices.
+Include the following matrices in `aml_inputs.tar.gz` under
+`aml_analysis/external_evaluation/raw/`:
+
+- `GSE40279_series_matrix.txt.gz`
+- `GSE62298_series_matrix.txt.gz`
+
+Keep their download metadata alongside them. Full accumulation reads these
+matrices for patient-level plots and classification.
 
 ### Breast cancer external methylation reference
 
@@ -38,7 +44,7 @@ Include `breast_cancer_analysis/external_evaluation/results/` in
 versions of `shared_cpg_statistics.tsv` and `cpg_gene_beta_comparison.tsv`,
 along with the cohort statistics, sample metadata, and validation reports.
 
-For offline reproduction, restore these four files into
+Include these four files in `bc_inputs.tar.gz` under
 `breast_cancer_analysis/external_evaluation/raw/`:
 
 - `GSE101961_series_matrix.txt.gz`
@@ -46,8 +52,8 @@ For offline reproduction, restore these four files into
 - `GSE226569_Methy_ProcessedMatrix.csv.gz`
 - `GPL13534_probe_annotation.tsv`
 
-Online runs can download these inputs. The GSE237036 files in the same folder
-belong to the historical PBMC audit and are outside the manuscript workflow.
+Keep the download manifest alongside these inputs. The GSE237036 files in the
+same folder belong to the historical PBMC audit.
 
 ### Shared genomic annotation
 
@@ -93,11 +99,11 @@ selections. Fresh tuning or training can yield different selections.
 
 | Archive | Contents |
 | --- | --- |
-| `bc_inputs.tar.gz`, `aml_inputs.tar.gz` | Each disease's `raw/` and complete dataset `preprocessed/`, plus each disease's `external_evaluation/results/` reference tables and provenance |
+| `bc_inputs.tar.gz`, `aml_inputs.tar.gz` | Each disease's `raw/` and complete dataset `preprocessed/`, plus `external_evaluation/raw/` and `external_evaluation/results/` at their disease-relative paths |
 | `bc_published_runs.tar.gz`, `aml_published_runs.tar.gz` | Each disease's five published run archives |
 | `published_results.tar.gz` | Reported tables, figures, and versioned reference resources |
 | `source_and_environment.tar.gz` | Code, configurations, dependencies, and reproduction instructions |
 
 Store paths relative to the repository root in each archive. Include a manifest
-with file paths and SHA-256 checksums. Put large public-data caches in a separate
-archive if supporting offline reproduction.
+with file paths and SHA-256 checksums. Use a separate archive for additional offline caches, such as independent
+cohort data, expression data, and model checkpoints.

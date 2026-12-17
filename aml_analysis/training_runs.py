@@ -43,20 +43,23 @@ def next_run_number(dataset):
     return max(numbers, default=0) + 1
 
 
+TRAINING_SEEDS = (82, 92, 102, 112, 122)
+GRAPH_SAMPLING_SEED = 32
+
+
 def set_training_seeds(config, number):
     if number < 1:
         raise ValueError('Training run number must be positive')
-    # Derive every run from the original base, including when reusing an archived config.
-    base = int(config.get("training_base_seed", config.SEED))
-    config.training_base_seed = base
-    config.graph_sampling_seed = base
-    config.SEED = base + 10 * (number - 1)
+    # Index by archive number so retries and the training subprocess agree.
+    config.training_base_seed = TRAINING_SEEDS[0]
+    config.graph_sampling_seed = GRAPH_SAMPLING_SEED
+    config.SEED = TRAINING_SEEDS[(number - 1) % len(TRAINING_SEEDS)]
     if 'model_overrides' not in config:
         config.model_overrides = {}
     overrides = config.model_overrides
     # Do not let tuned overrides reintroduce a different seed for one model.
     for settings in overrides.values():
-        settings.graph_sampling_seed = base
+        settings.graph_sampling_seed = config.graph_sampling_seed
         settings.SEED = config.SEED
 
 
@@ -81,7 +84,7 @@ def training_outputs(folder, config, models=None):
     for source, prefix in roots:
         for directory, dirs, names in os.walk(source):
             excluded = {'.accumulate_cache', 'logs', 'runs', 'optuna', 'umap', 'xai', 'evaluation', 'evaluation_summary', 'post_evaluation', 'retired_classifier_comparisons', 'niapu_comparison',
-                        'aml_genomic_context', 'consensus_delta_beta', 'external_classification', 'external_delta_beta',
+                        'aml_genomic_context', 'consensus_delta_beta', 'ewas_vs_niapu_vs_pna', 'external_classification', 'external_delta_beta',
                         'external_gene_expression_comparision', 'independent_classification_gse63409',
                         'models_vs_metrics_mean_std', 'pna_cpg_overlap', 'probe_degree_by_soft_label', 'training_validation_accuracy', 'accumulate_result', 'accumulate_results', 'accumulated_results'}
             dirs[:] = [name for name in dirs if name.lower() not in excluded]

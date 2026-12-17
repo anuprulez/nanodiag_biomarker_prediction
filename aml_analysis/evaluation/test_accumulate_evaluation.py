@@ -26,6 +26,29 @@ class AccumulationTests(unittest.TestCase):
             'External_p_value': [.0001]*3,
             'External_FDR': [.001, .02, .03], 'External_testable': [True]*3}))
 
+    def test_empty_lp_run_does_not_contribute_sites_or_zero_rates(self):
+        from compare_predictions import read_predictions
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)/'lp.tsv'
+            path.write_text('test_gene_ids\ttest_gene_names\tlabels\tpred_labels\tpred_probs\n')
+            empty = read_predictions(path, 'likely_positive')
+            self.assertTrue(empty.empty)
+            self.assertIn('CpG_ID', empty)
+            path.write_text('test_gene_names\nbad-id\n')
+            with self.assertRaisesRegex(ValueError, 'invalid CpG'):
+                read_predictions(path, 'likely_positive')
+            tables = [self.frame(i) for i in range(5)]
+            tables[0].iloc[:0].to_csv(path, sep='\t', index=False)
+            tables[0] = pd.read_table(path)
+            common = common_effects(tables)
+            self.assertTrue(common.empty)
+            exported = export_within_criterion_cpgs(common, temp, 'TabPFN_test', .30)
+            self.assertTrue(pd.read_table(exported).empty)
+            sensitivity = [sensitivity_table({'likely_positive': t}) for t in tables]
+            averaged = average_tables(sensitivity, ['prediction_group','effect_threshold','FDR_threshold'])
+            self.assertTrue(averaged.fraction_count.eq(4).all())
+            self.assertTrue(averaged.n_runs.eq(5).all())
+
     def test_publication_four_panel_style(self):
         import matplotlib.pyplot as plt
         from accumulate_evaluation import GROUPS

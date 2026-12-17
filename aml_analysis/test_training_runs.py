@@ -48,7 +48,8 @@ class TrainingRunTests(unittest.TestCase):
         models = ['PNA', 'GCN', 'GraphSAGE', 'GATv2', 'GraphTransformer', 'TabPFN', 'TabICL', 'XGBoost']
         config = OmegaConf.create(dict(SEED=32, model_type=models,
             model_overrides={model: {'SEED': 999} for model in models}))
-        for number, seed in [(1, 32), (2, 42), (2, 42), (3, 52), (4, 62), (5, 72)]:
+        for number, seed in [(1, 82), (2, 92), (2, 92), (3, 102), (4, 112), (5, 122),
+                             (6, 82), (7, 92), (8, 102), (9, 112), (10, 122)]:
             set_training_seeds(config, number)
             self.assertEqual(config.graph_sampling_seed, 32)
             self.assertEqual({apply_model_settings(config, model).SEED for model in models}, {seed})
@@ -65,7 +66,7 @@ class TrainingRunTests(unittest.TestCase):
                 model_overrides={'GCN': {'SEED': 999, 'hidden_dim': 64}}))
             set_training_seeds(config, number)
             gcn = apply_model_settings(config, 'GCN')
-            self.assertEqual(gcn.SEED, 32 + 10 * (number - 1))
+            self.assertEqual(gcn.SEED, 82)  # Runs 1 and 6 start a five-run cycle.
             self.assertEqual(gcn.graph_sampling_seed, 32)
             self.assertEqual(gcn.hidden_dim, 64)
             if 'XGBoost' in models:

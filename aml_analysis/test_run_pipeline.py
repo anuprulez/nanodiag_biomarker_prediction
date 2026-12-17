@@ -319,7 +319,8 @@ class PipelineFolderTests(unittest.TestCase):
             self.assertFalse((archive/'reviewer').exists())
             self.assertTrue((archive/'logs/train.utc.log').is_file())
             saved = OmegaConf.load(archive/'config.yaml')
-            self.assertEqual(saved.SEED, 32 + 10 * (number - 1))
+            self.assertEqual(saved.SEED, (82, 92, 102, 112, 122)[number - 1])
+            self.assertEqual(saved.graph_sampling_seed, 32)
         self.assertEqual(set(self.root.iterdir()),before)
 
     def test_umap_routes_to_selected_archive(self):

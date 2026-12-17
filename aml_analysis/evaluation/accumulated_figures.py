@@ -79,6 +79,18 @@ def expression(output, cache, features, matrices, args):
     genomic_context(work, group_folder(output,'aml_genomic_context'), features, 'AML')
 
 
+    # Keep earlier panel-specific exports out of the active report after a new selection.
+    for folder, pattern in [(group/'data', 'all_*_cross_cohort_CpGs.tsv'),
+                            (group/'plots', 'AML_*_CpGs_methylation_vs_GSE15061_expression.*'),
+                            (output/'aml_genomic_context/data', 'AML_*_CpG_genomic_context.*')]:
+        for old in folder.glob(pattern):
+            count = old.name.split('_')[1]
+            if count.isdigit() and int(count) != len(features):
+                saved = cache/'previous_panels'/folder.relative_to(output)
+                saved.mkdir(parents=True, exist_ok=True)
+                old.replace(saved/old.name)
+
+
 def independent(output, cache, features, settings, offline):
     from evaluation.evaluate_independent_GSE63409 import evaluate
     from evaluation.plot_GSE63409_parts_C_D import main as plot
@@ -99,11 +111,17 @@ def independent(output, cache, features, settings, offline):
             shutil.copyfile(path,group/'data'/path.name)
 
 
+def training_summary(dataset, runs, models):
+    if len(runs) == 5 and all(set(models) <= set(json.loads((r/'run.json').read_text())['models']) for r in runs):
+        import matplotlib.pyplot as plt
+        with plt.rc_context({'axes.grid': False}):
+            render(ROOT.name, 'AML', base=dataset, runs=runs, models=models)
+        print(f'AML heatmap rebuilt from {[r.name for r in runs]}', flush=True)
+
+
 def create_groups(config,runs,models,args,archived):
     dataset = Path(config.p_base).resolve()
     output = dataset/'generated'
-    if archived and all(set(models)<=set(json.loads((r/'run.json').read_text())['models']) for r in runs):
-        render(ROOT.name,'AML',base=dataset,runs=runs,models=models)
     if not archived and not (output/'plots/GNN_accuracy_mean_std_composite.pdf').is_file():
         models = ['PNA']
     group_run_plots(output,models)

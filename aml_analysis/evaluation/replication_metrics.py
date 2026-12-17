@@ -231,7 +231,7 @@ def sensitivity_plot(table, groups):
         for i in range(len(grid)):
             for j in range(len(grid.columns)):
                 value = grid.iloc[i,j]
-                ax.text(j,i,f'{value:.1f}%',ha='center',va='center',color='white' if value>60 else 'black')
+                ax.text(j,i,f'{value:.1f}%' if np.isfinite(value) else 'N/A',ha='center',va='center',color='white' if value>60 else 'black')
         ax.set(xticks=range(len(grid.columns)), xticklabels=[f'{v:g}' for v in grid.columns],
                yticks=range(len(grid)), yticklabels=[f'{v:g}' for v in grid.index],
                xlabel='BH FDR cutoff (<)', ylabel='Minimum |external Δβ| (≥)', title=label)

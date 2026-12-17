@@ -59,6 +59,11 @@ def read_predictions(path, group):
     frame = pd.read_csv(path, sep='\t')
     if 'test_gene_names' not in frame or frame['test_gene_names'].duplicated().any():
         raise ValueError(f'{path}: require unique test_gene_names')
+    if frame.empty:
+        print(f'{group}: no predicted nodes in {path}', flush=True)
+        for key in ('Predicted_gene', 'CpG_ID', 'prediction_group'):
+            frame.insert(0, key, pd.Series(dtype=object))
+        return frame
     names = frame['test_gene_names'].str.split('_', n=1, expand=True)
     if names.shape[1] != 2 or not names[0].str.fullmatch(r'cg\d+').all() or names[1].isna().any():
         raise ValueError(f'{path}: invalid CpG-gene identifiers')
@@ -87,8 +92,9 @@ def internal_statistics(predictions, signal_path, metadata_path, annotated_path)
     sample_ids = pd.read_csv(annotated_path, sep='\t', nrows=0).columns[1:].tolist()
     if metadata['sample_id'].tolist() != sample_ids or metadata['sample_id'].duplicated().any():
         raise ValueError('Metadata sample order differs from original annotated matrix')
-    features = sorted(set(pd.concat(predictions)['test_gene_names']))
-    signals = pd.read_csv(signal_path, sep='\t', usecols=features)
+    features = sorted({name for frame in predictions for name in frame.test_gene_names})
+    signals = (pd.read_csv(signal_path, sep='\t', usecols=features) if features
+               else pd.DataFrame(index=metadata.index))
     if len(signals) != len(metadata):
         raise ValueError('Exported signal rows differ from metadata sample count')
     if not np.isfinite(signals.to_numpy()).all() or not signals.ge(0).all().all() or not signals.le(1).all().all():
@@ -104,7 +110,7 @@ def internal_statistics(predictions, signal_path, metadata_path, annotated_path)
         if probe in by_probe and not np.array_equal(signals[feature], signals[by_probe[probe]]):
             raise ValueError(f'Conflicting internal beta values for {probe}')
         by_probe.setdefault(probe, feature)
-    output = pd.DataFrame({'CpG_ID': list(by_probe), 'Internal_feature_used': list(by_probe.values())})
+    output = pd.DataFrame({'CpG_ID': list(by_probe), 'Internal_feature_used': list(by_probe.values())}, dtype=object)
     columns = output['Internal_feature_used'].tolist()
     output['Internal_healthy_mean_beta'] = signals.loc[healthy, columns].mean().to_numpy()
     output['Internal_AML_mean_beta'] = signals.loc[aml, columns].mean().to_numpy()
@@ -193,6 +199,10 @@ def main():
         predictions.append(frame);inputs.append(path)
     internal = internal_statistics(predictions, signal_path, args.metadata, args.annotated_matrix)
     external_pairs = pd.read_csv(args.external, sep='\t', dtype={'CpG_ID': str, 'Gene': str})
+    # Restrict annotation work only. BH correction still uses the entire shared array.
+    if args.tables_only:
+        probes = {site for prediction in predictions for site in prediction.CpG_ID}
+        external_pairs = external_pairs.loc[external_pairs.CpG_ID.isin(probes)]
     external = collapse_external(external_pairs)
     universe_path = args.external_universe or args.external.parent / 'shared_cpg_statistics.tsv'
     if not universe_path.is_file():
@@ -229,11 +239,19 @@ def main():
         unique.to_csv(output_path(output, f'{group}_common_unique_cpgs.tsv', suffix), sep='\t', index=False)
         finite = np.isfinite(unique[['Internal_delta_beta_AML_minus_healthy', EXTERNAL_DELTA]].to_numpy()).all(axis=1)
         valid = unique.loc[finite].copy()
-        if len(valid) < 2:
-            raise ValueError(f'{label}: fewer than two finite common CpGs')
+        if valid.empty:
+            # Counts are observed zeros. Effects, correlations and rates have no denominator.
+            summary.append(dict(prediction_group=group, predicted_features=len(frame),
+                predicted_unique_cpgs=frame.CpG_ID.nunique(), common_features=len(common),
+                common_unique_cpgs=len(unique), plotted_unique_cpgs=0,
+                excluded_missing_delta=int((~finite).sum()), external_testable_cpgs=0,
+                exploratory_criterion_count=0, exploratory_criterion_fraction=np.nan,
+                common_cpg_fraction=len(unique)/frame.CpG_ID.nunique() if len(frame) else np.nan))
+            matched[group], plot_data[group] = unique, valid
+            continue
         x = valid['Internal_delta_beta_AML_minus_healthy'].to_numpy()
         y = valid[EXTERNAL_DELTA].to_numpy()
-        varied = np.ptp(x) > 0 and np.ptp(y) > 0
+        varied = len(x) > 1 and np.ptp(x) > 0 and np.ptp(y) > 0
         row = dict(prediction_group=group, predicted_features=len(frame), predicted_unique_cpgs=frame['CpG_ID'].nunique(),
                    common_features=len(common), common_unique_cpgs=len(unique), plotted_unique_cpgs=len(valid),
                    excluded_missing_delta=int((~finite).sum()),
@@ -255,6 +273,9 @@ def main():
     set_plot_style()
     sensitivity = sensitivity_table(plot_data)
     sensitivity.to_csv(output_path(output, 'criterion_sensitivity.tsv', suffix), sep='\t', index=False)
+    if any(frame.empty for frame in plot_data.values()):
+        print(f'{args.model}: empty comparison group, saved tables and skipped paired plots', flush=True)
+        return
     if args.tables_only:
         print(f'{args.model}: comparison tables ready in {output}', flush=True)
         return

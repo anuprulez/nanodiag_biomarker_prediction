@@ -41,6 +41,14 @@ def common_effects(tables):
         if table.CpG_ID.duplicated().any():
             raise ValueError('Expected unique CpGs within each evaluation run')
     common = set(tables[0].CpG_ID).intersection(*(set(t.CpG_ID) for t in tables[1:]))
+    if not common:
+        # A header-only TSV is read back with object dtypes. Keep the empty
+        # intersection and its schema, without borrowing sites from other runs.
+        empty = tables[0].iloc[:0].copy()
+        for col in (INTERNAL, EXTERNAL, 'External_FDR', 'External_p_value'):
+            empty[col] = pd.Series(dtype=float)
+        empty['n_runs'] = pd.Series(dtype=int)
+        return annotate_candidates(empty)
     aligned = [t.set_index('CpG_ID').loc[sorted(common)] for t in tables]
     result = aligned[0].copy()
     for column in (EXTERNAL, 'External_FDR'):
@@ -201,7 +209,7 @@ def threshold_delta_beta_composite(data, model, n_runs, effect_threshold):
     return fig, pd.DataFrame(summary)
 
 
-def accumulate_evaluation(config, models=None):
+def accumulate_evaluation(config, models=None, *, runs=None):
     base = Path(config.p_base)
     run_dirs = sorted((p for p in (base/'evaluation').glob('run*')
                        if p.is_dir() and p.name[3:].isdigit()),
@@ -211,6 +219,8 @@ def accumulate_evaluation(config, models=None):
                       for p in (base/'runs').glob('run*')
                       if p.is_dir() and p.name[3:].isdigit()},
                       key=lambda p: int(p.name[3:]))
+    if runs is not None:
+        run_dirs = [base/'generated/evaluation'/r.name for r in runs]
     output = base/'generated'/'evaluation_summary'
     suffix_tail = base.name.removeprefix('data_')
     for model in list(models or config.model_type):
@@ -260,14 +270,15 @@ def accumulate_evaluation(config, models=None):
             frame.to_csv(output/f'{group}_common_unique_cpgs_{suffix}.tsv', sep='\t', index=False)
             frame = frame.loc[np.isfinite(frame[[INTERNAL, EXTERNAL]]).all(axis=1)].copy()
             data[group] = frame
+            if frame.empty:
+                common_summary.append(dict(prediction_group=group, plotted_unique_cpgs=0))
+                continue
             if group == 'likely_positive' and len(included) == 5:
                 top_paths = export_top_likely_positive_cpgs(frame, output, suffix)
                 for cohort, top_path in zip(('external', 'internal'), top_paths):
                     top_table = pd.read_csv(top_path, sep='\t')
                     save(top20_correlation_plot(top_table, model, ranked_by=cohort),
                          f'delta_beta_original_vs_external_top20_{cohort}')
-            if frame.empty:
-                continue
             x, y = frame[INTERNAL].to_numpy(), frame[EXTERNAL].to_numpy()
             varied = len(frame) > 1 and np.ptp(x) > 0 and np.ptp(y) > 0
             common_summary.append(dict(prediction_group=group, plotted_unique_cpgs=len(frame),
@@ -281,11 +292,19 @@ def accumulate_evaluation(config, models=None):
         ax.bar(range(len(GROUPS)), ordered.exploratory_criterion_fraction_mean*100,
                yerr=ordered.exploratory_criterion_fraction_std.fillna(0)*100,
                color=[g[3] for g in GROUPS], capsize=5)
-        ax.set(xticks=range(len(GROUPS)), xticklabels=[g[1] for g in GROUPS],
+        contributing = ordered.exploratory_criterion_fraction_count
+        ticks = [f'{label}\n{n} of {len(included)} runs with matched CpGs'
+                 for (_,label,_,_), n in zip(GROUPS, contributing)]
+        for idx,n in enumerate(contributing):
+            if n == 0:
+                ax.text(idx, .05, 'No matched CpGs', ha='center', transform=ax.get_xaxis_transform())
+        ax.set(xticks=range(len(GROUPS)), xticklabels=ticks,
                ylabel='Common CpGs meeting criterion (%)',
                title=f'{model}: mean external cohort support ({len(included)} runs; ± SD)')
         ax.set_ylim(bottom=0)
         save(fig, 'delta_beta_criterion')
+        for effect_threshold in (.10, .30):
+            export_within_criterion_cpgs(data['likely_positive'], output, suffix, effect_threshold)
         if any(frame.empty for frame in data.values()):
             warnings.warn(f'{model}: empty CpG intersection; common-effect plots skipped')
             continue
@@ -295,7 +314,6 @@ def accumulate_evaluation(config, models=None):
                      fontsize=30, fontfamily='DejaVu Sans')
         save(fig, 'delta_beta_original_vs_external')
         for effect_threshold in (.10, .30):
-            export_within_criterion_cpgs(data['likely_positive'], output, suffix, effect_threshold)
             threshold_fig, threshold_summary = threshold_delta_beta_composite(
                 data, model, len(included), effect_threshold)
             stem = f'delta_beta_original_vs_external_abs_external_ge_{effect_threshold:.2f}'

@@ -134,6 +134,16 @@ python aml_analysis/run_pipeline.py --stage accumulate --folder data_corr_0.33_k
 
 Writes the figure groups directly under `generated/`. Each has `data/` and
 `plots/` subdirectories. Append `--models PNA` to limit the comparison to PNA.
+
+With five completed archives the stage rebuilds the heatmap from each
+`generated/runs/runN/generated/data/all_metrics_*.json` before external
+evaluation. Check `generated/models_vs_metrics_mean_std/data/metrics_by_run.tsv`
+and `metrics_mean_sample_std.tsv` for the unrounded inputs and sample SD.
+An empty predicted group counts as zero CpGs. Its support rate is undefined,
+so check the fraction count in the model summary for the contributing runs.
+A missing five-run intersection skips only the affected comparison plots.
+See `generated/logs/accumulate.log` for details.
+
 When training archives are absent, five complete PNA evaluation folders can
 rebuild candidate analyses. Existing training summaries are preserved. This
 fallback cannot recreate training histories or checkpoints.
@@ -569,10 +579,9 @@ must have tuned settings for every listed model.
 python aml_analysis/run_pipeline.py --stage train --folder data_corr_0.33_knn_n_3000_n_neg_10000 --models PNA GCN GraphSAGE GATv2 GraphTransformer TabPFN TabICL XGBoost
 ```
 
-With an empty `runs/` directory and the default seed of 32, the first successful
-invocation creates `generated/runs/run1/` with seed 32 for every model. Repeating the command creates
-`generated/runs/run2/` with seed 42 for every model and preserves `run1/`. The archive appears after
-all eight models succeed. See the [five-run seed table](../README.md#train-all-eight-models-one-run-at-a-time).
+With an empty `generated/runs/` directory, the first successful invocation creates
+`run1/` with seed 82 for every model. Repeating the command creates `run2/`
+with seed 92 and preserves `run1/`. The archive appears after all eight models succeed.
 
 ### Five training runs for one dataset
 
@@ -584,9 +593,9 @@ python aml_analysis/run_pipeline.py --stage train --folder data_corr_0.33_knn_n_
 
 Each invocation appends five runs of all configured models, starting at the next available run number. Each successful run is archived before the next begins. Training stops on failure. Use `--dry-run` to preview the run numbers and shared seeds. Explicit `--models` selections still train once.
 
-All eight models share one training seed per run. With the default base seed of 32,
-runs 1–5 use 32, 42, 52, 62 and 72. Run 6 uses 82. Graph sampling stays at the
-base seed so the graph remains comparable across runs. Retrying the same run
-number gives the same training seed.
+All eight models share one training seed per run. AML cycles through 82, 92,
+102, 112 and 122 every five archive numbers. If runs 1–5 already exist, runs
+6–10 use those five seeds in order. Retrying a run keeps its seed. Graph
+sampling stays fixed at 32. Existing archives retain their recorded seeds.
 
 See [Reviewer records](../REVIEWER_RECORDS.md) for per-run evidence, figure inputs and integrity checks.

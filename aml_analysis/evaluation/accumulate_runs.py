@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Create cumulative training and evaluation plots from a dataset's runs/run<number> archives."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import os
 import subprocess
 from pathlib import Path
@@ -21,7 +22,7 @@ def ensure_archived_evaluations(config, models=None):
         raise FileNotFoundError(f'{folder}: no completed training archives; run --stage train first')
     selected = list(models or config.model_type)
     suffix_tail = folder.name.removeprefix('data_')
-    rebuilt = 0
+    jobs = []
     for run in runs:
         _, archived, available = comparison_run(folder, run.name)
         for model in selected:
@@ -43,11 +44,19 @@ def ensure_archived_evaluations(config, models=None):
                        '--metadata', str(Path(current.p_sample_metadata).resolve()),
                        '--generated-dir', str(generated), '--output', str(output),
                        '--model', model, '--tables-only']
-            print(f'{run.name}/{model}: rebuilding missing archived evaluation tables', flush=True)
-            subprocess.run(command, check=True)
-            if not all(path.is_file() for path in required):
-                raise RuntimeError(f'{run.name}/{model}: comparison did not produce required tables in {output}')
-            rebuilt += 1
+            jobs.append((run.name, model, command, required))
+
+    def rebuild(job):
+        run_name, model, command, required = job
+        print(f'{run_name}/{model}: rebuilding archived evaluation tables', flush=True)
+        subprocess.run(command, check=True)
+        if not all(path.is_file() for path in required):
+            raise RuntimeError(f'{run_name}/{model}: comparison did not produce required tables')
+
+    # Each child writes separate run/model files. Bound parallel reads of the full array.
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        list(pool.map(rebuild, jobs))
+    rebuilt = len(jobs)
     print(f'Archived evaluation tables ready ({len(runs)} runs; {rebuilt} rebuilt)', flush=True)
     return rebuilt
 
@@ -72,7 +81,7 @@ def main():
         sys.path.insert(0, str(ROOT.parent))
         from reviewer_records import aggregation_snapshot, result_inventory
         from training_runs import completed_runs
-        from accumulated_figures import create_groups, evaluation_runs
+        from accumulated_figures import create_groups, evaluation_runs, training_summary
         from plot_degree_per_soft_label import plot_degree_per_soft_label
         from train_gnn.plot_aggregations import plot_cumulative_runs, plot_likely_positive_cpg_overlap
         from accumulate_evaluation import accumulate_evaluation
@@ -81,7 +90,6 @@ def main():
         archives = completed_runs(dataset)
         models = list(args.models or config.model_type)
         if archives:
-            ensure_archived_evaluations(config, args.models)
             runs = archives
         else:
             runs = evaluation_runs(output, models)
@@ -91,11 +99,13 @@ def main():
             plot_degree_per_soft_label(config)
             if archives:
                 plot_cumulative_runs(config, args.models)
+                training_summary(dataset, runs, models)
+                ensure_archived_evaluations(config, args.models)
             elif 'PNA' in models:
                 suffix = 'PNA_' + dataset.name.removeprefix('data_')
                 plot_likely_positive_cpg_overlap(runs, output, config.get('dpi',200), suffix)
             # Preserve single-run evaluations separately from the five-run PNA summary.
-            accumulate_evaluation(config, args.models if archives else ['PNA'])
+            accumulate_evaluation(config, args.models if archives else ['PNA'], runs=runs)
             if len(runs) == 5:
                 import matplotlib.pyplot as plt
                 with plt.rc_context({'axes.grid':False}):

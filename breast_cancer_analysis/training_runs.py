@@ -79,7 +79,7 @@ def training_outputs(folder, config, models=None):
     for source, prefix in roots:
         for directory, dirs, names in os.walk(source):
             excluded = {'.accumulate_cache', 'logs', 'runs', 'optuna', 'umap', 'xai', 'evaluation', 'evaluation_summary', 'post_evaluation', 'niapu_comparison',
-                        'bc_genomic_context', 'consensus_delta_beta', 'external_classification', 'external_delta_beta',
+                        'bc_genomic_context', 'consensus_delta_beta', 'ewas_vs_niapu_vs_pna', 'union_runs_consensus', 'pna_vs_niapu', 'external_classification', 'external_delta_beta',
                         'external_gene_expression_comparision', 'independent_classification_gse52865',
                         'models_vs_metrics_mean_std', 'pna_cpg_overlap', 'probe_degree_by_soft_label', 'training_validation_accuracy', 'accumulate_result', 'accumulate_results', 'accumulated_results'}
             dirs[:] = [name for name in dirs if name.lower() not in excluded]

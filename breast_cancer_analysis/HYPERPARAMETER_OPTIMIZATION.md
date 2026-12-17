@@ -160,7 +160,7 @@ Training, XAI and comparisons use the dataset config directly:
 ```bash
 python train_gnn/main.py --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml
 python train_gnn/run_xai_explainer.py --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --node-name cg00000001_GENE
-python evaluation/run_comparisons.py --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --models PNA
+python external_evaluation/run_comparisons.py --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --models PNA
 ```
 
 Or use `python run_pipeline.py --stage train` for all existing dataset folders,

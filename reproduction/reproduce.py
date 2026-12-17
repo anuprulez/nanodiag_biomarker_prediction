@@ -9,7 +9,7 @@ import sys
 
 from omegaconf import OmegaConf
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 DATASET = 'data_corr_0.33_knn_n_3000_n_neg_10000'
 DISEASES = {'bc': 'breast_cancer_analysis', 'aml': 'aml_analysis'}
 EXTERNAL_INPUTS = {

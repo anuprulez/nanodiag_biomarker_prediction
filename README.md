@@ -18,7 +18,7 @@ configuration, statistical models and detailed output descriptions.
 | [post_evaluation_support/](post_evaluation_support/README.md) | Shared patient-classifier, expression, publication-plot and validation code. |
 
 Each disease has its own `run_pipeline.py`. Run its stage commands from the
-chosen disease directory. Run `reproduce.py` from the repository root.
+chosen disease directory. Run `reproduction/reproduce.py` from the repository root.
 Relative dataset paths resolve under the disease directory.
 
 Both disease directories use the same structure for Python code.
@@ -183,10 +183,10 @@ matrix, sample metadata, annotation, and seed inputs in `raw/`.
 From the repository root:
 
 ```bash
-python reproduce.py bc --dry-run
-python reproduce.py aml --dry-run
-python reproduce.py bc
-python reproduce.py aml
+python reproduction/reproduce.py bc --dry-run
+python reproduction/reproduce.py aml --dry-run
+python reproduction/reproduce.py bc
+python reproduction/reproduce.py aml
 ```
 
 The runner validates restored inputs, installs relocatable configs, and trains
@@ -204,7 +204,7 @@ new search on the restored splits. Use `--stage` to rerun an individual step.
 ### Reproduce the published results
 
 Restore `generated/runs/run1/` through `run5/` for each disease before invoking
-`reproduce.py`. The current published selection contains 31 BC and 17 AML CpGs.
+`reproduction/reproduce.py`. The current published selection contains 31 BC and 17 AML CpGs.
 Fresh training can produce a different selection even with the released settings,
 especially when software or hardware differs.
 

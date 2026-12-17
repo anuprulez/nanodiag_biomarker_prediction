@@ -167,7 +167,7 @@ scatter shows only CpGs with qualifying GSE15061 gene expression. Use
 Prediction comparison also updates cumulative outputs. Run `accumulate` explicitly
 to regenerate all archived comparisons and summaries before post-evaluation.
 
-### 7. Post-evaluation
+### Optional post-evaluation
 
 ```bash
 python run_pipeline.py --stage post-evaluation --folder "$dataset_folder" --models PNA

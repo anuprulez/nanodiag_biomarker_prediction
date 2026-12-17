@@ -205,14 +205,8 @@ on the second row. Each contains three solid, distinctly colored model curves,
 with no calibration panel or footer. The original three-model patient-CV comparison
 is saved separately and does not replace the existing feature-panel CV figure.
 
-If post-evaluation caches already exist, run the model comparison alone from
-either disease directory.
+The optional full `post-evaluation` stage runs these comparisons.
 
-```bash
-python external_evaluation/compare_patient_classifiers.py   --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml
-```
-
-This validates cached input fingerprints and reuses the exact feature lists.
 All three models use identical five stratified original-patient folds. Within
 each fold, median imputation uses training patients only; logistic regression
 also fits its standardizer on training patients only. Final models fit all
@@ -252,13 +246,8 @@ for an untouched cohort still apply. No model is chosen using external scores.
 
 ## Inverse-class-weighted comparisons
 
-Run from either disease directory.
-
-```bash
-python external_evaluation/compare_patient_classifiers.py   --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml   --inverse-class-weighting
-```
-
-This trains the same three models on the same seed/candidate panels with
+The full `post-evaluation` stage trains the same three models on the same
+seed and candidate panels with
 **w_k = N_training / (2 × n_training_class_k)**, so the two training classes
 have equal total weight and mean sample weight is 1. Weights use each fold's
 training labels only. Final model weights use all original patients:
@@ -323,16 +312,8 @@ Package versions, checkpoint hashes and every parameter are recorded in the
 comparison manifest. The installed packages are TabPFN 8.0.0 and TabICL 2.2.0;
 checkpoint/model generations are v3 and v2, respectively.
 
-To refresh the pretrained classifiers from validated caches, run from either disease directory.
-
-```bash
-python external_evaluation/compare_foundation_classifiers.py   --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml
-```
-
-Both classical-model weight settings must already exist. Full post-evaluation
-produces both and adds the foundation classifiers automatically. The standard
-patient-comparison command also refreshes foundation results once both settings
-exist. Foundation predictions are cached per panel/model using checkpoint,
+Full `post-evaluation` prepares both classical-model weight settings and adds
+the foundation classifiers. Foundation predictions are cached per panel/model using checkpoint,
 parameter, feature, patient-matrix and fold fingerprints. Changing plotting
 styles does not require repeating GPU inference. Existing classical predictions
 are retained when foundation results are appended.
@@ -446,10 +427,10 @@ and beta values are analyzed with within-tissue Spearman; partial rank models
 control purity/CN, with ABSOLUTE and age/PAM50 sensitivity. Adjusted CIs are
 explicitly approximate Fisher-z intervals; raw CIs use patient bootstrap.
 
+With the archived input caches restored, regenerate the within-tissue tables:
+
 ```bash
-python -m post_evaluation_support.fetch_bc_robust_sources
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m post_evaluation_support.bc_robust_associations --base breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/post_evaluation/methylation_expression
-python -m post_evaluation_support.bc_updated_priority_plot --base breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/post_evaluation/methylation_expression
 ```
 
 This requires the cached whole-expression matrix from the preceding limma
@@ -463,7 +444,7 @@ The separate paired and patient-blocked limma tumor/normal expression difference
 are retained as their own tables. No enhancer contacts, full cell-type
 composition, technical-batch correction or new matched GEO validation is claimed.
 
-The updated priority plot retains all 33 CpGs but highlights three exploratory
+The archived priority plot retains all 33 CpGs but highlights three exploratory
 follow-up candidates meeting inverse group changes, negative adjusted tumor
 associations under all three models, expression FDR and a defined TSS proximity
 window. The exact conditions are in `REPORT.md` and
@@ -481,14 +462,8 @@ calculate a pooled sample-level correlation. The plot has no arrows or genomic
 region grouping. Multi-gene averages and promoter-specific targets are explicitly
 distinguished in the tables and report.
 
-The full 189 common likely-positive BC CpGs can be compared using
-`python -m post_evaluation_support.bc_likely_positive_cross_cohort --base <methylation_expression_directory>`.
-This writes `likely_positive_cross_cohort_comparison/`, without applying the
-33-site effect/significance selection thresholds. Every candidate is retained
-in the coverage table. The script reuses genome-wide limma DE estimates,
-provides per-gene and one-point-per-CpG results, promoter-target and strict-mapping
-sensitivities, and verifies that the previous selected 33 points reproduce
-exactly. It does not fit new within-tumor correlation models for all 189 sites.
+The historical `likely_positive_cross_cohort_comparison/` outputs record
+coverage and expression effects for all 189 common likely-positive BC CpGs.
 
 Cross-cohort scatterplots now label every evaluable point outside the
 both-negative quadrant with its CpG ID and the expression gene(s) used. Points

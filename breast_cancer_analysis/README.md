@@ -195,7 +195,7 @@ to select R. Use `--offline` with populated expression caches. The
 Use `--refresh-expression` to rebuild the genome matrix and repeat the limma fit.
 
 
-### 7. Post-evaluation
+### Optional post-evaluation
 
 ```bash
 python run_pipeline.py --stage post-evaluation --folder "$dataset_folder" --models PNA

@@ -123,7 +123,6 @@ done
 python run_pipeline.py --stage accumulate --folder "$dataset" --models "${models[@]}"
 python run_pipeline.py --stage xai --folder "$dataset" --run run1 --model PNA --xai-group LP
 python run_pipeline.py --stage umap --folder "$dataset" --run run1 --model PNA
-python run_pipeline.py --stage post-evaluation --folder "$dataset" --models PNA
 ```
 
 Tuning selects models on validation data. Each successful training command
@@ -132,6 +131,10 @@ dataset without existing run archives. BC uses seeds 32, 42, 52, 62 and 72.
 AML uses 82, 92, 102, 112 and 122. Graph sampling uses seed 32 for both.
 To make an XAI plot for a particular CpG, use `--node-name` or `--node-id` and
 the corresponding `--xai-group LP` or `RN`.
+
+The manuscript figures use the outputs from these stages. The optional
+`--stage post-evaluation` runs additional patient-classification, enrichment,
+and follow-up analyses.
 
 #### Preprocessing benchmark across ten configurations
 
@@ -191,7 +194,8 @@ python reproduction/reproduce.py aml
 
 The runner validates restored inputs, installs relocatable configs, and trains
 missing PNA runs through `run5`. It then compares predictions, accumulates
-results, runs PNA XAI and UMAP for `run1`, and runs post-evaluation. Add
+results, runs PNA XAI and UMAP for `run1`, and runs the optional advanced
+post-evaluation analyses. Add
 `--models PNA GCN GraphSAGE GATv2 GraphTransformer TabPFN TabICL XGBoost` for the
 eight-model benchmark on the selected dataset. To regenerate the ten-configuration
 heatmap, also restore the other nine preprocessing snapshots and their

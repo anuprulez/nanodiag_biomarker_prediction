@@ -23,9 +23,9 @@ import scanpy as sc
 from omegaconf.omegaconf import OmegaConf
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from seed_inputs import read_seed_rows, seed_signature, write_seed_manifest
-from preprocessing_inputs import prepare_preprocessing_inputs
-from preprocessing_grid import preprocessing_configs, prepare_run_directories, add_parameter_arguments, load_preprocessing_config
+from pipeline_support.seed_inputs import read_seed_rows, seed_signature, write_seed_manifest
+from pipeline_support.preprocessing_inputs import prepare_preprocessing_inputs
+from pipeline_support.preprocessing_grid import preprocessing_configs, prepare_run_directories, add_parameter_arguments, load_preprocessing_config
 
 # ----------------------------- Helper Functions ------------------------------
 

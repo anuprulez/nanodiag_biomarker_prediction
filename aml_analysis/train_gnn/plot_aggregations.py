@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from artifact_layout import artifact_file
+from pipeline_support.artifact_layout import artifact_file
 from typing import Dict, Union
 
 import numpy as np
@@ -1287,7 +1287,7 @@ if __name__ == "__main__":
     import sys
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root))
-    from dataset_configs import downstream_configs
+    from pipeline_support.dataset_configs import downstream_configs
     from model_settings import apply_model_settings
     parser = argparse.ArgumentParser(description="Plot XAI outputs using each dataset's tuned config")
     parser.add_argument('--config', type=Path, default=root/'config/config.yaml')
@@ -1467,7 +1467,7 @@ def plot_metric_boxplots(histories, provenance, config):
 
 def plot_cumulative_runs(config, models=None):
     """Average completed run metrics, with radar and variable-length histories."""
-    from training_runs import completed_runs
+    from pipeline_support.training_runs import completed_runs
     from train_gnn.plot_gnn import plot_model_comparison, MODEL_COMPARISON_METRICS
 
     runs = completed_runs(config.p_base)

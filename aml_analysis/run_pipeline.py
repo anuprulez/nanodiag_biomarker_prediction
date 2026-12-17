@@ -6,20 +6,21 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import subprocess
-from training_runs import archive_training_run, run_name, comparison_run, next_run_number, set_training_seeds, training_outputs, prepare_run_layout
+from pipeline_support.training_runs import archive_training_run, run_name, comparison_run, next_run_number, set_training_seeds, training_outputs, prepare_run_layout
 import sys
 import tempfile
 import shutil
 from omegaconf import OmegaConf
-from preprocessing_grid import preprocessing_configs
-from artifact_layout import LAYOUT,apply_artifact_layout,migrate_generated
-from dataset_configs import resolve_dataset_folder,bind_dataset_paths
-from stage_reset import reset_stage_outputs
+from pipeline_support.preprocessing_grid import preprocessing_configs
+from pipeline_support.artifact_layout import LAYOUT,apply_artifact_layout,migrate_generated
+from pipeline_support.dataset_configs import resolve_dataset_folder,bind_dataset_paths
+from pipeline_support.stage_reset import reset_stage_outputs
 
 HERE=Path(__file__).resolve().parent
 PATTERN=re.compile(r'^data_corr_([0-9.eE+-]+)_knn_n_(\d+)_n_neg_(\d+)$')
-STAGES=('umap','preprocess','tune','train','xai','compare-predictions','accumulate','post-evaluation','niapu-rankings')
+STAGES=('umap','preprocess','tune','train','xai','compare-predictions','accumulate','post-evaluation','niapu-rankings','publish')
 SCRIPTS={'umap':'external_evaluation/run_umap.py','preprocess':'preprocess_raw_data/process_raw_illumina_arrays_aml.py',
          'tune':'train_gnn/tune_models.py','train':'train_gnn/main.py',
          'accumulate':'external_evaluation/accumulate_runs.py','xai':'train_gnn/run_xai_explainer.py','compare-predictions':'external_evaluation/run_comparisons.py',
@@ -150,6 +151,17 @@ def main():
         parser.error('--folders is supported only with --stage compare-preprocess')
     if args.folders and args.folder:
         parser.error('Choose --folder or --folders')
+    if args.stage == 'publish':
+        if args.run is not None or args.models:
+            parser.error('--stage publish uses the manuscript runs and model set')
+        dataset = resolve_dataset_folder(args.folder or 'data_corr_0.33_knn_n_3000_n_neg_10000')
+        repository = HERE.parent
+        arguments = ['-u', 'post_evaluation_support/publish_figures.py',
+                     '--dataset', os.path.relpath(dataset, repository)]
+        print(shlex.join(['python', *arguments]), flush=True)
+        if not args.dry_run:
+            subprocess.run([sys.executable, *arguments], cwd=repository, check=True)
+        return
     if args.stage == 'compare-preprocess':
         if args.run is not None:parser.error('compare-preprocess always uses run1; omit --run')
         comparison_folders = args.folders or ([args.folder] if args.folder else sorted(HERE.glob('data_corr_*_knn_n_*_n_neg_*')))
@@ -188,7 +200,7 @@ def main():
                  and ((folder/'config.yaml').is_file() or (folder/'preprocessing_config.yaml').is_file())]
         if not folders:raise FileNotFoundError('No NIAPU rankings available; run --stage preprocess first')
     fresh=args.folder is None and source.get('config_scope')!='dataset'
-    stages=tuple(stage for stage in STAGES if stage not in ('umap','accumulate','post-evaluation','niapu-rankings')) if args.stage=='all' else (args.stage,)
+    stages=tuple(stage for stage in STAGES if stage not in ('umap','accumulate','post-evaluation','niapu-rankings','publish')) if args.stage=='all' else (args.stage,)
     env=os.environ.copy();env['PATH']=str(Path(sys.executable).parent)+os.pathsep+env.get('PATH','')
     env.update(OMP_NUM_THREADS='4',OPENBLAS_NUM_THREADS='4',MKL_NUM_THREADS='4',MPLBACKEND='Agg')
     # Repeat only explicit full-model, single-folder training.

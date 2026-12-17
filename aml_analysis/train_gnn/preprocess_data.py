@@ -5,7 +5,7 @@ import utils
 
 def merge_features(config):
     """Merge NeDBIT and DNAm features and assign labels."""
-    from artifact_layout import ensure_artifact_directories
+    from pipeline_support.artifact_layout import ensure_artifact_directories
     ensure_artifact_directories(config)
     print("Reading Nedbit and signals features...")
     df_nebit_features = utils.read_csv(

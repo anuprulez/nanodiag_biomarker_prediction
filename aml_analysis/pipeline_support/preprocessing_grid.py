@@ -6,7 +6,7 @@ import math
 from omegaconf import OmegaConf
 
 PARAMETERS = ('corr_threshold', 'knn_neighbours', 'size_negative')
-ANALYSIS_ROOT = Path(__file__).resolve().parent
+ANALYSIS_ROOT = Path(__file__).resolve().parents[1]
 
 
 def preprocessing_configs(config):

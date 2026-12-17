@@ -153,7 +153,7 @@ def comparison_run(folder, value):
     config = OmegaConf.load(run/'config.yaml')
     previous = Path(config.get('p_base', str(folder)))
     if previous.is_absolute() and previous != folder:
-        repo = Path(__file__).resolve().parents[1]
+        repo = Path(__file__).resolve().parents[2]
         previous_repo = previous.parents[1]
         # The archive configuration and its checksums remain immutable on disk.
         text = OmegaConf.to_yaml(config)

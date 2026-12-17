@@ -1,6 +1,6 @@
 """Validate shared raw AML inputs and create parameter-specific output folders."""
 from pathlib import Path
-from preprocessing_grid import prepare_run_directories
+from .preprocessing_grid import prepare_run_directories
 
 INPUT_KEYS = (
     "p_arrays", "p_platform", "p_snp_probes", "p_cross_reactive_probes",

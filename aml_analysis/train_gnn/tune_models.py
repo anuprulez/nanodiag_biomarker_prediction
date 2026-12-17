@@ -17,11 +17,11 @@ from omegaconf import OmegaConf
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from preprocessing_grid import add_parameter_arguments, load_preprocessing_config, preprocessing_configs
+from pipeline_support.preprocessing_grid import add_parameter_arguments, load_preprocessing_config, preprocessing_configs
 from model_settings import apply_model_settings
-from seed_inputs import validate_seed_manifest
-from dataset_configs import tuning_source, write_tuned_dataset
-from artifact_layout import apply_artifact_layout
+from pipeline_support.seed_inputs import validate_seed_manifest
+from pipeline_support.dataset_configs import tuning_source, write_tuned_dataset
+from pipeline_support.artifact_layout import apply_artifact_layout
 
 GNN_MODELS = ('PNA', 'GCN', 'GraphSAGE', 'GATv2', 'GraphTransformer')
 MODELS = GNN_MODELS + ('XGBoost', 'CatBoost', 'TabPFN', 'TabICL')
@@ -216,7 +216,7 @@ def optimize_model(config, search, name, n_trials, timeout=None, study_tag=None,
         output /= study_tag
     directory = (output / name).resolve()
     if fresh:
-        from stage_reset import remove_output
+        from pipeline_support.stage_reset import remove_output
         remove_output(Path(base.p_base), directory)
     directory.mkdir(parents=True, exist_ok=True)
     fingerprint = input_fingerprint(base, search)

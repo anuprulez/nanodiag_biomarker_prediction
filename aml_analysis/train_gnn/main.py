@@ -9,10 +9,10 @@ from omegaconf import OmegaConf
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from seed_inputs import validate_seed_manifest
-from dataset_configs import downstream_configs
-from training_runs import set_training_seeds
-from preprocessing_grid import preprocessing_configs, add_parameter_arguments, load_preprocessing_config
+from pipeline_support.seed_inputs import validate_seed_manifest
+from pipeline_support.dataset_configs import downstream_configs
+from pipeline_support.training_runs import set_training_seeds
+from pipeline_support.preprocessing_grid import preprocessing_configs, add_parameter_arguments, load_preprocessing_config
 from model_settings import apply_model_settings
 
 

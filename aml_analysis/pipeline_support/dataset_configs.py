@@ -6,11 +6,11 @@ absolute root paths and keep model-name interpolations for per-model artifacts.
 from pathlib import Path
 import json
 from omegaconf import OmegaConf
-from preprocessing_grid import load_preprocessing_config, preprocessing_configs
-from seed_inputs import seed_signature
-from artifact_layout import LAYOUT, apply_artifact_layout
+from .preprocessing_grid import load_preprocessing_config, preprocessing_configs
+from .seed_inputs import seed_signature
+from .artifact_layout import LAYOUT, apply_artifact_layout
 
-ROOT=Path(__file__).resolve().parent
+ROOT=Path(__file__).resolve().parents[1]
 PATH_BASE=ROOT/'train_gnn'
 
 

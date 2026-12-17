@@ -11,7 +11,7 @@ from omegaconf import OmegaConf
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
-from preprocessing_grid import preprocessing_configs, add_parameter_arguments, load_preprocessing_config
+from pipeline_support.preprocessing_grid import preprocessing_configs, add_parameter_arguments, load_preprocessing_config
 
 
 def validate(config_path, args=None):

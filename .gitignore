@@ -113,3 +113,7 @@ breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/original_
 !breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/historical_pna_prediction_comparison/summary_PNA_corr_0.33_knn_n_3000_n_neg_10000.tsv
 !breast_cancer_analysis/external_evaluation/results/shared_cpg_statistics.tsv
 !breast_cancer_analysis/external_evaluation/results/validation_report.json
+
+# Optional AML analysis outputs and resource cache
+/aml_analysis/external_evaluation/data_overlap/
+/aml_analysis/external_evaluation/post_evaluation_resources/

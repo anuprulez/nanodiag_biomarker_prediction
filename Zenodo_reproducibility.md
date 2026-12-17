@@ -19,6 +19,36 @@ reports, and the complete `data_corr_0.33_knn_n_3000_n_neg_10000/preprocessed/`
 directory. The preprocessing snapshot includes the graph tables, labels,
 train/validation/test splits, and manifests.
 
+### AML external methylation reference
+
+Include `aml_analysis/external_evaluation/results/` in `aml_inputs.tar.gz`.
+Preserve that repository-relative path when extracting the archive. Keep the
+exact `shared_cpg_statistics.tsv` and `cpg_gene_beta_comparison.tsv` used for the
+manuscript, together with the GSE40279 and GSE62298 sample lists,
+`analysis_report.json`, and `validation_report.json`. Prediction comparison,
+XAI, and the Δβ figures use these reference tables.
+
+For offline reproduction, also restore the GSE40279 and GSE62298 matrices into
+`aml_analysis/external_evaluation/raw/`. Online runs can download these matrices.
+
+### Breast cancer external methylation reference
+
+Include `breast_cancer_analysis/external_evaluation/results/` in
+`bc_inputs.tar.gz` at that repository-relative path. Keep the manuscript
+versions of `shared_cpg_statistics.tsv` and `cpg_gene_beta_comparison.tsv`,
+along with the cohort statistics, sample metadata, and validation reports.
+
+For offline reproduction, restore these four files into
+`breast_cancer_analysis/external_evaluation/raw/`:
+
+- `GSE101961_series_matrix.txt.gz`
+- `GSE226569_series_matrix.txt.gz`
+- `GSE226569_Methy_ProcessedMatrix.csv.gz`
+- `GPL13534_probe_annotation.tsv`
+
+Online runs can download these inputs. The GSE237036 files in the same folder
+belong to the historical PBMC audit and are outside the manuscript workflow.
+
 ## 2. Public data to download
 
 | Purpose | AML | Breast cancer |
@@ -55,7 +85,7 @@ selections. Fresh tuning or training can yield different selections.
 
 | Archive | Contents |
 | --- | --- |
-| `bc_inputs.tar.gz`, `aml_inputs.tar.gz` | Each disease's `raw/` and complete dataset `preprocessed/` |
+| `bc_inputs.tar.gz`, `aml_inputs.tar.gz` | Each disease's `raw/` and complete dataset `preprocessed/`, plus each disease's `external_evaluation/results/` reference tables and provenance |
 | `bc_published_runs.tar.gz`, `aml_published_runs.tar.gz` | Each disease's five published run archives |
 | `published_results.tar.gz` | Reported tables, figures, and versioned reference resources |
 | `source_and_environment.tar.gz` | Code, configurations, dependencies, and reproduction instructions |

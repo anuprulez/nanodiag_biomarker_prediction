@@ -1,0 +1,12 @@
+{
+  "model": "TabICL",
+  "seed": 32,
+  "graph_sampling_seed": 32,
+  "loss_step": "not_applicable_pretrained_inference",
+  "steps": 0,
+  "nodes": 1573,
+  "unique_candidate_cpgs": 229,
+  "checkpoints": {
+    "best_model_bc_TabICL.joblib": "fa9c095d6892482071226325e1bf2aa30fd015c0114942c2a868a66d5b94b1c1"
+  }
+}

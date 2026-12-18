@@ -1,0 +1,12 @@
+{
+  "models": [
+    "PNA",
+    "GCN",
+    "GraphSAGE",
+    "GATv2",
+    "GraphTransformer",
+    "TabPFN",
+    "TabICL",
+    "XGBoost"
+  ]
+}

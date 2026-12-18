@@ -288,23 +288,21 @@ markers around each invocation.
 
 ## Export manuscript figure datasets
 
-Run the `publish` stage from either disease directory after the manuscript
-figure sources are available. Install that directory’s plotting requirements
-first with `python -m pip install -r train_gnn/requirements-plotting.txt`.
+Run the repository-level `publish` stage after generating the AML and breast
+cancer figure sources with `accumulate`, `xai`, and `umap`. Use the project
+environment with PyMuPDF and openpyxl installed.
 
 ```bash
-python run_pipeline.py --stage publish --folder data_corr_0.33_knn_n_3000_n_neg_10000
+python run_pipeline.py --stage publish
 ```
 
-The stage uses the two **Revision 1** manuscript PDFs in the repository root.
-It writes one combined Excel workbook at the repository root under
-`generated/all_figures_datasets/all_figures_datasets.xlsx`. It includes a
-figure index and one worksheet per figure from Figures 2–9 and S1–S24.
-The index records caption discrepancies where the published artwork uses
-different counts. Exported source paths and publish logs are relative to the
-repository root. The stage also writes the ten-configuration run1 macro-F1
-tables and heatmaps under each dataset's
-`generated/model_macro_f1_by_preprocessing/{data,plots}/`.
+The command uses the standalone PDFs in `publicaton_figures/` and writes
+`generated/all_figures_datasets/all_figures_datasets.xlsx`. The workbook
+contains a linked figure index and one worksheet per result figure
+(Figures 2–9 and Supplementary Figures 1–23). Figure 1 is excluded.
+Each worksheet includes the relevant source tables and their repository-relative
+paths. Figure 8 and Supplementary Figure 21 include only the out-of-fold
+predictions and summaries for their independent-cohort cross-validation plots.
 
 ## Output layout
 

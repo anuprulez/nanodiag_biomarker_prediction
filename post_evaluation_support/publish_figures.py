@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Package the GraphMeXplain revision figures and macro-F1 source tables."""
-import argparse
+"""Export source tables for the standalone GraphMeXplain publication figures."""
 import json
 import os
 from dataclasses import dataclass
@@ -17,7 +16,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = 'data_corr_0.33_knn_n_3000_n_neg_10000'
-PDF_STEM = 'Revision_1_Frontiers_in_Bioinformatics_GraphMeXplain_Dec_2026'
+FIGURES_DIR = ROOT/'publicaton_figures'
 MACRO = 'validation_test_macro_f1_by_preprocessing'
 MACRO_GROUP = 'model_macro_f1_by_preprocessing'
 MODELS = ('PNA', 'GCN', 'GraphSAGE', 'GATv2', 'GraphTransformer', 'TabPFN', 'TabICL', 'XGBoost')
@@ -28,10 +27,9 @@ CONFIGURATIONS = (
 )
 CONSENSUS = 'consensus_delta_beta/data'
 SEED_COMPARISON = f'{CONSENSUS}/delta_beta_stringent_seeds_and_pna_lp_five_runs.tsv'
-DOC_PAGES = {
-    **{f'Figure {number}': ('M', 23 + number) for number in range(2, 10)},
-    **{f'Figure S{number}': ('S', number - (number >= 8) - (number >= 14))
-       for number in range(1, 25)},
+FIGURE_FILES = {
+    **{f'Figure {number}': f'Figure_{number}.pdf' for number in range(2, 10)},
+    **{f'Figure S{number}': f'Supplementary_Figure_{number}.pdf' for number in range(1, 24)},
 }
 
 
@@ -77,20 +75,18 @@ def source_table(path, title):
     return Table(title, load(path), relative(path))
 
 
-def validate_pdf_catalog(figures, manuscript_dir):
-    """Check that the publication mapping still points to actual figure captions."""
+def validate_pdf_catalog(figures_dir):
     import pymupdf
 
-    for part in ('M', 'S'):
-        path = manuscript_dir/f'{PDF_STEM}_{part}.pdf'
-        with pymupdf.open(path) as document:
-            for figure in figures:
-                expected_part, page = DOC_PAGES[figure.number]
-                if part != expected_part:
-                    continue
-                text = document[page - 1].get_text()
-                if not re.search(rf'(?m)^\s*{figure.number}\.', text):
-                    raise ValueError(f'{path.name}, page {page}: caption {figure.number} was not found')
+    expected = set(FIGURE_FILES.values())
+    found = {path.name for path in figures_dir.glob('*.pdf')} - {'Figure_1.pdf'}
+    if found != expected:
+        raise ValueError(f'{figures_dir}: missing PDFs {sorted(expected - found)}, '
+                         f'unmapped PDFs {sorted(found - expected)}')
+    for name in FIGURE_FILES.values():
+        with pymupdf.open(figures_dir/name) as document:
+            if len(document) != 1 or not document[0].get_text().strip():
+                raise ValueError(f'{name}: expected one figure page with readable labels')
 
 
 def prepare_macro(dataset):
@@ -190,9 +186,9 @@ def delta_data(dataset, number, is_bc):
 
 
 def graph_tables(pdf, node):
+    """Recover the actual plotted node centers and edges from the vector subgraph."""
     import pymupdf
 
-    """Recover the actual plotted node centers and edges from the vector subgraph."""
     with pymupdf.open(pdf) as document:
         page = document[0]
         names = {int(key): name for key, name in re.findall(r'\b(\d+)\s*:\s*(cg\d+_\S+)', page.get_text())}
@@ -241,8 +237,10 @@ def explanation(generated, number, xai, node, negative=False):
     tables.append(source_table(data/f'XAI_{prefix}_correlations_node_{node}_PNA_pearson.tsv',
                                'Panel B — Pearson correlations'))
     if not negative:
-        tables.append(source_table(data/f'XAI_neighbor_delta_beta_current_vs_external_node_{node}_PNA.tsv',
-                                   'Panel C — original and external Δβ'))
+        path = data/f'XAI_neighbor_delta_beta_current_vs_external_node_{node}_PNA.tsv'
+        frame = load(path)
+        tables.append(Table('Panel C — plotted original and external Δβ',
+                            frame.loc[frame.matched_external], relative(path)))
     return Figure(number, f'PNA explanation of node {node}', tables)
 
 
@@ -280,23 +278,39 @@ def genomic_context(dataset, number, is_bc):
     ])
 
 
-def classifier_data(generated, figure, accession=None):
-    if accession is None:
-        data = generated/'external_classification/data'
-        counts = data/'candidate_cohort_performance.tsv'
-        predictions = data/'candidate_cohort_predictions.tsv'
-        title = 'Original and external cohort classification'
-    else:
-        data = generated/f'independent_classification_{accession.lower()}/data'
-        counts = data/f'{accession}_parts_C_D_confusion_counts.tsv'
-        predictions = data/'predictions.tsv'
-        title = f'Independent {accession} classification'
-    note = ('The plot uses 31 BC CpGs; caption text reports 33.'
-            if figure in ('Figure 8', 'Figure S21') else '')
-    return Figure(figure, title, [
-        source_table(counts, 'Confusion counts and performance'),
-        source_table(predictions, 'Sample-level predictions'),
-    ], note)
+def classifier_data(generated, figure):
+    data = generated/'external_classification/data'
+    return Figure(figure, 'Original and external cohort classification', [
+        source_table(data/'candidate_cohort_performance.tsv', 'Confusion counts and performance'),
+        source_table(data/'candidate_cohort_predictions.tsv', 'Sample-level predictions'),
+    ])
+
+
+def independent_cv_data(generated, figure, accession, cohort):
+    data = generated/f'independent_classification_{accession.lower()}/data'
+    count_path = data/f'{accession}_parts_C_D_confusion_counts.tsv'
+    prediction_path = data/'predictions.tsv'
+    counts = load(count_path).query("panel == 'B' and cohort == @cohort")
+    predictions = load(prediction_path).query("cohort == @cohort and panel == 'candidates_only'")
+    metrics = []
+    for model in ('Random Forest', 'XGBoost', 'TabPFN3', 'TabICLv2'):
+        frame = predictions.loc[predictions.model.eq(model)]
+        if (frame.sample_id.duplicated().any() or set(frame.fold) != set(range(1, 6))
+                or not np.array_equal(frame.predicted_label_at_0_5, frame.probability.ge(.5))):
+            raise ValueError(f'{accession}: invalid cross-validation predictions for {model}')
+        observed = pd.crosstab(frame.label, frame.predicted_label_at_0_5).reindex(
+            index=[0, 1], columns=[0, 1], fill_value=0)
+        expected = counts.loc[counts.model.eq(model)].pivot(
+            index='observed', columns='predicted', values='count')
+        if not np.array_equal(observed, expected):
+            raise ValueError(f'{accession}: cross-validation predictions and confusion counts disagree for {model}')
+        metrics.append({'model': model, 'n_samples': len(frame),
+                        'accuracy': np.trace(observed) / len(frame)})
+    return Figure(figure, f'Independent {accession} cross-validation', [
+        Table('Plotted confusion counts and within-class percentages', counts, relative(count_path)),
+        Table('Cross-validation accuracy by model', pd.DataFrame(metrics), relative(prediction_path)),
+        Table('Out-of-fold predictions', predictions.dropna(axis=1, how='all'), relative(prediction_path)),
+    ])
 
 
 def figure_data(dataset, macro_dir):
@@ -341,20 +355,22 @@ def figure_data(dataset, macro_dir):
     ])
     seed_path = g/SEED_COMPARISON
     seeds = load(seed_path).dropna(subset=['Original_delta_beta', 'External_delta_beta'])
-    seed_plot = Figure('Figure S23' if bc else 'Figure S24', 'Seeds and five-run PNA prioritised CpGs', [
+    seed_plot = Figure('Figure S22' if bc else 'Figure S23', 'Seeds and five-run PNA prioritised CpGs', [
         Table('Plotted CpGs with paired effects', seeds, relative(seed_path)),
     ])
     figures = [macro, umap, metric_data(g, 'Figure 4' if bc else 'Figure S2'),
                     delta_data(dataset, 'Figure 5' if bc else 'Figure S4', bc),
                     methylation_data(g, 'Figure 6' if bc else 'Figure S5'),
                     explanation(g, 'Figure 7' if bc else 'Figure S6', lp, 8858 if bc else 7980),
-                    classifier_data(g, 'Figure 8' if bc else 'Figure S11'), expression,
+                    (independent_cv_data(g, 'Figure 8', 'GSE52865', 'GSE52865_patient_CV')
+                     if bc else classifier_data(g, 'Figure S11')), expression,
                     importance(g, 'Figure S18' if bc else 'Figure S7', lp, 8858 if bc else 7980),
                     explanation(g, 'Figure S15' if bc else 'Figure S8', rn,
                                 10208 if bc else 9133, negative=True),
                     histories, overlap, degree, genomic_context(dataset, 'Figure S20' if bc else 'Figure S19', bc),
-                    classifier_data(g, 'Figure S21' if bc else 'Figure S22', 'GSE52865' if bc else 'GSE63409'),
                     seed_plot]
+    if not bc:
+        figures.append(independent_cv_data(g, 'Figure S21', 'GSE63409', 'GSE63409_donor_CV'))
     return figures
 
 
@@ -366,10 +382,12 @@ def write_workbook(path, figures):
     book = Workbook()
     index = book.active
     index.title = 'Figure index'
-    index.append(['Figure', 'Description', 'Manuscript', 'PDF page', 'Tables', 'Notes'])
+    index.append(['Figure', 'Description', 'Figure PDF', 'Tables', 'Notes'])
     for figure in figures:
-        part, page = DOC_PAGES[figure.number]
-        index.append([figure.number, figure.title, part, page, len(figure.tables), figure.note])
+        pdf = FIGURES_DIR/FIGURE_FILES[figure.number]
+        index.append([figure.number, figure.title, relative(pdf), len(figure.tables), figure.note])
+        index.cell(index.max_row, 3).hyperlink = os.path.relpath(pdf, path.parent)
+        index.cell(index.max_row, 3).style = 'Hyperlink'
         index.cell(index.max_row, 1).hyperlink = f"#'{figure.number}'!A1"
         index.cell(index.max_row, 1).style = 'Hyperlink'
         sheet = book.create_sheet(figure.number)
@@ -395,9 +413,9 @@ def write_workbook(path, figures):
         cell.font = Font(bold=True)
     index.freeze_panes = 'B2'
     index.auto_filter.ref = index.dimensions
-    for i, width in enumerate((16, 56, 14, 14, 12, 72), 1):
+    for i, width in enumerate((16, 56, 50, 12, 72), 1):
         index.column_dimensions[get_column_letter(i)].width = width
-    for cell in index['F'][1:]:
+    for cell in index['E'][1:]:
         cell.alignment = Alignment(wrap_text=True, vertical='top')
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=path.parent) as temporary:
@@ -407,26 +425,13 @@ def write_workbook(path, figures):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--dataset', type=Path, help='Override the selected disease dataset')
-    parser.add_argument('--manuscript-dir', type=Path, default=ROOT)
-    args = parser.parse_args()
-    datasets = {name: ROOT/name/DATASET for name in ('breast_cancer_analysis', 'aml_analysis')}
-    if args.dataset:
-        dataset = args.dataset.resolve()
-        if dataset.parent.name not in datasets:
-            parser.error('Choose an AML or breast cancer dataset directory')
-        datasets[dataset.parent.name] = dataset
-    figures = [figure for dataset in datasets.values()
+    validate_pdf_catalog(FIGURES_DIR)
+    datasets = [ROOT/name/DATASET for name in ('breast_cancer_analysis', 'aml_analysis')]
+    figures = [figure for dataset in datasets
                for figure in figure_data(dataset, prepare_macro(dataset))]
-    figures.sort(key=lambda fig: (DOC_PAGES[fig.number], int(fig.number.split()[-1].lstrip('S'))))
-    if len(figures) != len(DOC_PAGES) or {fig.number for fig in figures} != set(DOC_PAGES):
-        raise ValueError('Expected one data worksheet for each of Figures 2–9 and S1–S24')
-    validate_pdf_catalog(figures, args.manuscript_dir)
+    by_number = {figure.number: figure for figure in figures}
+    if len(figures) != len(FIGURE_FILES) or set(by_number) != set(FIGURE_FILES):
+        raise ValueError('Expected one worksheet for each of Figures 2–9 and S1–S23')
     output = ROOT/'generated/all_figures_datasets/all_figures_datasets.xlsx'
-    write_workbook(output, figures)
+    write_workbook(output, [by_number[number] for number in FIGURE_FILES])
     print(f'{len(figures)} figure worksheets → {relative(output)}')
-
-
-if __name__ == '__main__':
-    main()

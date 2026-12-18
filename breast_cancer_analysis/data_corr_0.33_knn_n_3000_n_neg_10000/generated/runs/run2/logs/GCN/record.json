@@ -5,8 +5,8 @@
   "loss_step": "epoch",
   "steps": 74,
   "nodes": 1573,
-  "unique_candidate_cpgs": 414,
+  "unique_candidate_cpgs": 415,
   "checkpoints": {
-    "best_model_bc_GCN.pt": "2a5b26bd2d1e58df599ebf34b1654835f3c80c89d7b8919bc9c9b8eecc5bdb95"
+    "best_model_bc_GCN.pt": "cd5183e897a6050a137a0e3ee9b108160f39a68505db9939a90c016cdadffc4f"
   }
 }

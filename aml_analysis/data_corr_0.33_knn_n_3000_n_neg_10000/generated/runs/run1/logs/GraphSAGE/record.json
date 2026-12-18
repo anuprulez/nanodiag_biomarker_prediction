@@ -7,6 +7,6 @@
   "nodes": 1326,
   "unique_candidate_cpgs": 314,
   "checkpoints": {
-    "best_model_aml_GraphSAGE.pt": "36f6bcb07375a865be2813b81ff6a5f3a02e83d9e344909d7cf9f9ea9c36c07b"
+    "best_model_aml_GraphSAGE.pt": "f168c8318bdffcec95c209fe628a846a604555ada63bff98b030ce0619962814"
   }
 }

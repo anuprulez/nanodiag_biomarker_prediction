@@ -81,6 +81,7 @@ def main():
         sys.path.insert(0, str(ROOT.parent))
         from experiment_records import result_inventory
         from pipeline_support.training_runs import completed_runs, prepare_run_layout
+        from post_evaluation_support.feature_importance import refresh_feature_importance_titles
         from post_evaluation_support.selected_candidates import group_run_plots
         from plot_degree_per_soft_label import plot_degree_per_soft_label
         from train_gnn.plot_aggregations import plot_cumulative_runs, plot_likely_positive_cpg_overlap
@@ -98,6 +99,7 @@ def main():
         figure_runs = manuscript_runs if len(manuscript_runs) == 5 else runs
         print(f'Figure inputs: {", ".join(run.name for run in figure_runs)}', flush=True)
         before = result_inventory(output)
+        refresh_feature_importance_titles(output, 'AML', config.get('dpi', 300))
         if not args.models:
             from post_evaluation_support.publish_figures import DATASET, prepare_macro, render_manuscript_genomic_context
             if dataset.name == DATASET:

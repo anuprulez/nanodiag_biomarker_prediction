@@ -4,11 +4,11 @@
   "checkpoint_path": "/home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/model/tabpfn-v3-classifier-v3_default.ckpt",
   "checkpoint_sha256": "d0d865d54dfbc524f5703104be90620182dca7e5fb2c16de72e9959ea18f3988",
   "best_epoch": null,
-  "best_val_acc": 0.5649307844429796,
+  "best_val_acc": 0.5655899802241265,
   "validation": {
-    "accuracy": 0.5649307844429796,
-    "macro_f1": 0.538655721565899,
-    "balanced_accuracy": 0.659178863223172,
+    "accuracy": 0.5655899802241265,
+    "macro_f1": 0.5393047441554312,
+    "balanced_accuracy": 0.6596943271406978,
     "confusion_matrix": [
       [
         51,
@@ -27,8 +27,8 @@
       [
         165,
         23,
-        132,
-        60,
+        133,
+        59,
         8
       ],
       [
@@ -98,10 +98,10 @@
   "tr_loss": [],
   "tr_acc": [],
   "val_loss": [
-    1.1302378771324026
+    1.130230909932195
   ],
   "val_acc": [
-    0.5649307844429796
+    0.5655899802241265
   ],
   "te_loss": [
     2.7563382225082136
@@ -121,5 +121,5 @@
     "tabpfn": "8.0.0",
     "tabicl": "2.2.0"
   },
-  "seconds": 18.236254082003143
+  "seconds": 24.107468232046813
 }

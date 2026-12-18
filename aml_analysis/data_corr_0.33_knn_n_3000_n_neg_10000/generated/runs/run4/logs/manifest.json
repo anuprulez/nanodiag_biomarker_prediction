@@ -1,16 +1,16 @@
 {
-  "archived_utc": "2026-12-17T10:11:28.773755+00:00",
+  "archived_utc": "2026-12-18T17:48:24.982586+00:00",
   "models": {
     "PNA": {
       "model": "PNA",
       "seed": 112,
       "graph_sampling_seed": 32,
       "loss_step": "epoch",
-      "steps": 25,
+      "steps": 12,
       "nodes": 1326,
-      "unique_candidate_cpgs": 305,
+      "unique_candidate_cpgs": 320,
       "checkpoints": {
-        "best_model_aml_PNA.pt": "9fe965678ff9a458186f0b0dbf8a9bad63764dec6c6c2fa239081c567625d82a"
+        "best_model_aml_PNA.pt": "1140d17cce531825c0e0dcf8fdcb327e72c2e51e19320bc7c3a5f04e44503405"
       }
     },
     "GCN": {
@@ -22,7 +22,7 @@
       "nodes": 1326,
       "unique_candidate_cpgs": 318,
       "checkpoints": {
-        "best_model_aml_GCN.pt": "0a2499bdac371a53157f653c0b0092a0f85d07a22fa0a24476ee2d55a3a5415b"
+        "best_model_aml_GCN.pt": "01322cb7add35e22dd727a29fbfc3a540366f398535f8bb20e692fd3a7cf7978"
       }
     },
     "GraphSAGE": {
@@ -30,11 +30,11 @@
       "seed": 112,
       "graph_sampling_seed": 32,
       "loss_step": "epoch",
-      "steps": 22,
+      "steps": 32,
       "nodes": 1326,
-      "unique_candidate_cpgs": 291,
+      "unique_candidate_cpgs": 298,
       "checkpoints": {
-        "best_model_aml_GraphSAGE.pt": "73e65752712a7ed9f73d9033827512254d18ce399c6347beae443dff806b99ef"
+        "best_model_aml_GraphSAGE.pt": "b1fd34a1df2bf0a6323a5088547e4904b3baca94eebd2f7862b8df64fe1aebc4"
       }
     },
     "GATv2": {
@@ -42,11 +42,11 @@
       "seed": 112,
       "graph_sampling_seed": 32,
       "loss_step": "epoch",
-      "steps": 24,
+      "steps": 23,
       "nodes": 1326,
-      "unique_candidate_cpgs": 289,
+      "unique_candidate_cpgs": 304,
       "checkpoints": {
-        "best_model_aml_GATv2.pt": "28095976a51935594c6cb77223ff44e5fd0039acb034636dfb5bbb82bde563bd"
+        "best_model_aml_GATv2.pt": "f43fc7c68b0780c63cb459e138835afd9986e7c37db2a0be94ba621dbf248242"
       }
     },
     "GraphTransformer": {
@@ -54,11 +54,11 @@
       "seed": 112,
       "graph_sampling_seed": 32,
       "loss_step": "epoch",
-      "steps": 25,
+      "steps": 27,
       "nodes": 1326,
-      "unique_candidate_cpgs": 315,
+      "unique_candidate_cpgs": 239,
       "checkpoints": {
-        "best_model_aml_GraphTransformer.pt": "610ac5059f34c52ac7dfca3ad38e025dac8f4f32dc3012e988fbf576147decfe"
+        "best_model_aml_GraphTransformer.pt": "242720a09fde69bbe44e6bbd78c6fa13645c8fc1aac5290501445e785ff5561d"
       }
     },
     "TabPFN": {
@@ -70,7 +70,7 @@
       "nodes": 1326,
       "unique_candidate_cpgs": 0,
       "checkpoints": {
-        "best_model_aml_TabPFN.joblib": "9692502052e3c9b160b25124cb971c47e4ada97f6912af289e0c2a14f8d12364"
+        "best_model_aml_TabPFN.joblib": "f56fd9bf8f93ab25acc223415bb4e7ac83199c1586bab6bebf4629d810707620"
       }
     },
     "TabICL": {
@@ -82,7 +82,7 @@
       "nodes": 1326,
       "unique_candidate_cpgs": 0,
       "checkpoints": {
-        "best_model_aml_TabICL.joblib": "cac118cddafacf322ee15098f326acdc6d68b2fd76bd5ea8dc418a3a576dd536"
+        "best_model_aml_TabICL.joblib": "068f770666d7dcf824b3001457ad6c4b04dd407c28dc30a7295053968b9b1d43"
       }
     },
     "XGBoost": {

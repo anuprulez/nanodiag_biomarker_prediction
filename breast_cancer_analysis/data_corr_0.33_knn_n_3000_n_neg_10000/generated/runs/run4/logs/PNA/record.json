@@ -3,10 +3,10 @@
   "seed": 62,
   "graph_sampling_seed": 32,
   "loss_step": "epoch",
-  "steps": 87,
+  "steps": 88,
   "nodes": 1573,
-  "unique_candidate_cpgs": 405,
+  "unique_candidate_cpgs": 416,
   "checkpoints": {
-    "best_model_bc_PNA.pt": "fde21ed672a3202e0d7876e355ce58dece1e1a1a44dcbf92ca6283d58f52c453"
+    "best_model_bc_PNA.pt": "4fede6848a8824daa48c194c09a26d1f273f6cdfbd29d219a612e80959cea1bb"
   }
 }

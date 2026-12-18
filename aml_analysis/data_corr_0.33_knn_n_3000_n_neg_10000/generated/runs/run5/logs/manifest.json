@@ -1,16 +1,16 @@
 {
-  "archived_utc": "2026-12-17T10:16:52.050678+00:00",
+  "archived_utc": "2026-12-18T17:54:25.315034+00:00",
   "models": {
     "PNA": {
       "model": "PNA",
       "seed": 122,
       "graph_sampling_seed": 32,
       "loss_step": "epoch",
-      "steps": 20,
+      "steps": 28,
       "nodes": 1326,
-      "unique_candidate_cpgs": 298,
+      "unique_candidate_cpgs": 300,
       "checkpoints": {
-        "best_model_aml_PNA.pt": "374f51d8514a069c3736e510abe80a20d02dc9de449335a670f31198c88338f6"
+        "best_model_aml_PNA.pt": "a6f5e4e922a97ba4c6cc7a347877aedfda28205eff57425412179d23d396ea93"
       }
     },
     "GCN": {
@@ -22,7 +22,7 @@
       "nodes": 1326,
       "unique_candidate_cpgs": 304,
       "checkpoints": {
-        "best_model_aml_GCN.pt": "59e46c653e8dc15bef7030661c96f7479462b8cb0dc61d8ed8e7b1ad46ccc205"
+        "best_model_aml_GCN.pt": "e8b8f2c5965932e05b8bb673f9db2d499ade0ab0625fab0de85614f207080ac3"
       }
     },
     "GraphSAGE": {
@@ -32,9 +32,9 @@
       "loss_step": "epoch",
       "steps": 22,
       "nodes": 1326,
-      "unique_candidate_cpgs": 320,
+      "unique_candidate_cpgs": 319,
       "checkpoints": {
-        "best_model_aml_GraphSAGE.pt": "0eabf5a9c2e7f37392f421c7e550e61a74dda6b6c67ce0b3e0f9a1c8b5d6c7d2"
+        "best_model_aml_GraphSAGE.pt": "4ea68750b526b1263f55f57a94aa72abf3fdcf47ec8012dab1df18397c682a8c"
       }
     },
     "GATv2": {
@@ -42,11 +42,11 @@
       "seed": 122,
       "graph_sampling_seed": 32,
       "loss_step": "epoch",
-      "steps": 24,
+      "steps": 19,
       "nodes": 1326,
-      "unique_candidate_cpgs": 309,
+      "unique_candidate_cpgs": 327,
       "checkpoints": {
-        "best_model_aml_GATv2.pt": "dcf65bef0c26722859f76fd5f639a97c1671ce2e95f031b55dc48876bd20f3e4"
+        "best_model_aml_GATv2.pt": "43af7af4fd0b786812249170bf065177064c3b4adcb24689d8fe8b6bb37067ce"
       }
     },
     "GraphTransformer": {
@@ -56,9 +56,9 @@
       "loss_step": "epoch",
       "steps": 27,
       "nodes": 1326,
-      "unique_candidate_cpgs": 303,
+      "unique_candidate_cpgs": 316,
       "checkpoints": {
-        "best_model_aml_GraphTransformer.pt": "85490060f7a18b0a09c80f3db0393e6cf0dded0fe1703f8f76f588bd509e0bad"
+        "best_model_aml_GraphTransformer.pt": "e198b921d25a3c6a7155014caaa48ad458403ba7d4fcbfeaebd62a785b282bb8"
       }
     },
     "TabPFN": {
@@ -70,7 +70,7 @@
       "nodes": 1326,
       "unique_candidate_cpgs": 0,
       "checkpoints": {
-        "best_model_aml_TabPFN.joblib": "a32b37c1ead4a7376c7792aaa2928d949f1404a4bd430528349de76c65fc0761"
+        "best_model_aml_TabPFN.joblib": "837698d602e0bc7cb83bb3be0a7ec19a3fd2758be3e12f97a130c9bb97ef380a"
       }
     },
     "TabICL": {

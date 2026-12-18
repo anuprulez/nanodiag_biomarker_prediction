@@ -315,5 +315,6 @@ seed_provenance:
   seed_sha256: 278efcb9c49155a5d467436b6ec19a63a3987076f7e41b6ef39c8f556c0e6d39
   seed_count: 355
   delta_column: deltaBeta
+training_base_seed: 32
 graph_sampling_seed: 32
 checkpoint_selection_metric: accuracy

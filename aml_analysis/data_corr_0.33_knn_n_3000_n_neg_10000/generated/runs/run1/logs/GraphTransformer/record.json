@@ -3,10 +3,10 @@
   "seed": 82,
   "graph_sampling_seed": 32,
   "loss_step": "epoch",
-  "steps": 29,
+  "steps": 37,
   "nodes": 1326,
-  "unique_candidate_cpgs": 300,
+  "unique_candidate_cpgs": 306,
   "checkpoints": {
-    "best_model_aml_GraphTransformer.pt": "c86d610ae1822c2495c0e38a358868b35d8f366d2acbfa0266ebcace9cf9f262"
+    "best_model_aml_GraphTransformer.pt": "0bf794e332679b8b2366cbbb15a159355cdd9b8cceecac61023ae36f7808b187"
   }
 }

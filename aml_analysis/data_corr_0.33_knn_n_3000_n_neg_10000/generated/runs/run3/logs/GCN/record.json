@@ -7,6 +7,6 @@
   "nodes": 1326,
   "unique_candidate_cpgs": 314,
   "checkpoints": {
-    "best_model_aml_GCN.pt": "5cf539f7eb920400589d60f7a1a6ff2118bb17f4aba2ffc766fd21cb2d96ed21"
+    "best_model_aml_GCN.pt": "8c0b78484baece7ed9fa0a70eac7574bdce00c0ba1e53114ec00313c1984bdca"
   }
 }

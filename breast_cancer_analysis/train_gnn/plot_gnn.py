@@ -334,8 +334,7 @@ def plot_feature_importance(data, node_mask, mean_mask, xai_node, chosen_model, 
     sns.violinplot(data=distributions, cut=0, ax=ax)
     plt.xticks(range(3), labels)
     plt.ylabel("Feature importance")
-    ax.set_title(f"Breast Cancer: XAI node {xai_node} · {chosen_model} · {config.get('xai_run', 'current')}\n"
-                 "Feature importance distributions per group", pad=12)
+    ax.set_title("Feature importance distributions per group (NeDBIT, BC, Normal)", pad=12)
     stem = f"Feature_importance_violin_node_{xai_node}_edges_{n_edges}_epo_{n_epo}_{chosen_model}"
     pd.DataFrame({
         'mask': np.repeat(np.arange(1, len(node_mask)+1), num_features),

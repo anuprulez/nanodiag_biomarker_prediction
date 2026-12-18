@@ -5,8 +5,8 @@
   "loss_step": "epoch",
   "steps": 27,
   "nodes": 1326,
-  "unique_candidate_cpgs": 303,
+  "unique_candidate_cpgs": 316,
   "checkpoints": {
-    "best_model_aml_GraphTransformer.pt": "85490060f7a18b0a09c80f3db0393e6cf0dded0fe1703f8f76f588bd509e0bad"
+    "best_model_aml_GraphTransformer.pt": "e198b921d25a3c6a7155014caaa48ad458403ba7d4fcbfeaebd62a785b282bb8"
   }
 }

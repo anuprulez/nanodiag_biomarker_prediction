@@ -121,7 +121,7 @@
     "tabpfn": "8.0.0",
     "tabicl": "2.2.0"
   },
-  "seconds": 47.39740369899664,
+  "seconds": 49.182773693988565,
   "boosting_history": {
     "metric": "mlogloss",
     "train": [

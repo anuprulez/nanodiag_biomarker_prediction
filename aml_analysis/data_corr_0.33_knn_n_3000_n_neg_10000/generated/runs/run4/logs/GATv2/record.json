@@ -3,10 +3,10 @@
   "seed": 112,
   "graph_sampling_seed": 32,
   "loss_step": "epoch",
-  "steps": 24,
+  "steps": 23,
   "nodes": 1326,
-  "unique_candidate_cpgs": 289,
+  "unique_candidate_cpgs": 304,
   "checkpoints": {
-    "best_model_aml_GATv2.pt": "28095976a51935594c6cb77223ff44e5fd0039acb034636dfb5bbb82bde563bd"
+    "best_model_aml_GATv2.pt": "f43fc7c68b0780c63cb459e138835afd9986e7c37db2a0be94ba621dbf248242"
   }
 }

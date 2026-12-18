@@ -115,7 +115,7 @@ def main():
     lines = ['# GSE40279 versus GSE62298', '',
              f'Healthy: {healthy_report["samples"]} samples. AML: {aml_report["samples"]} samples.',
              f'Shared CpGs: {len(shared):,}; CpG–gene rows: {count:,}.', '',
-             'Full table: `results/cpg_gene_beta_comparison.tsv`. All shared CpGs, including unannotated probes: `results/shared_cpg_statistics.tsv`.', '',
+             'Full table: `cpg_gene_beta_comparison.tsv`. All shared CpGs, including unannotated probes: `shared_cpg_statistics.tsv`.', '',
              'The preview below contains the first 10 CpG–gene pairs in CpG ID order, not a significance ranking.', '',
              '| CpG_gene | Healthy GSE40279 (mean ± SD) | AML GSE62298 (mean ± SD) | Δβ (AML − healthy) |',
              '|---|---:|---:|---:|']
@@ -125,7 +125,7 @@ def main():
               'Method: exact intersection of cg probe IDs; GPL13534 UCSC_RefGene_Name (legacy hg19) annotation reused from ../raw. Multiple gene assignments are expanded into unique CpG–gene pairs. Published beta values are unchanged. SD uses n−1; missing values are omitted per probe, with valid n reported. No imputation, filtering by effect, or statistical significance threshold was applied.', '',
               'These are descriptive cross-study differences without batch, age, sex, or cell-composition adjustment. Whole blood controls and primary AML blood differ in cellular composition. GSE62298 is the requested AML GEO dataset; it is not TCGA.', '',
               'Dataset URLs, checksums, row counts and policies are in results/analysis_report.json; sample metadata and cohort tables are retained in raw/ and results/.', '']
-    (BASE / 'README.md').write_text('\n'.join(lines))
+    (BASE / 'results/summary.md').write_text('\n'.join(lines))
     print(json.dumps(report, indent=2), flush=True)
 
 

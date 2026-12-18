@@ -313,6 +313,13 @@ def _node_list_panel(page, source, target, clip, legend_size):
     nodes.sort(key=lambda span: span['bbox'][1])
     graph_clip = pymupdf.Rect(clip)
     graph_clip.x1 = min(span['bbox'][0] for span in nodes) - 60
+    # The Matplotlib legend frame starts to the left of its text and handles.
+    # Exclude the frame when the node list is drawn separately.
+    for drawing in source[0].get_drawings():
+        frame = drawing['rect']
+        if (drawing['type'] == 'fs' and 0 < frame.x0 < graph_clip.x1
+                and all(frame.contains(pymupdf.Rect(span['bbox'])) for span in nodes)):
+            graph_clip.x1 = frame.x0 - drawing['width'] / 2 - 1
     split = target.x0 + target.width * .60
     page.show_pdf_page(pymupdf.Rect(target.x0, target.y0, split-18, target.y1),
                        source, 0, clip=graph_clip, keep_proportion=True)

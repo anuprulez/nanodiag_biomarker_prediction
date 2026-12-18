@@ -170,7 +170,7 @@ def main():
             for index in range(1, 6):
                 pipeline(stage, '--run', str(index), *models)
         elif stage in ('xai', 'umap'):
-            pipeline(stage, '--run', 'run1', '--model', 'PNA')
+            pipeline(stage)
         elif stage == 'accumulate':
             pipeline(stage, *models, *offline)
 

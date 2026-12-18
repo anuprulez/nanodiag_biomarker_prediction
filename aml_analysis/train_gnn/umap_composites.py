@@ -1,23 +1,26 @@
 """Compose archived UMAP PDFs without refitting or rasterizing their contents."""
 import argparse
 import json
+import sys
 from pathlib import Path
 import warnings
 
 
 def select_umap_pairs(runs, model='PNA', feature_type='PNAConv4'):
+    from pipeline_support.training_runs import archived_training_outputs
+
     pairs = []
     for run in sorted(map(Path, runs), key=lambda p: int(p.name[3:])):
-        before = list((run/'generated').rglob(f'UMAP_nedbit_dnam_features_test_before_GNN_{model}.pdf'))
-        after = list((run/'generated').rglob(f'UMAP_node_embeddings_*_{feature_type}_{model}.pdf'))
+        before = archived_training_outputs(run, f'UMAP_nedbit_dnam_features_test_before_GNN_{model}.pdf')
+        after = archived_training_outputs(run, f'UMAP_node_embeddings_*_{feature_type}_{model}.pdf')
         if len(before) > 1 or len(after) > 1:
             raise ValueError(f'{run}: ambiguous UMAP sources for {model}/{feature_type}')
         if not before or not after:
             warnings.warn(f'{run.name}: missing before/after {model} UMAP; skipping composites')
             return []
         pairs.append((run.name, before[0], after[0]))
-    if len(pairs) != 5:
-        warnings.warn(f'Five UMAP runs required, found {len(pairs)}; composites skipped')
+    if len(pairs) < 5:
+        warnings.warn(f'At least five UMAP runs required, found {len(pairs)}; composites skipped')
         return []
     return pairs
 
@@ -80,7 +83,7 @@ def publication_umap_page(document, tick_scale=1.4):
 
 
 def plot_umap_run_composites(runs, output, dpi=300, model='PNA', feature_type='PNAConv4'):
-    """Create two five-panel figures with the same runs ordered numerically.
+    """Create two figures with the same runs ordered numerically.
 
     Existing vector PDFs retain their original labels, coordinates and colors.
     Each run has an independent UMAP coordinate system; coordinates are not pooled.
@@ -107,9 +110,9 @@ def plot_umap_run_composites(runs, output, dpi=300, model='PNA', feature_type='P
     paths = []
     for stage, source_index, description in (
             ('before', 1, 'Raw NeDBIT + DNA methylation features'),
-            ('after', 2, 'After PNA training: five independent runs')):
+            ('after', 2, f'After PNA training: {len(pairs)} independent runs')):
         with pymupdf.open() as document:
-            page = document.new_page(width=1296, height=864)
+            page = document.new_page(width=1296, height=144 + 360 * ((len(pairs) + 2) // 3))
             page.insert_textbox(pymupdf.Rect(30, 12, 1266, 64),
                                 ('AML: Trained last PNAConv node embeddings' if stage == 'after'
                                  else 'AML: UMAP before PNA training'),
@@ -118,11 +121,11 @@ def plot_umap_run_composites(runs, output, dpi=300, model='PNA', feature_type='P
                                 fontsize=18, fontname='helv', align=1)
             for index, pair in enumerate(pairs):
                 row, col = divmod(index, 3)
-                # Center the two panels in the second row.
-                x = 24 + col*416 + (208 if row else 0)
+                panels_in_row = min(3, len(pairs) - row*3)
+                x = 24 + col*416 + (3 - panels_in_row)*208
                 y = 105 + row*360
                 page.insert_textbox(pymupdf.Rect(x, y, x+400, y+42),
-                                    f'{chr(65+index)}. Run {pair[0][3:]}',
+                                    f'Run {pair[0][3:]}',
                                     fontsize=21, fontname='hebo', align=1)
                 with pymupdf.open(pair[source_index]) as source:
                     if len(source) != 1:
@@ -134,14 +137,14 @@ def plot_umap_run_composites(runs, output, dpi=300, model='PNA', feature_type='P
                                     'UMAP 1', fontsize=16, fontname='helv', align=1)
                 page.insert_text((x+10, y+237), 'UMAP 2', fontsize=16,
                                  fontname='helv', rotate=90)
-            stem = plots/f'UMAP_{stage}_{model}_5_runs'
+            stem = plots/f'UMAP_{stage}_{model}_{len(pairs)}_runs'
             pdf = stem.with_suffix('.pdf')
             document.save(pdf, garbage=4, deflate=True)
             page.get_pixmap(dpi=max(300, int(dpi)), alpha=False).save(stem.with_suffix('.png'))
             paths.extend([pdf, stem.with_suffix('.png')])
     data = output/'data'
     data.mkdir(parents=True, exist_ok=True)
-    (data/f'UMAP_{model}_5_runs_sources.json').write_text(json.dumps(dict(
+    (data/f'UMAP_{model}_{len(pairs)}_runs_sources.json').write_text(json.dumps(dict(
         model=model, after_layer=feature_type,
         method='Vector PDF composition of existing UMAPs; enlarged ticks; no refitting or pooling',
         runs=[dict(run=name, before=str(before.resolve()), after=str(after.resolve()))
@@ -150,6 +153,7 @@ def plot_umap_run_composites(runs, output, dpi=300, model='PNA', feature_type='P
 
 
 def main():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dataset', type=Path, required=True)
     parser.add_argument('--dpi', type=int, default=300)

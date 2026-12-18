@@ -139,11 +139,12 @@ def main():
     umap_options=parser.add_mutually_exclusive_group()
     umap_options.add_argument('--umap-only',action='store_true',help='NIAPU stage: create four UMAP panels without patient classifiers')
     umap_options.add_argument('--skip-umap',action='store_true',help='NIAPU stage: run patient classifiers without requiring a trained PNA run')
+    parser.set_defaults(xai_group=None, top_k=None)
     args=parser.parse_args()
     if args.stage=='naipu-rankings':args.stage='niapu-rankings'
     if (args.umap_only or args.skip_umap) and args.stage!='niapu-rankings':parser.error('--umap-only/--skip-umap require --stage niapu-rankings')
     if args.node_id is not None and args.node_id < 0:parser.error('--node-id must be nonnegative')
-    if args.top_k < 1:parser.error('--top-k must be at least 1')
+    if args.top_k is not None and args.top_k < 1:parser.error('--top-k must be at least 1')
     if args.folders and args.stage != 'compare-preprocess':
         parser.error('--folders is supported only with --stage compare-preprocess')
     if args.folders and args.folder:
@@ -250,7 +251,7 @@ def main():
                         model = args.models[0]
                     if args.run:extra+=['--run',args.run]
                     if args.node_name:extra+=['--node-name',args.node_name]
-                    extra+=['--model',model,'--xai-group',args.xai_group,'--top-k',str(args.top_k)]
+                    extra+=['--model',model,'--xai-group',args.xai_group or 'LP','--top-k',str(args.top_k or 1)]
                     if args.node_id is not None:extra+=['--node-id',str(args.node_id)]
                 if stage in ('compare-predictions','accumulate') and args.models:extra+=['--models',*args.models]
                 if stage=='compare-predictions' and not args.dry_run:(folder/'generated/evaluation').mkdir(exist_ok=True)
@@ -258,8 +259,18 @@ def main():
                 if args.offline: extra.append('--offline')
                 if args.rscript: extra.extend(['--rscript', args.rscript])
                 if args.refresh_expression: extra.append('--refresh-expression')
-            command=[sys.executable,'-u',str(HERE/SCRIPTS[stage]),'--config',str(config_path),*extra]
-            print(' '.join(command),flush=True)
+            commands = [[sys.executable, '-u', str(HERE/SCRIPTS[stage]), '--config', str(config_path), *extra]]
+            if (args.stage == stage == 'xai' and folder.name == 'data_corr_0.33_knn_n_3000_n_neg_10000'
+                    and not (args.run or args.model or args.models or args.node_id is not None or args.node_name)
+                    and args.xai_group is None and args.top_k is None):
+                commands = [
+                    [sys.executable, '-u', str(HERE/SCRIPTS[stage]), '--config', str(config_path),
+                     '--run', run, '--model', 'PNA', '--xai-group', group, '--node-id', str(node)]
+                    for run, group, node in (('run1', 'LP', 8858), ('run5', 'RN', 10208))
+                ]
+            for command in commands:
+                print(' '.join(command), flush=True)
+            command = commands[0]
             if args.dry_run:continue
             if stage == 'train':
                 before = training_outputs(folder, current, args.models)
@@ -272,7 +283,10 @@ def main():
             else:
                 log = logs/f'{stage}.log'
             with training_log(log, timestamp_only=stage != 'train') as output:
-                result=subprocess.run(command,cwd=HERE,env=env,stdout=output,stderr=subprocess.STDOUT)
+                for command in commands:
+                    result = subprocess.run(command, cwd=HERE, env=env, stdout=output, stderr=subprocess.STDOUT)
+                    if result.returncode:
+                        break
                 if stage == 'preprocess' and not result.returncode:
                     validation = HERE/'preprocess_raw_data/validate_bc_outputs.py'
                     result = subprocess.run([sys.executable, '-u', str(validation), '--config', str(config_path)],

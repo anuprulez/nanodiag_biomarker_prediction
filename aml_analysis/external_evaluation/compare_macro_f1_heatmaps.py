@@ -28,8 +28,8 @@ def read_folder(folder):
     if not match:
         raise ValueError(f'Cannot infer preprocessing parameters from {folder.name}')
     candidates = []
-    for relative in ('runs/run1/generated/data', 'runs/run1/generated'):
-        for path in (folder/relative).glob('Heatmap_avg_edges_*.csv'):
+    for relative_dir in ('runs/run1/generated/data', 'runs/run1/generated'):
+        for path in (folder/relative_dir).glob('Heatmap_avg_edges_*.csv'):
             table = pd.read_csv(path)
             if not {'model', 'te_f1_macro'}.issubset(table):
                 continue
@@ -109,9 +109,10 @@ def order_configurations(configurations):
                                 'num_neighbours', 'num_unknown']).drop(columns='_sweep_value')
 
 
-def compare_heatmaps(folders, output, models=None):
+def compare_heatmaps(folders, output, models=None, *, published_scores=None):
     output = Path(output)
     frames, skipped = [], []
+    saved = pd.read_table(published_scores) if published_scores is not None else pd.DataFrame()
     folders = list(dict.fromkeys(Path(folder).resolve() for folder in folders))
     configurations = []
     for folder in folders:
@@ -123,8 +124,13 @@ def compare_heatmaps(folders, output, models=None):
         try:
             frames.append(read_folder(folder))
         except FileNotFoundError as error:
-            skipped.append(str(error))
-            print(f'Missing run1 data (shown as N/A): {error}', flush=True)
+            fallback = saved.loc[saved.folder.eq(folder.name)].copy() if not saved.empty else saved
+            if fallback.empty:
+                skipped.append(str(error))
+                print(f'Missing run1 data (shown as N/A): {error}', flush=True)
+                continue
+            frames.append(fallback)
+            print(f'{folder.name}: using published run1 scores from {relative(published_scores)}', flush=True)
     if not frames:
         raise FileNotFoundError('No usable Heatmap_avg_edges CSV files in the selected folders')
     table = pd.concat(frames, ignore_index=True)
@@ -198,13 +204,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--folders', nargs='+', type=Path)
     parser.add_argument('--models', nargs='+')
+    parser.add_argument('--published-scores', type=Path, help='Published run1 score table for missing archives')
     parser.add_argument('--output', type=Path, default=ROOT/'data_corr_0.33_knn_n_3000_n_neg_10000/generated/preprocessing_comparison')
     args = parser.parse_args()
     manifest = ROOT/'data_corr_0.33_knn_n_3000_n_neg_10000/generated/preprocessing_comparison/heatmap_sources.json'
     reference = json.loads(manifest.read_text()) if manifest.exists() else None
     folders = args.folders or ([ROOT/name for name in dict.fromkeys(row['folder'] for row in reference['sources'])] if reference else sorted(ROOT.glob('data_corr_*_knn_n_*_n_neg_*')))
     folders = [folder if folder.is_absolute() else ROOT/folder for folder in folders]
-    compare_heatmaps(folders, args.output, args.models)
+    compare_heatmaps(folders, args.output, args.models, published_scores=args.published_scores)
 
 
 if __name__ == '__main__':

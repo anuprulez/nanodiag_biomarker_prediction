@@ -79,40 +79,59 @@ def main():
             print(f"Accumulate {config.p_base}runs/run*/generated + evaluation/run* -> {config.p_base}generated")
             continue
         sys.path.insert(0, str(ROOT.parent))
-        from experiment_records import aggregation_snapshot, result_inventory
-        from pipeline_support.training_runs import completed_runs
-        from accumulated_figures import create_groups, evaluation_runs, training_summary
+        from experiment_records import result_inventory
+        from pipeline_support.training_runs import completed_runs, prepare_run_layout
+        from post_evaluation_support.selected_candidates import group_run_plots
         from plot_degree_per_soft_label import plot_degree_per_soft_label
         from train_gnn.plot_aggregations import plot_cumulative_runs, plot_likely_positive_cpg_overlap
         from accumulate_evaluation import accumulate_evaluation
+        from accumulated_figures import create_groups, evaluation_runs, training_summary
         dataset = Path(config.p_base).resolve()
+        prepare_run_layout(dataset, include_results=True)
         output = dataset/'generated'
         archives = completed_runs(dataset)
         models = list(args.models or config.model_type)
-        if archives:
-            runs = archives
-        else:
-            runs = evaluation_runs(output, models)
-            print('Using five saved evaluation runs. Training archives unavailable, retaining existing training summaries.')
+        runs = archives or evaluation_runs(output, models)
+        by_name = {run.name: run for run in runs}
+        manuscript_names = [f'run{i}' for i in range(1, 6)]
+        manuscript_runs = [by_name[name] for name in manuscript_names if name in by_name]
+        figure_runs = manuscript_runs if len(manuscript_runs) == 5 else runs
+        print(f'Figure inputs: {", ".join(run.name for run in figure_runs)}', flush=True)
         before = result_inventory(output)
-        with aggregation_snapshot(dataset, 'accumulate', runs, output=output):
-            plot_degree_per_soft_label(config)
-            if archives:
-                plot_cumulative_runs(config, args.models)
-                training_summary(dataset, runs, models)
-                ensure_archived_evaluations(config, args.models)
-            elif 'PNA' in models:
-                suffix = 'PNA_' + dataset.name.removeprefix('data_')
-                plot_likely_positive_cpg_overlap(runs, output, config.get('dpi',200), suffix)
-            # Preserve single-run evaluations separately from the five-run PNA summary.
-            accumulate_evaluation(config, args.models if archives else ['PNA'], runs=runs)
-            if len(runs) == 5:
-                import matplotlib.pyplot as plt
-                with plt.rc_context({'axes.grid':False}):
-                    create_groups(config, runs, models, args, bool(archives))
-            for path,state in sorted(result_inventory(output).items()):
-                if state != before.get(path):
-                    print(f'Saved: {path}')
+        if not args.models:
+            from post_evaluation_support.publish_figures import DATASET, prepare_macro, render_manuscript_genomic_context
+            if dataset.name == DATASET:
+                render_manuscript_genomic_context(dataset)
+                try:
+                    prepare_macro(dataset)
+                except (FileNotFoundError, ValueError, subprocess.CalledProcessError) as error:
+                    print(f'Preprocessing macro-F1 figure unavailable: {error}', flush=True)
+
+        plot_degree_per_soft_label(config)
+        if archives:
+            plot_cumulative_runs(config, args.models, runs=figure_runs)
+            training_summary(dataset, figure_runs, models)
+        elif 'PNA' in models:
+            suffix = 'PNA_' + dataset.name.removeprefix('data_')
+            plot_likely_positive_cpg_overlap(figure_runs, output, config.get('dpi', 200), suffix)
+        if archives:
+            ensure_archived_evaluations(config, args.models)
+        if figure_runs != runs:
+            cumulative = output/'all_runs'
+            plot_cumulative_runs(config, args.models, runs=runs, output=cumulative)
+            accumulate_evaluation(config, args.models, runs=runs, output=cumulative/'evaluation_summary')
+        accumulate_evaluation(config, models if archives else ['PNA'], runs=figure_runs)
+        grouped_models = models if archives or (output/'plots/GNN_accuracy_mean_std_composite.pdf').is_file() else ['PNA']
+        group_run_plots(output, grouped_models)
+        if len(manuscript_runs) == 5:
+            import matplotlib.pyplot as plt
+            with plt.rc_context({'axes.grid': False}):
+                create_groups(config, manuscript_runs, models, args)
+        else:
+            print('Manuscript candidate figures require completed runs 1–5.', flush=True)
+        for path, state in sorted(result_inventory(output).items()):
+            if state != before.get(path):
+                print(f'Saved: {path}')
         print(f'Accumulation complete: {output}')
 
 

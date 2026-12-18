@@ -209,7 +209,7 @@ def threshold_delta_beta_composite(data, model, n_runs, effect_threshold):
     return fig, pd.DataFrame(summary)
 
 
-def accumulate_evaluation(config, models=None, *, runs=None):
+def accumulate_evaluation(config, models=None, *, runs=None, output=None):
     base = Path(config.p_base)
     run_dirs = sorted((p for p in (base/'evaluation').glob('run*')
                        if p.is_dir() and p.name[3:].isdigit()),
@@ -221,7 +221,7 @@ def accumulate_evaluation(config, models=None, *, runs=None):
                       key=lambda p: int(p.name[3:]))
     if runs is not None:
         run_dirs = [base/'generated/evaluation'/r.name for r in runs]
-    output = base/'generated'/'evaluation_summary'
+    output = Path(output) if output is not None else base/'generated/evaluation_summary'
     suffix_tail = base.name.removeprefix('data_')
     for model in list(models or config.model_type):
         suffix = f'{model}_{suffix_tail}'
@@ -236,9 +236,9 @@ def accumulate_evaluation(config, models=None, *, runs=None):
         if not included:
             print(f'{model}: no complete archived evaluation runs; skipped', flush=True)
             continue
-        if len(included) != 5 or missing:
+        if missing:
             warnings.warn(f'{model}: accumulating {len(included)} evaluation runs; '
-                          f'expected 5; incomplete/missing models in {missing}')
+                          f'incomplete or missing evaluation tables for {missing}')
         output.mkdir(parents=True, exist_ok=True)
         def read(name):
             return [pd.read_csv(run/f'{name}_{suffix}.tsv', sep='\t') for run in included]

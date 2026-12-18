@@ -145,8 +145,7 @@ Current results go to `<dataset>/generated/evaluation/`. Archived comparisons go
 
 The analysis-level `external_evaluation/` directory contains the evaluation code, shared
 external GEO inputs, and reference statistics. For the main dataset, historical PNA and
-GSE52865 reports, the original-source audit, preprocessing score comparisons, and reviewer
-snapshots live under `generated/`.
+GSE52865 reports, the original-source audit, and preprocessing score comparisons live under `generated/`.
 `--run` is supported only for prediction comparison. Missing runs or models
 raise an error. Predicted-negative external comparisons use predicted class 5.
 
@@ -158,7 +157,8 @@ Run this from the repository root to regenerate the BC plots from the saved trai
 python breast_cancer_analysis/run_pipeline.py --stage accumulate --folder data_corr_0.33_knn_n_3000_n_neg_10000
 ```
 
-With five completed archives the stage produces the following groups. Each group
+The manuscript figures use runs 1–5. Additional completed runs are included in
+cumulative results under `generated/all_runs/`. Each manuscript figure group
 has `data/` and `plots/` under `generated/<group>/`. The spelling of
 `external_gene_expression_comparision` is intentional.
 

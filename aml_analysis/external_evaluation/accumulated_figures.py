@@ -12,7 +12,7 @@ from post_evaluation_support.cross_cohort_pipeline import aml_expression_figures
 from post_evaluation_support.expression_resources import download
 from post_evaluation_support.plot_models_metrics_mean_std import render
 from post_evaluation_support.selected_candidates import (
-    classify, consensus, distribution, genomic_context, group_folder, group_run_plots,
+    classify, consensus, distribution, genomic_context, group_folder,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -112,19 +112,18 @@ def independent(output, cache, features, settings, offline):
 
 
 def training_summary(dataset, runs, models):
-    if len(runs) == 5 and all(set(models) <= set(json.loads((r/'run.json').read_text())['models']) for r in runs):
+    from pipeline_support.training_runs import archived_training_outputs
+
+    if len(runs) >= 2 and all(set(models) <= set(json.loads((r/'run.json').read_text())['models']) for r in runs):
         import matplotlib.pyplot as plt
         with plt.rc_context({'axes.grid': False}):
-            render(ROOT.name, 'AML', base=dataset, runs=runs, models=models)
+            render(ROOT.name, 'AML', base=dataset, runs=runs, models=models, find_outputs=archived_training_outputs)
         print(f'AML heatmap rebuilt from {[r.name for r in runs]}', flush=True)
 
 
-def create_groups(config,runs,models,args,archived):
+def create_groups(config, runs, models, args):
     dataset = Path(config.p_base).resolve()
     output = dataset/'generated'
-    if not archived and not (output/'plots/GNN_accuracy_mean_std_composite.pdf').is_file():
-        models = ['PNA']
-    group_run_plots(output,models)
     if 'PNA' not in models:
         return
     selected = consensus(output,dataset,runs,'AML')

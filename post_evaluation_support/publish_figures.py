@@ -14,7 +14,6 @@ import tempfile
 
 import numpy as np
 import pandas as pd
-import pymupdf
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = 'data_corr_0.33_knn_n_3000_n_neg_10000'
@@ -27,7 +26,6 @@ CONFIGURATIONS = (
     (0.33, 500, 10000), (0.33, 1500, 10000), (0.33, 4500, 10000),
     (0.33, 3000, 5000), (0.33, 500, 15000), (0.33, 1500, 15000),
 )
-HISTORICAL = '2026-12-16T20-30-38.765331+00-00_accumulate'
 CONSENSUS = 'consensus_delta_beta/data'
 SEED_COMPARISON = f'{CONSENSUS}/delta_beta_stringent_seeds_and_pna_lp_five_runs.tsv'
 DOC_PAGES = {
@@ -81,6 +79,8 @@ def source_table(path, title):
 
 def validate_pdf_catalog(figures, manuscript_dir):
     """Check that the publication mapping still points to actual figure captions."""
+    import pymupdf
+
     for part in ('M', 'S'):
         path = manuscript_dir/f'{PDF_STEM}_{part}.pdf'
         with pymupdf.open(path) as document:
@@ -117,8 +117,12 @@ def prepare_macro(dataset):
                    for corr, neighbors, unknown in CONFIGURATIONS]
         script = dataset.parent/'external_evaluation/compare_macro_f1_heatmaps.py'
         with tempfile.TemporaryDirectory(dir=output) as temporary:
-            subprocess.run([sys.executable, str(script), '--folders', *(str(f) for f in configs),
-                            '--models', *MODELS, '--output', temporary], check=True)
+            command = [sys.executable, str(script), '--folders', *(str(f) for f in configs),
+                       '--models', *MODELS, '--output', temporary]
+            published_scores = data/'published_run1_macro_f1.tsv'
+            if dataset.parent.name == 'aml_analysis' and published_scores.is_file():
+                command += ['--published-scores', str(published_scores)]
+            subprocess.run(command, check=True)
             copy_artifacts(Path(temporary))
 
     long = load(data/f'{MACRO}.tsv')
@@ -186,6 +190,8 @@ def delta_data(dataset, number, is_bc):
 
 
 def graph_tables(pdf, node):
+    import pymupdf
+
     """Recover the actual plotted node centers and edges from the vector subgraph."""
     with pymupdf.open(pdf) as document:
         page = document[0]
@@ -245,19 +251,33 @@ def importance(generated, number, xai, node):
     return Figure(number, f'Feature importance for node {node}', [source_table(path, 'Feature scores')])
 
 
+def render_manuscript_genomic_context(dataset):
+    from post_evaluation_support.expression_publication import context
+
+    group = dataset/'generated/manuscript_genomic_context'
+    annotation, effects = [group/'data'/name for name in ('annotation.tsv', 'effects.tsv')]
+    if not (annotation.is_file() and effects.is_file()):
+        return
+    annotations = load(annotation).set_index('CpG_ID')
+    values = load(effects).set_index('CpG_ID')
+    if not annotations.index.is_unique or not annotations.index.equals(values.index):
+        raise ValueError(f'{group}: manuscript CpG annotation and effect rows differ')
+    (group/'plots').mkdir(exist_ok=True)
+    name = 'Breast Cancer' if dataset.parent.name == 'breast_cancer_analysis' else 'AML'
+    context(annotations, values, group, name, panel_label='prioritised')
+
+
 def genomic_context(dataset, number, is_bc):
-    generated = dataset.parent.parent/'breast_cancer_analysis'/dataset.name/'generated'
-    panel = 'bc_genomic_context_33' if is_bc else 'aml_genomic_context_17'
-    relative_data = Path(HISTORICAL)/panel/'data'
-    data = generated/'aggregation_snapshots'/relative_data
-    if not data.is_dir():
-        data = generated/'reviewer_aggregations'/relative_data
+    group = 'bc_genomic_context' if is_bc else 'aml_genomic_context'
+    data = dataset/'generated/manuscript_genomic_context/data'
+    if not (data/'reference_figure2_counts.tsv').is_file():
+        data = dataset/'generated'/group/'data'
     return Figure(number, 'Genomic context of selected CpGs', [
         source_table(data/'reference_figure2_counts.tsv', 'Panels A–D — plotted counts and percentages'),
         source_table(data/'annotation.tsv', 'CpG annotations'),
         source_table(data/'effects.tsv', 'Original cohort effect sizes'),
         source_table(data/'candidate_gene_context_memberships.tsv', 'Distinct-gene memberships'),
-    ], 'Uses the historical annotation snapshot that matches the revision bars.')
+    ])
 
 
 def classifier_data(generated, figure, accession=None):

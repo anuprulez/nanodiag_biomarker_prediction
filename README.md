@@ -116,18 +116,19 @@ python external_evaluation/download_datasets.py
 python external_evaluation/evaluate_datasets.py
 python external_evaluation/validate_results.py
 
-python run_pipeline.py --stage accumulate --folder "$dataset" --models "${models[@]}"
-python run_pipeline.py --stage xai --folder "$dataset" --run run1 --model PNA --xai-group LP
-python run_pipeline.py --stage umap --folder "$dataset" --run run1 --model PNA
+python run_pipeline.py --stage accumulate --folder "$dataset"
+python run_pipeline.py --stage xai --folder "$dataset"
+python run_pipeline.py --stage umap --folder "$dataset"
 ```
 
-For the published five-run comparisons, run `accumulate` once the training
-archives and external methylation reference are in place. It rebuilds the
-required per-run PNA tables for BC and the required tables for selected models
-available in the AML archives. For BC cross-run comparisons of other models,
-generate their per-run comparison tables first. Use
-`--stage compare-predictions --run run1 --models PNA` to generate standalone
-plots for a single archived run.
+These three stages write manuscript result figures and source tables under the
+dataset's `generated/` directory. Accumulation uses archived runs 1–5 for the
+manuscript figures and writes cumulative results from additional runs under
+`generated/all_runs/`. It rebuilds missing per-run evaluation tables for both
+diseases. The preprocessing comparison also uses run1 archives from the ten
+preprocessing configurations. XAI produces the manuscript LP and RN examples
+when no selection flags are supplied. UMAP produces the manuscript four-panel
+comparison from PNA run1.
 
 Tuning selects models on validation data. Each successful training command
 with an explicit model list creates one archive. Repeat the loop only in a

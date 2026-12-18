@@ -132,8 +132,8 @@ Current results go to `<dataset>/generated/evaluation/`. Archived comparisons go
 
 The analysis-level `external_evaluation/` directory contains the evaluation code, shared
 external GEO inputs and reference statistics. Run-derived exports live under the dataset
-`generated/` directory, including historical reports, preprocessing score comparisons,
-and reviewer snapshots for `data_corr_0.33_knn_n_3000_n_neg_10000`.
+`generated/` directory, including historical reports and preprocessing score comparisons
+for `data_corr_0.33_knn_n_3000_n_neg_10000`.
 `--run` is supported only for prediction comparison. Missing runs or models
 raise an error. Predicted-negative external comparisons use predicted class 5.
 
@@ -148,13 +148,16 @@ python aml_analysis/run_pipeline.py --stage accumulate --folder data_corr_0.33_k
 Writes the figure groups directly under `generated/`. Each has `data/` and
 `plots/` subdirectories. Append `--models PNA` to limit the comparison to PNA.
 
-With five completed archives the stage rebuilds the heatmap from each
+With at least two completed archives containing all selected models, the stage
+rebuilds the heatmap from each
 `generated/runs/runN/generated/data/all_metrics_*.json` before external
 evaluation. Check `generated/models_vs_metrics_mean_std/data/metrics_by_run.tsv`
 and `metrics_mean_sample_std.tsv` for the unrounded inputs and sample SD.
 An empty predicted group counts as zero CpGs. Its support rate is undefined,
 so check the fraction count in the model summary for the contributing runs.
-A missing five-run intersection skips only the affected comparison plots.
+An empty CpG intersection skips the affected comparison plots. The manuscript
+figures use runs 1–5. With additional completed runs, all-run results go
+under `generated/all_runs/`.
 See `generated/logs/accumulate.log` for details.
 
 When training archives are absent, five complete PNA evaluation folders can
@@ -460,9 +463,8 @@ python aml_analysis/run_pipeline.py --stage train --folder data_corr_0.33_knn_n_
 
 Each invocation appends five runs of all configured models, starting at the next available run number. Each successful run is archived before the next begins. Training stops on failure. Use `--dry-run` to preview the run numbers and shared seeds. Explicit `--models` selections still train once.
 
-All eight models share one training seed per run. AML cycles through 82, 92,
-102, 112 and 122 every five archive numbers. If runs 1–5 already exist, runs
-6–10 use those five seeds in order. Retrying a run keeps its seed. Graph
-sampling stays fixed at 32. Existing archives retain their recorded seeds.
+All eight models share one training seed per run. AML starts at 82 and adds
+10 for each new run. If run5 used 122, run6 uses 132. Retrying a run keeps its
+seed. Graph sampling stays fixed at 32.
 
 See [Reviewer records](../REVIEWER_RECORDS.md) for per-run evidence, figure inputs and integrity checks.

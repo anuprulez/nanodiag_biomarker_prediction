@@ -16,9 +16,9 @@ SERIES = (('tr_acc', 'Training accuracy (mean ± SD)', '#0072B2'),
           ('val_acc', 'Validation accuracy (mean ± SD)', '#D55E00'))
 
 
-def plot_accuracy_composite(folder, models=None, dpi=200):
+def plot_accuracy_composite(folder, models=None, dpi=200, *, output=None):
     """Use the stage's epoch-wise means/stds, retaining its variable run counts."""
-    output = Path(folder) / 'generated'
+    output = Path(output) if output is not None else Path(folder)/'generated'
     selected = [model for model in MODELS if models is None or model in models]
     if not selected:
         return

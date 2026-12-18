@@ -43,7 +43,7 @@ def next_run_number(dataset):
     return max(numbers, default=0) + 1
 
 
-TRAINING_SEEDS = (82, 92, 102, 112, 122)
+TRAINING_BASE_SEED = 82
 GRAPH_SAMPLING_SEED = 32
 
 
@@ -51,9 +51,9 @@ def set_training_seeds(config, number):
     if number < 1:
         raise ValueError('Training run number must be positive')
     # Index by archive number so retries and the training subprocess agree.
-    config.training_base_seed = TRAINING_SEEDS[0]
+    config.training_base_seed = TRAINING_BASE_SEED
     config.graph_sampling_seed = GRAPH_SAMPLING_SEED
-    config.SEED = TRAINING_SEEDS[(number - 1) % len(TRAINING_SEEDS)]
+    config.SEED = training_seed_for_run(config, number, TRAINING_BASE_SEED)
     if 'model_overrides' not in config:
         config.model_overrides = {}
     overrides = config.model_overrides
@@ -67,6 +67,25 @@ def completed_runs(folder):
     return sorted((p for p in run_root(folder).glob('run*')
                    if p.is_dir() and re.fullmatch(r'run[1-9][0-9]*', p.name)
                    and (p/'run.json').is_file()), key=lambda p: int(p.name[3:]))
+
+
+def training_seed_for_run(config, number, base):
+    dataset = config.get('p_base')
+    if dataset:
+        for archive in reversed(completed_runs(dataset)):
+            previous = int(archive.name[3:])
+            if previous < number:
+                seed = int(OmegaConf.load(archive/'config.yaml').SEED)
+                return seed + 10 * (number - previous)
+    return base + 10 * (number - 1)
+
+
+def archived_training_outputs(run, pattern):
+    """Find training files while ignoring nested aggregation snapshots."""
+    generated = Path(run)/'generated'
+    return [path for path in generated.rglob(pattern)
+            if not {'aggregation_snapshots', 'reviewer_aggregations'}.intersection(
+                path.relative_to(generated).parts)]
 
 
 def training_outputs(folder, config, models=None):
@@ -83,7 +102,7 @@ def training_outputs(folder, config, models=None):
     files = {}
     for source, prefix in roots:
         for directory, dirs, names in os.walk(source):
-            excluded = {'.accumulate_cache', 'logs', 'runs', 'optuna', 'umap', 'xai', 'evaluation', 'evaluation_summary', 'post_evaluation', 'retired_classifier_comparisons', 'niapu_comparison',
+            excluded = {'.accumulate_cache', 'all_runs', 'aggregation_snapshots', 'reviewer_aggregations', 'logs', 'runs', 'optuna', 'umap', 'xai', 'evaluation', 'evaluation_summary', 'post_evaluation', 'retired_classifier_comparisons', 'niapu_comparison',
                         'aml_genomic_context', 'consensus_delta_beta', 'ewas_vs_niapu_vs_pna', 'external_classification', 'external_delta_beta',
                         'external_gene_expression_comparision', 'independent_classification_gse63409',
                         'models_vs_metrics_mean_std', 'pna_cpg_overlap', 'probe_degree_by_soft_label', 'training_validation_accuracy', 'accumulate_result', 'accumulate_results', 'accumulated_results'}

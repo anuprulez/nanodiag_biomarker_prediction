@@ -92,6 +92,7 @@ def expression(output, cache, features, matrices, args):
 
 
 def independent(output, cache, features, settings, offline):
+    from post_evaluation_support.candidate_comparison import render_independent_cv
     from external_evaluation.evaluate_independent_GSE63409 import evaluate
     from external_evaluation.plot_GSE63409_parts_C_D import main as plot
     source = output/'historical_independent_classification_gse63409/source/GSE63409_series_matrix.txt.gz'
@@ -109,6 +110,7 @@ def independent(output, cache, features, settings, offline):
         for path in [*work.glob('*.json'),*work.glob('*.tsv'),work/'cross_validation/fold_assignments.tsv',
                      work/'cross_validation/out_of_fold_predictions.tsv']:
             shutil.copyfile(path,group/'data'/path.name)
+    render_independent_cv(group, 'GSE63409', 'AML', len(features))
 
 
 def training_summary(dataset, runs, models):

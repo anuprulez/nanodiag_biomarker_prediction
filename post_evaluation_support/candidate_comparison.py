@@ -56,6 +56,56 @@ def cohort_confusion_figure(predictions, disease, title):
     return fig
 
 
+def render_independent_cv(group, accession, disease, n_features):
+    """Render the four confusion matrices from the independent cohort's panel B."""
+    counts = pd.read_table(group/'data'/f'{accession}_parts_C_D_confusion_counts.tsv')
+    counts = counts.loc[counts.panel.eq('B')]
+    grids = {}
+    for model, _ in MODELS:
+        matrix = (counts.loc[counts.model.eq(model)]
+                  .pivot(index='observed', columns='predicted', values='count')
+                  .reindex(index=[0, 1], columns=[0, 1]))
+        if matrix.isna().any().any() or matrix.sum(axis=1).le(0).any():
+            raise ValueError(f'{accession}: incomplete cross-validation confusion matrix for {model}')
+        grids[model] = matrix.to_numpy()
+
+    with plt.rc_context(STYLE):
+        fig, axes = plt.subplots(1, len(MODELS), figsize=(17, 5))
+        fig.subplots_adjust(left=.085, right=.90, bottom=.22, top=.69, wspace=.90)
+        cmap = LinearSegmentedColormap.from_list('independent_cv', ['#ffffff', '#7B2CBF'])
+        labels = ['Normal', disease]
+        for ax, (model, label) in zip(axes, MODELS):
+            matrix = grids[model]
+            fractions = matrix / matrix.sum(axis=1, keepdims=True)
+            image = ax.imshow(fractions, cmap=cmap, vmin=0, vmax=1)
+            for i, j in np.ndindex(matrix.shape):
+                ax.text(j, i, f'{matrix[i,j]:,}\n({fractions[i,j]:.1%})',
+                        ha='center', va='center', fontsize=15.5,
+                        color='white' if fractions[i,j] > .6 else '#202020')
+            ax.set_xticks([0, 1], labels, rotation=25)
+            ax.set_yticks([0, 1], labels)
+            ax.set_xlabel('Predicted class', fontsize=17, labelpad=8)
+            ax.set_ylabel('Ground truth', fontsize=17, labelpad=8)
+            ax.set_title(label, fontsize=20, pad=13)
+            ax.tick_params(length=0, labelsize=14, pad=6)
+            for spine in ax.spines.values():
+                spine.set_visible(False)
+
+        box = axes[-1].get_position()
+        color_axis = fig.add_axes([.935, box.y0, .012, box.height])
+        colorbar = fig.colorbar(image, cax=color_axis, ticks=[0, .5, 1])
+        colorbar.ax.set_yticklabels(['0%', '50%', '100%'])
+        colorbar.set_label('Within-class percentage', fontsize=15, labelpad=10)
+        colorbar.outline.set_visible(False)
+        fig.suptitle(f'{disease}: {accession} classification with {n_features} prioritised CpGs',
+                     fontsize=25, y=.96)
+        subtitle = ('Five-fold donor-grouped cross-validation' if disease == 'AML'
+                    else 'Five-fold cross-validation')
+        fig.text(.5, .82, subtitle, ha='center', fontsize=18)
+        output = group.parent/'independent_external_cohort'
+        save_publication(fig, output, f'{accession}_cross_validation')
+
+
 def render_candidate_comparison(out, disease, comparison_label=None):
     out = Path(out)
     predictions = pd.read_csv(out/'data/classifier_patient_predictions.tsv', sep='\t')

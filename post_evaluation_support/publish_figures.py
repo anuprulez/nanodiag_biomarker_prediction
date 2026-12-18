@@ -355,8 +355,11 @@ def figure_data(dataset, macro_dir):
     ])
     seed_path = g/SEED_COMPARISON
     seeds = load(seed_path).dropna(subset=['Original_delta_beta', 'External_delta_beta'])
+    from post_evaluation_support.seed_consensus_delta_beta import external_support_counts
     seed_plot = Figure('Figure S22' if bc else 'Figure S23', 'Seeds and five-run PNA prioritised CpGs', [
-        Table('Plotted CpGs with paired effects', seeds, relative(seed_path)),
+        Table('Panel A — plotted CpGs with paired effects', seeds, relative(seed_path)),
+        Table('Panel B — external support counts and percentages', external_support_counts(seeds),
+              relative(seed_path)),
     ])
     figures = [macro, umap, metric_data(g, 'Figure 4' if bc else 'Figure S2'),
                     delta_data(dataset, 'Figure 5' if bc else 'Figure S4', bc),

@@ -135,7 +135,8 @@ def create_groups(config, runs, models, args):
 
     validate_seed_manifest(config)
     render_seed_comparison(config, runs, selected, replication_metrics,
-                           disease='AML', seed_id='CpG_ID', seed_delta=DELTA_COLUMN)
+                           disease='AML', seed_id='CpG_ID', seed_delta=DELTA_COLUMN,
+                           seed_split='test')
     features = selected.CpG_ID.tolist()
     cache = output/'.accumulate_cache'
     cache.mkdir(exist_ok=True)

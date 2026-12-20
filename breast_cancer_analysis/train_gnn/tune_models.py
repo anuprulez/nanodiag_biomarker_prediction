@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Optuna model search on fixed breast cancer train/validation partitions; no test evaluation."""
+"""Optuna model search on fixed breast cancer train/validation partitions."""
 import argparse
 import copy
 import gc
@@ -97,7 +97,7 @@ def seed_all(seed):
     torch.backends.cudnn.deterministic = True
 
 
-def gnn_objective(trial, config, data, directory, metric):
+def gnn_objective(trial, config, data, directory):
     import optuna
     import torch
     from torch_geometric.loader import NeighborLoader
@@ -133,7 +133,7 @@ def gnn_objective(trial, config, data, directory, metric):
             with torch.random.fork_rng(devices=devices):
                 torch.manual_seed(int(config.SEED))
                 loss, accuracy, _, macro_f1 = val_evaluate(val_loader, model, criterion, device)
-            score = float(macro_f1 if metric == 'macro_f1' else accuracy)
+            score = float(macro_f1)
             if not np.isfinite(score):
                 raise ValueError('Non-finite validation metric')
             scheduler.step(score)
@@ -158,7 +158,7 @@ def gnn_objective(trial, config, data, directory, metric):
             torch.cuda.empty_cache()
 
 
-def tabular_objective(trial, config, dataset, directory, metric):
+def tabular_objective(trial, config, dataset, directory):
     import joblib
     from benchmark_tabular import make_model, fit_model, predict, default_tabular_device
     from benchmark_common import scores
@@ -184,10 +184,45 @@ def tabular_objective(trial, config, dataset, directory, metric):
             trial.set_user_attr('best_iteration', int(model.get_best_iteration()))
         joblib.dump(dict(model=model, scaler=scaler, columns=dataset.columns,
                          preprocessing=str(config.get('tabular_preprocessing', 'original'))), directory / 'model.joblib')
-        return float(validation[metric])
+        return float(validation['macro_f1'])
     finally:
         del model
         gc.collect()
+
+
+def evaluate_winner(config, checkpoint, data, dataset):
+    """Evaluate the selected fitted model on the held-out test nodes."""
+    from benchmark_common import scores
+
+    seed_all(int(config.SEED))
+    if data is None:
+        import joblib
+        from benchmark_tabular import predict
+
+        fitted = joblib.load(checkpoint)
+        features, _ = dataset.features(fitted['preprocessing'], scaler=fitted['scaler'])
+        test = dataset.mask('test')
+        predictions, _ = predict(fitted['model'], features[test])
+        return scores(dataset.y[test], predictions)
+
+    import torch
+    from torch_geometric.loader import NeighborLoader
+    from train_model_sub_graph import test_evaluate
+    from utils import choose_model
+
+    device = torch.device(config.get('hpo_device', 'cuda' if torch.cuda.is_available() else 'cpu'))
+    model = choose_model(config, data, str(config.model_type), True).to(device)
+    model.load_state_dict(torch.load(checkpoint, map_location=device, weights_only=True))
+    loader = NeighborLoader(
+        data, input_nodes=data.test_mask, num_neighbors=list(config.neighbors_spread),
+        batch_size=int(config.batch_size), shuffle=False,
+        num_workers=int(config.get('num_workers', 0)), subgraph_type='bidirectional',
+    )
+    seed_all(int(config.SEED))
+    _, _, predictions, targets, *_ = test_evaluate(
+        loader, model, torch.nn.CrossEntropyLoss(), device,
+    )
+    return scores(targets, predictions)
 
 
 def input_fingerprint(config, search):
@@ -205,6 +240,8 @@ def input_fingerprint(config, search):
 
 
 def optimize_model(config, search, name, n_trials, timeout=None, study_tag=None, fresh=False):
+    if search.metric != 'macro_f1':
+        raise ValueError('Optuna tuning requires metric: macro_f1')
     import optuna
     base = apply_model_settings(config, name)
     # Flatten overrides so the winning config cannot reapply stale defaults.
@@ -270,8 +307,8 @@ def optimize_model(config, search, name, n_trials, timeout=None, study_tag=None,
         trial_directory = directory / f'trial_{trial.number:05d}'
         trial_directory.mkdir()
         if name in GNN_MODELS:
-            return gnn_objective(trial, current, data, trial_directory, str(search.metric))
-        return tabular_objective(trial, current, dataset, trial_directory, str(search.metric))
+            return gnn_objective(trial, current, data, trial_directory)
+        return tabular_objective(trial, current, dataset, trial_directory)
 
     finished_before = sum(trial.state.is_finished() for trial in study.trials)
     print(f'{name}: requesting {n_trials} additional trials; '
@@ -301,7 +338,7 @@ def optimize_model(config, search, name, n_trials, timeout=None, study_tag=None,
         raise RuntimeError(f'No completed trials for {name}; inspect {directory}')
     winner = study.best_trial
     best_config = trial_config(base, winner.params, name)
-    best_config.checkpoint_selection_metric = str(search.metric)
+    best_config.checkpoint_selection_metric = 'macro_f1'
     # Export absolute input paths and a dedicated final-training output directory.
     final = directory / 'final'
     best_config.p_generated_files = str(final) + '/'
@@ -317,10 +354,18 @@ def optimize_model(config, search, name, n_trials, timeout=None, study_tag=None,
     best_parameters = dict(winner.params)
     if 'neighbors_spread' in best_parameters:
         best_parameters['neighbors_spread'] = list(best_config.neighbors_spread)
-    write_json(directory / 'best_params.json', dict(model=name, trial=winner.number,
-               validation_metric=str(search.metric), validation_score=winner.value, parameters=best_parameters,
-               input_fingerprint=fingerprint, test_evaluated=False))
-    print(f'{name}: best validation {search.metric}={winner.value:.5f}; results: {directory}', flush=True)
+    best_epoch = winner.user_attrs.get('best_epoch')
+    validation_macro_f1 = winner.value
+
+    test_metrics = evaluate_winner(best_config, directory / f'best_model.{extension}', data, dataset)
+    summary = dict(model=name, trial=winner.number, best_epoch=best_epoch,
+                   validation_metric='macro_f1', validation_score=validation_macro_f1,
+                   best_val_macro_f1=validation_macro_f1, input_fingerprint=fingerprint)
+    write_json(directory / 'test_metrics.json', dict(summary, test=test_metrics))
+    write_json(directory / 'best_params.json', dict(summary, parameters=best_parameters,
+                                                    test_evaluated=True))
+    print(f'{name}: trial {winner.number}, best validation macro_f1={validation_macro_f1!r}, '
+          f'test macro_f1={test_metrics["macro_f1"]!r}; results: {directory}', flush=True)
     return directory
 
 
@@ -341,8 +386,8 @@ def main():
     config_path = args.config.resolve()
     search = OmegaConf.load(args.search_space.resolve())
     config = tuning_source(config_path, search, args)
-    if search.metric not in ('macro_f1', 'accuracy'):
-        parser.error('metric must be macro_f1 or accuracy')
+    if search.metric != 'macro_f1':
+        parser.error('Optuna tuning requires metric: macro_f1')
     n_trials = args.trials if args.trials is not None else int(search.n_trials)
     if n_trials < 1 or (args.timeout is not None and args.timeout <= 0):
         parser.error('trials and timeout must be positive')
@@ -361,6 +406,8 @@ def main():
                 if args.study_tag: directory /= args.study_tag
                 directory /= name
                 previous = OmegaConf.load(directory / 'best_config.yaml')
+                if previous.get('checkpoint_selection_metric') != 'macro_f1':
+                    raise ValueError(f'{directory}: expected a validation macro-F1 study')
                 if Path(previous.p_arrays).resolve() != Path(current.p_arrays).resolve() or previous.gene_dim != current.gene_dim:
                     raise ValueError(f'{directory}: completed study is for a different cohort')
             else:

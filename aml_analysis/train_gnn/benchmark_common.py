@@ -81,17 +81,19 @@ class Dataset:
     def mask(self, split):
         return self.splits == split
 
-    def features(self, variant):
+    def features(self, variant, scaler=None):
         x = self.x.copy()
         if variant == 'original':
-            scaler = MinMaxScaler().fit(x[self.mask('train'), :self.ned])
+            if scaler is None:
+                scaler = MinMaxScaler().fit(x[self.mask('train'), :self.ned])
             x[:, :self.ned] = scaler.transform(x[:, :self.ned])
         elif variant == 'ranked_regularized':
             for split in ('train', 'val', 'test'):
                 mask = self.mask(split)
                 x[mask, :self.ned] = np.column_stack([
                     rankdata(x[mask, j]) / (mask.sum() + 1) for j in range(self.ned)])
-            scaler = StandardScaler().fit(x[self.mask('train')])
+            if scaler is None:
+                scaler = StandardScaler().fit(x[self.mask('train')])
             x = scaler.transform(x)
         else:
             raise ValueError(f'Unknown feature variant: {variant}')

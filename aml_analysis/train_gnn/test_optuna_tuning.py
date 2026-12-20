@@ -81,13 +81,22 @@ class OptunaTuningTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             return optimize_model(self.config,self.search,name,trials)
 
+    def test_tuning_requires_validation_macro_f1(self):
+        self.search.metric = 'accuracy'
+        with self.assertRaisesRegex(ValueError, 'requires metric: macro_f1'):
+            self.optimize('PNA')
+
     def test_all_gnn_families_train_and_export(self):
         import optuna
         for name in GNN_MODELS:
             with self.subTest(model=name):
                 directory=self.optimize(name)
                 result=json.loads((directory/'best_params.json').read_text())
-                self.assertFalse(result['test_evaluated'])
+                self.assertTrue(result['test_evaluated'])
+                metrics=json.loads((directory/'test_metrics.json').read_text())
+                self.assertEqual(metrics['best_val_macro_f1'],result['validation_score'])
+                self.assertEqual(metrics['trial'],result['trial'])
+                self.assertEqual(sum(sum(row) for row in metrics['test']['confusion_matrix']),25)
                 self.assertTrue((directory/'best_model.pt').is_file())
                 best=OmegaConf.load(directory/'best_config.yaml')
                 self.assertEqual(len(best.neighbors_spread),best.gnn_layers)
@@ -100,16 +109,19 @@ class OptunaTuningTests(unittest.TestCase):
 
     def test_trees_resume_and_reject_changed_inputs(self):
         import optuna
-        from benchmark_tabular import predict as original_predict
+        from benchmark_tabular import fit_model, predict as original_predict
         for name in ('XGBoost','CatBoost'):
             with self.subTest(model=name):
-                # Objective must predict validation rows only (25 nodes).
+                # The objective and selected checkpoint each evaluate one 25-node split.
                 def checked_predict(model,x):
                     self.assertEqual(len(x),25)
                     return original_predict(model,x)
-                with patch('benchmark_tabular.predict',side_effect=checked_predict):
+                with patch('benchmark_tabular.predict',side_effect=checked_predict) as predict, \
+                     patch('benchmark_tabular.fit_model', wraps=fit_model) as fit:
                     directory=self.optimize(name)
                     self.optimize(name)
+                self.assertEqual(fit.call_count,2)
+                self.assertEqual(predict.call_count,4)
                 study=optuna.load_study(study_name=name,storage='sqlite:///'+str(directory/'study.sqlite3'))
                 self.assertEqual(len(study.trials),2)
                 self.assertNotEqual(study.trials[0].params, study.trials[1].params)

@@ -1,18 +1,18 @@
-2026-12-18T04:59:49.797780+00:00 START
-2026-12-18T05:00:00.944229+00:00 2026-12-18 05:00:00.944164: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
-2026-12-18T05:00:00.944303+00:00 2026-12-18 05:00:00.944203: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
-2026-12-18T05:00:01.117416+00:00 2026-12-18 05:00:01.117052: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
-2026-12-18T05:00:01.376300+00:00 2026-12-18 05:00:01.376157: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
-2026-12-18T05:00:01.376368+00:00 To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
-2026-12-18T05:00:06.531312+00:00 2026-12-18 05:00:06.531209: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
-2026-12-18T05:00:10.983321+00:00 AML: UMAP NeDBIT: (1326, 4)
-2026-12-18T05:00:15.717002+00:00 AML: UMAP NeDBIT + DNA methylation: (1326, 530)
-2026-12-18T05:00:18.552139+00:00 AML: UMAP DNA methylation: (1326, 526)
-2026-12-18T05:00:21.473386+00:00 AML: UMAP final PNA layer: (1326, 256)
-2026-12-18T05:00:30.128245+00:00 panel                       features labels  n_nodes  n_classes  silhouette_2d  silhouette_features  davies_bouldin_2d  calinski_harabasz_2d  trustworthiness  PNA_NIAPU_ARI
-2026-12-18T05:00:30.128309+00:00     A                         NeDBIT  NIAPU     1326          5       0.032056             0.135357           2.268520            231.463913         0.992653       0.634463
-2026-12-18T05:00:30.128317+00:00     B       NeDBIT + DNA methylation  NIAPU     1326          5       0.194140             0.073851           1.922909            768.066452         0.918502       0.634463
-2026-12-18T05:00:30.128323+00:00     C                DNA methylation  NIAPU     1326          5      -0.001456            -0.144604           4.434316            176.190787         0.919167       0.634463
-2026-12-18T05:00:30.128329+00:00     D PNA final-layer representation    PNA     1326          5       0.469438             0.492592           1.138396           1286.136900         0.984755       0.634463
-2026-12-18T05:00:30.128334+00:00 AML: UMAP complete -> /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/umap/run1/PNA
-2026-12-18T05:00:31.414310+00:00 END
+2026-12-20T10:41:34.033930+00:00 START
+2026-12-20T10:41:41.100017+00:00 2026-12-20 10:41:41.099876: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-12-20T10:41:41.100117+00:00 2026-12-20 10:41:41.099920: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-12-20T10:41:41.101301+00:00 2026-12-20 10:41:41.101265: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-12-20T10:41:41.107027+00:00 2026-12-20 10:41:41.106964: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+2026-12-20T10:41:41.107066+00:00 To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-12-20T10:41:41.870127+00:00 2026-12-20 10:41:41.870018: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+2026-12-20T10:41:42.266728+00:00 AML: UMAP NeDBIT: (1326, 4)
+2026-12-20T10:41:46.712076+00:00 AML: UMAP NeDBIT + DNA methylation: (1326, 530)
+2026-12-20T10:41:49.559430+00:00 AML: UMAP DNA methylation: (1326, 526)
+2026-12-20T10:41:52.459318+00:00 AML: UMAP final PNA layer: (1326, 256)
+2026-12-20T10:42:01.297425+00:00 panel                       features labels  n_nodes  n_classes  silhouette_2d  silhouette_features  davies_bouldin_2d  calinski_harabasz_2d  trustworthiness  PNA_NIAPU_ARI
+2026-12-20T10:42:01.297475+00:00     A                         NeDBIT  NIAPU     1326          5       0.008777             0.135357           2.560431            222.981439         0.993144        0.65391
+2026-12-20T10:42:01.297483+00:00     B       NeDBIT + DNA methylation  NIAPU     1326          5       0.137126             0.073851           1.612848            507.266324         0.923534        0.65391
+2026-12-20T10:42:01.297489+00:00     C                DNA methylation  NIAPU     1326          5       0.000821            -0.144604           5.332415            175.674601         0.916591        0.65391
+2026-12-20T10:42:01.297508+00:00     D PNA final-layer representation    PNA     1326          5       0.379446             0.506902           0.902239           1727.686816         0.981504        0.65391
+2026-12-20T10:42:01.297538+00:00 AML: UMAP complete -> /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/umap/run5/PNA
+2026-12-20T10:42:02.442064+00:00 END

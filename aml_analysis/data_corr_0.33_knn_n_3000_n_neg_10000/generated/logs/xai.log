@@ -1,261 +1,103 @@
-2026-12-18T05:00:42.373656+00:00 START
-2026-12-18T05:00:45.076164+00:00 XAI input: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/runs/run5/generated, seed 122, output: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/xai/run5/PNA/LP
-2026-12-18T05:00:45.076227+00:00 Explaining 1/1: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/ (PNA, LP); targets=[(7980, None)]
-2026-12-18T05:00:47.938318+00:00 Collecting datasets ...
-2026-12-18T05:00:48.168020+00:00          0                        1         2
-2026-12-18T05:00:48.168075+00:00 0        0          cg08369368_NSD1  0.346268
-2026-12-18T05:00:48.168082+00:00 1        1      cg02595575_SLC25A42  0.316857
-2026-12-18T05:00:48.168096+00:00 2        2        cg02915015_FAM65B  0.438992
-2026-12-18T05:00:48.168102+00:00 3        3      cg15785868_C12orf34  0.000000
-2026-12-18T05:00:48.168107+00:00 4        4       cg03291396_SLC11A1  0.000000
-2026-12-18T05:00:48.168112+00:00 ...    ...                      ...       ...
-2026-12-18T05:00:48.168116+00:00 9145  9145         cg26353328_AP3M2  0.000000
-2026-12-18T05:00:48.168121+00:00 9146  9146         cg14845962_AGAP2  0.000000
-2026-12-18T05:00:48.168125+00:00 9147  9147  cg14845962_LOC100130776  0.000000
-2026-12-18T05:00:48.168129+00:00 9148  9148          cg12052250_FGF8  0.000000
-2026-12-18T05:00:48.168135+00:00 9149  9149         cg24506221_GSTM1  0.000000
-2026-12-18T05:00:48.168139+00:00 
-2026-12-18T05:00:48.168144+00:00 [9150 rows x 3 columns]
-2026-12-18T05:00:48.339475+00:00 training_node_ids: 6444, tr_probes_genes 6444
-2026-12-18T05:00:48.424327+00:00 /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/train_gnn/run_xai_explainer.py:635: SettingWithCopyWarning: 
-2026-12-18T05:00:48.424387+00:00 A value is trying to be set on a copy of a slice from a DataFrame.
-2026-12-18T05:00:48.424395+00:00 Try using .loc[row_indexer,col_indexer] = value instead
-2026-12-18T05:00:48.424400+00:00 
-2026-12-18T05:00:48.424405+00:00 See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
-2026-12-18T05:00:48.424410+00:00   tr_probes_genes["genes"] = tr_genes
-2026-12-18T05:00:48.424590+00:00 /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/train_gnn/run_xai_explainer.py:636: SettingWithCopyWarning: 
-2026-12-18T05:00:48.424604+00:00 A value is trying to be set on a copy of a slice from a DataFrame.
-2026-12-18T05:00:48.424609+00:00 Try using .loc[row_indexer,col_indexer] = value instead
-2026-12-18T05:00:48.424613+00:00 
-2026-12-18T05:00:48.424617+00:00 See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
-2026-12-18T05:00:48.424621+00:00   tr_probes_genes["probes"] = tr_probes
-2026-12-18T05:00:48.425773+00:00 Pred likely pos with no training genes/probes
-2026-12-18T05:00:48.425888+00:00 Before filtering cross-reactive probes
-2026-12-18T05:00:48.430212+00:00      test_gene_ids          test_gene_names  ...      probes  gene_ids
-2026-12-18T05:00:48.430232+00:00 379           8203           cg00318320_BOK  ...  cg00318320      8203
-2026-12-18T05:00:48.430237+00:00 435           8259         cg03260566_SLIT2  ...  cg03260566      8259
-2026-12-18T05:00:48.430241+00:00 246           8070        cg07719492_PRDM14  ...  cg07719492      8070
-2026-12-18T05:00:48.430245+00:00 294           8118         cg23208513_RGS22  ...  cg23208513      8118
-2026-12-18T05:00:48.430249+00:00 291           8115       cg19084726_PDE4DIP  ...  cg19084726      8115
-2026-12-18T05:00:48.430253+00:00 ..             ...                      ...  ...         ...       ...
-2026-12-18T05:00:48.430257+00:00 454           8278  cg10233825_LOC100190940  ...  cg10233825      8278
-2026-12-18T05:00:48.430292+00:00 184           8008          cg15733367_FLNB  ...  cg15733367      8008
-2026-12-18T05:00:48.430298+00:00 648           8472          cg23030069_IGF2  ...  cg23030069      8472
-2026-12-18T05:00:48.430302+00:00 546           8370         cg14346208_PAMR1  ...  cg14346208      8370
-2026-12-18T05:00:48.430306+00:00 649           8473        cg23030069_IGF2AS  ...  cg23030069      8473
-2026-12-18T05:00:48.430310+00:00 
-2026-12-18T05:00:48.430314+00:00 [69 rows x 8 columns]
-2026-12-18T05:00:48.460599+00:00 Cross-reactive probes: 29234
-2026-12-18T05:00:48.463415+00:00 After filtering cross-reactive probes
-2026-12-18T05:00:48.468235+00:00      test_gene_ids          test_gene_names  ...      probes  gene_ids
-2026-12-18T05:00:48.468254+00:00 379           8203           cg00318320_BOK  ...  cg00318320      8203
-2026-12-18T05:00:48.468260+00:00 435           8259         cg03260566_SLIT2  ...  cg03260566      8259
-2026-12-18T05:00:48.468265+00:00 246           8070        cg07719492_PRDM14  ...  cg07719492      8070
-2026-12-18T05:00:48.468269+00:00 294           8118         cg23208513_RGS22  ...  cg23208513      8118
-2026-12-18T05:00:48.468274+00:00 291           8115       cg19084726_PDE4DIP  ...  cg19084726      8115
-2026-12-18T05:00:48.468290+00:00 ..             ...                      ...  ...         ...       ...
-2026-12-18T05:00:48.468294+00:00 454           8278  cg10233825_LOC100190940  ...  cg10233825      8278
-2026-12-18T05:00:48.468298+00:00 184           8008          cg15733367_FLNB  ...  cg15733367      8008
-2026-12-18T05:00:48.468302+00:00 648           8472          cg23030069_IGF2  ...  cg23030069      8472
-2026-12-18T05:00:48.468307+00:00 546           8370         cg14346208_PAMR1  ...  cg14346208      8370
-2026-12-18T05:00:48.468311+00:00 649           8473        cg23030069_IGF2AS  ...  cg23030069      8473
-2026-12-18T05:00:48.468316+00:00 
-2026-12-18T05:00:48.468320+00:00 [69 rows x 8 columns]
-2026-12-18T05:00:48.471253+00:00 Creating graph with all nodes ...
-2026-12-18T05:01:05.705473+00:00 [+] 9150 candidate nodes allowed by neighbour_predictions
-2026-12-18T05:01:05.705545+00:00 idx_global: 7980
-2026-12-18T05:01:06.039856+00:00 # Global ids: 982
-2026-12-18T05:01:06.198591+00:00 Predictions (subgraph) done!
-2026-12-18T05:01:06.202345+00:00 seed run: 1/3
-2026-12-18T05:01:22.434584+00:00 seed run: 2/3
-2026-12-18T05:01:38.524900+00:00 seed run: 3/3
-2026-12-18T05:01:54.589582+00:00 Node mask: (3, 530)
-2026-12-18T05:01:54.589737+00:00 Subgraph nodes=982, edges=160832, nodes target=982
-2026-12-18T05:01:54.591049+00:00 Computing edge rankings (forcing 10 class-2 + 10 class-1 neighbours) ...
-2026-12-18T05:01:54.615021+00:00 Class 1 neighbours found: 318
-2026-12-18T05:01:54.615058+00:00 Final ranking (center + 5 class 1 + 5 class 0): [7980, 8255, 8680, 8039, 7992, 8250, 7979, 7983, 7975, 7978, 8005]
-2026-12-18T05:01:54.615067+00:00 sorted_ranking: [7980, 8255, 8680, 8039, 7992, 8250, 7979, 7983, 7975, 7978, 8005]
-2026-12-18T05:01:54.615073+00:00 Drawing neighbourhood with local G
-2026-12-18T05:01:54.812813+00:00 Drawing neighbourhood with global G
-2026-12-18T05:01:54.818456+00:00 Seed nodes in plotted nodes
-2026-12-18T05:01:54.820067+00:00          0                     1         2
-2026-12-18T05:01:54.820081+00:00 7975  7975  cg11710334_LOC254559  0.342852
-2026-12-18T05:01:54.820088+00:00 7978  7978     cg20474370_PIK3R1  0.440776
-2026-12-18T05:01:54.820093+00:00 7979  7979     cg23964682_ANKMY1  0.441644
-2026-12-18T05:01:54.820099+00:00 7983  7983      cg16701059_LRRK1  0.346362
-2026-12-18T05:01:54.820104+00:00 8005  8005      cg23258678_NR5A2  0.315674
-2026-12-18T05:01:56.112709+00:00 Plotted [7980, 8255, 8680, 8039, 7992, 8250, 7979, 7983, 7975, 7978, 8005] nodes
-2026-12-18T05:01:56.112845+00:00 Dataframe of plotted nodes
-2026-12-18T05:01:56.114732+00:00          0                     1         2
-2026-12-18T05:01:56.114793+00:00 7975  7975  cg11710334_LOC254559  0.342852
-2026-12-18T05:01:56.114801+00:00 7978  7978     cg20474370_PIK3R1  0.440776
-2026-12-18T05:01:56.114807+00:00 7979  7979     cg23964682_ANKMY1  0.441644
-2026-12-18T05:01:56.114824+00:00 7980  7980     cg16909733_ANKMY1  0.000000
-2026-12-18T05:01:56.114829+00:00 7983  7983      cg16701059_LRRK1  0.346362
-2026-12-18T05:01:56.114833+00:00 7992  7992   cg05752819_ARHGAP22  0.000000
-2026-12-18T05:01:56.114837+00:00 8005  8005      cg23258678_NR5A2  0.315674
-2026-12-18T05:01:56.114842+00:00 8039  8039    cg21372329_C3orf15  0.000000
-2026-12-18T05:01:56.114846+00:00 8250  8250     cg17342064_ALOXE3  0.000000
-2026-12-18T05:01:56.114850+00:00 8255  8255        cg25908985_IHH  0.000000
-2026-12-18T05:01:56.116305+00:00 8680  8680    cg22029275_FAM123A  0.000000
-2026-12-18T05:01:56.116333+00:00 
-2026-12-18T05:01:56.116339+00:00 All nodes for xai node when xai is in first column
-2026-12-18T05:01:56.116593+00:00             0     1
-2026-12-18T05:01:56.116608+00:00 5930320  7980  7976
-2026-12-18T05:01:56.116614+00:00 5930321  7980  7994
-2026-12-18T05:01:56.116618+00:00 5930322  7980  7977
-2026-12-18T05:01:56.116622+00:00 5930323  7980  7982
-2026-12-18T05:01:56.116627+00:00 5930324  7980  8027
-2026-12-18T05:01:56.116631+00:00 ...       ...   ...
-2026-12-18T05:01:56.116635+00:00 5930931  7980  8740
-2026-12-18T05:01:56.116640+00:00 5930932  7980  8641
-2026-12-18T05:01:56.116644+00:00 5930933  7980  8733
-2026-12-18T05:01:56.116649+00:00 5930934  7980  9134
-2026-12-18T05:01:56.116653+00:00 5930935  7980  8844
-2026-12-18T05:01:56.116657+00:00 
-2026-12-18T05:01:56.116673+00:00 [616 rows x 2 columns]
-2026-12-18T05:01:56.116687+00:00 
-2026-12-18T05:01:56.116708+00:00 All nodes for xai node when xai is in second column
-2026-12-18T05:01:56.118124+00:00             0     1
-2026-12-18T05:01:56.118147+00:00 5813889  7975  7980
-2026-12-18T05:01:56.118153+00:00 5814937  7981  7980
-2026-12-18T05:01:56.118157+00:00 5815613  7978  7980
-2026-12-18T05:01:56.118162+00:00 5816814  7983  7980
-2026-12-18T05:01:56.118166+00:00 5818059  8005  7980
-2026-12-18T05:01:56.118170+00:00 ...       ...   ...
-2026-12-18T05:01:56.118174+00:00 5927972  8220  7980
-2026-12-18T05:01:56.118178+00:00 5928580  8221  7980
-2026-12-18T05:01:56.118182+00:00 5929084  8383  7980
-2026-12-18T05:01:56.118186+00:00 5929381  8268  7980
-2026-12-18T05:01:56.118190+00:00 5930243  8491  7980
-2026-12-18T05:01:56.118194+00:00 
-2026-12-18T05:01:56.118210+00:00 [178 rows x 2 columns]
-2026-12-18T05:01:56.119252+00:00 All links between xai node and links cache
-2026-12-18T05:01:56.120355+00:00             0     1
-2026-12-18T05:01:56.120378+00:00 5813889  7975  7980
-2026-12-18T05:01:56.120384+00:00 5815613  7978  7980
-2026-12-18T05:01:56.120389+00:00 5816814  7983  7980
-2026-12-18T05:01:56.120393+00:00 5818059  8005  7980
-2026-12-18T05:01:56.120397+00:00 5819493  7979  7980
-2026-12-18T05:01:56.120412+00:00 5904252  8250  7980
-2026-12-18T05:01:57.524780+00:00 /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/xai/run5/PNA/LP/plots/XAI_neighbor_correlations_node_7980_PNA_pearson.pdf
-2026-12-18T05:01:58.102733+00:00 /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/xai/run5/PNA/LP/plots/XAI_neighbor_correlations_node_7980_PNA_pearson.png
-2026-12-18T05:01:58.180296+00:00 /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/xai/run5/PNA/LP/plots/XAI_neighbor_correlations_node_7980_PNA_pearson.svg
-2026-12-18T05:01:58.344031+00:00 /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/xai/run5/PNA/LP/plots/XAI_neighbor_delta_beta_current_vs_external_node_7980_PNA.pdf
-2026-12-18T05:01:58.956118+00:00 /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/xai/run5/PNA/LP/plots/XAI_neighbor_delta_beta_current_vs_external_node_7980_PNA.png
-2026-12-18T05:01:59.064673+00:00 /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/xai/run5/PNA/LP/plots/XAI_neighbor_delta_beta_current_vs_external_node_7980_PNA.svg
-2026-12-18T05:01:59.738667+00:00 /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/xai/run5/PNA/LP/plots/XAI_combined_node_7980_PNA.pdf
-2026-12-18T05:01:59.738740+00:00 /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/xai/run5/PNA/LP/plots/XAI_combined_node_7980_PNA.png
-2026-12-18T05:01:59.740936+00:00  neighbor_node_id        neighbor_name node_group  correlation  delta_beta_AML_minus_healthy  n_paired_samples
-2026-12-18T05:01:59.740961+00:00              7978    cg20474370_PIK3R1 green_seed     0.848454                      0.440776               526
-2026-12-18T05:01:59.740967+00:00              7983     cg16701059_LRRK1 green_seed     0.833228                      0.346362               526
-2026-12-18T05:01:59.740972+00:00              7979    cg23964682_ANKMY1 green_seed     0.832514                      0.441644               526
-2026-12-18T05:01:59.740976+00:00              7975 cg11710334_LOC254559 green_seed     0.823744                      0.342852               526
-2026-12-18T05:01:59.740980+00:00              8005     cg23258678_NR5A2 green_seed     0.773560                      0.315674               526
-2026-12-18T05:01:59.740984+00:00              7992  cg05752819_ARHGAP22 blue_other     0.710537                      0.222234               526
-2026-12-18T05:01:59.740988+00:00              8039   cg21372329_C3orf15 blue_other     0.679411                      0.238887               526
-2026-12-18T05:01:59.740992+00:00              8255       cg25908985_IHH blue_other     0.647688                      0.160676               526
-2026-12-18T05:01:59.740996+00:00              8250    cg17342064_ALOXE3 blue_other     0.558719                      0.114188               526
-2026-12-18T05:01:59.741012+00:00              8680   cg22029275_FAM123A blue_other     0.430400                      0.063247               526
-2026-12-18T05:02:04.654400+00:00 XAI input: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/runs/run5/generated, seed 122, output: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/xai/run5/PNA/RN
-2026-12-18T05:02:04.654488+00:00 Explaining 1/1: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/ (PNA, RN); targets=[(9133, None)]
-2026-12-18T05:02:04.973336+00:00 Collecting datasets ...
-2026-12-18T05:02:05.127410+00:00          0                        1         2
-2026-12-18T05:02:05.127476+00:00 0        0          cg08369368_NSD1  0.346268
-2026-12-18T05:02:05.127483+00:00 1        1      cg02595575_SLC25A42  0.316857
-2026-12-18T05:02:05.127488+00:00 2        2        cg02915015_FAM65B  0.438992
-2026-12-18T05:02:05.127492+00:00 3        3      cg15785868_C12orf34  0.000000
-2026-12-18T05:02:05.127495+00:00 4        4       cg03291396_SLC11A1  0.000000
-2026-12-18T05:02:05.127499+00:00 ...    ...                      ...       ...
-2026-12-18T05:02:05.127503+00:00 9145  9145         cg26353328_AP3M2  0.000000
-2026-12-18T05:02:05.127507+00:00 9146  9146         cg14845962_AGAP2  0.000000
-2026-12-18T05:02:05.127511+00:00 9147  9147  cg14845962_LOC100130776  0.000000
-2026-12-18T05:02:05.127515+00:00 9148  9148          cg12052250_FGF8  0.000000
-2026-12-18T05:02:05.127518+00:00 9149  9149         cg24506221_GSTM1  0.000000
-2026-12-18T05:02:05.127522+00:00 
-2026-12-18T05:02:05.127526+00:00 [9150 rows x 3 columns]
-2026-12-18T05:02:05.279385+00:00 training_node_ids: 6444, tr_probes_genes 6444
-2026-12-18T05:02:05.365425+00:00 /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/train_gnn/run_xai_explainer.py:635: SettingWithCopyWarning: 
-2026-12-18T05:02:05.365505+00:00 A value is trying to be set on a copy of a slice from a DataFrame.
-2026-12-18T05:02:05.365513+00:00 Try using .loc[row_indexer,col_indexer] = value instead
-2026-12-18T05:02:05.365517+00:00 
-2026-12-18T05:02:05.365522+00:00 See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
-2026-12-18T05:02:05.365526+00:00   tr_probes_genes["genes"] = tr_genes
-2026-12-18T05:02:05.365530+00:00 /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/train_gnn/run_xai_explainer.py:636: SettingWithCopyWarning: 
-2026-12-18T05:02:05.365534+00:00 A value is trying to be set on a copy of a slice from a DataFrame.
-2026-12-18T05:02:05.365538+00:00 Try using .loc[row_indexer,col_indexer] = value instead
-2026-12-18T05:02:05.365542+00:00 
-2026-12-18T05:02:05.365546+00:00 See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
-2026-12-18T05:02:05.365551+00:00   tr_probes_genes["probes"] = tr_probes
-2026-12-18T05:02:05.366318+00:00 Pred likely pos with no training genes/probes
-2026-12-18T05:02:05.366367+00:00 Before filtering cross-reactive probes
-2026-12-18T05:02:05.370386+00:00      test_gene_ids          test_gene_names  ...      probes  gene_ids
-2026-12-18T05:02:05.370412+00:00 379           8203           cg00318320_BOK  ...  cg00318320      8203
-2026-12-18T05:02:05.370418+00:00 435           8259         cg03260566_SLIT2  ...  cg03260566      8259
-2026-12-18T05:02:05.370423+00:00 246           8070        cg07719492_PRDM14  ...  cg07719492      8070
-2026-12-18T05:02:05.370427+00:00 294           8118         cg23208513_RGS22  ...  cg23208513      8118
-2026-12-18T05:02:05.370431+00:00 291           8115       cg19084726_PDE4DIP  ...  cg19084726      8115
-2026-12-18T05:02:05.370434+00:00 ..             ...                      ...  ...         ...       ...
-2026-12-18T05:02:05.370438+00:00 454           8278  cg10233825_LOC100190940  ...  cg10233825      8278
-2026-12-18T05:02:05.370442+00:00 184           8008          cg15733367_FLNB  ...  cg15733367      8008
-2026-12-18T05:02:05.370446+00:00 648           8472          cg23030069_IGF2  ...  cg23030069      8472
-2026-12-18T05:02:05.370449+00:00 546           8370         cg14346208_PAMR1  ...  cg14346208      8370
-2026-12-18T05:02:05.370453+00:00 649           8473        cg23030069_IGF2AS  ...  cg23030069      8473
-2026-12-18T05:02:05.370456+00:00 
-2026-12-18T05:02:05.370473+00:00 [69 rows x 8 columns]
-2026-12-18T05:02:05.381179+00:00 Cross-reactive probes: 29234
-2026-12-18T05:02:05.384017+00:00 After filtering cross-reactive probes
-2026-12-18T05:02:05.387785+00:00      test_gene_ids          test_gene_names  ...      probes  gene_ids
-2026-12-18T05:02:05.387810+00:00 379           8203           cg00318320_BOK  ...  cg00318320      8203
-2026-12-18T05:02:05.387816+00:00 435           8259         cg03260566_SLIT2  ...  cg03260566      8259
-2026-12-18T05:02:05.387821+00:00 246           8070        cg07719492_PRDM14  ...  cg07719492      8070
-2026-12-18T05:02:05.387825+00:00 294           8118         cg23208513_RGS22  ...  cg23208513      8118
-2026-12-18T05:02:05.387829+00:00 291           8115       cg19084726_PDE4DIP  ...  cg19084726      8115
-2026-12-18T05:02:05.387832+00:00 ..             ...                      ...  ...         ...       ...
-2026-12-18T05:02:05.387836+00:00 454           8278  cg10233825_LOC100190940  ...  cg10233825      8278
-2026-12-18T05:02:05.387840+00:00 184           8008          cg15733367_FLNB  ...  cg15733367      8008
-2026-12-18T05:02:05.387844+00:00 648           8472          cg23030069_IGF2  ...  cg23030069      8472
-2026-12-18T05:02:05.387847+00:00 546           8370         cg14346208_PAMR1  ...  cg14346208      8370
-2026-12-18T05:02:05.387851+00:00 649           8473        cg23030069_IGF2AS  ...  cg23030069      8473
-2026-12-18T05:02:05.387864+00:00 
-2026-12-18T05:02:05.387880+00:00 [69 rows x 8 columns]
-2026-12-18T05:02:05.390299+00:00 Creating graph with all nodes ...
-2026-12-18T05:02:22.432957+00:00 [+] 9150 candidate nodes allowed by neighbour_predictions
-2026-12-18T05:02:22.433038+00:00 idx_global: 9133
-2026-12-18T05:02:22.781102+00:00 # Global ids: 905
-2026-12-18T05:02:22.932310+00:00 Predictions (subgraph) done!
-2026-12-18T05:02:22.932478+00:00 seed run: 1/3
-2026-12-18T05:02:24.796038+00:00 seed run: 2/3
-2026-12-18T05:02:26.416615+00:00 seed run: 3/3
-2026-12-18T05:02:28.037410+00:00 Node mask: (3, 530)
-2026-12-18T05:02:28.037633+00:00 Subgraph nodes=905, edges=17612, nodes target=905
-2026-12-18T05:02:28.038958+00:00 Computing edge rankings (forcing 10 class-2 + 10 class-1 neighbours) ...
-2026-12-18T05:02:28.042665+00:00 Class 1 neighbours found: 0
-2026-12-18T05:02:28.045300+00:00 Final ranking (center + 0 class 1 + 0 class 0): [9133]
-2026-12-18T05:02:28.045327+00:00 sorted_ranking: [9133]
-2026-12-18T05:02:28.045335+00:00 Drawing neighbourhood with local G
-2026-12-18T05:02:28.162261+00:00 Drawing neighbourhood with global G
-2026-12-18T05:02:28.166845+00:00 Seed nodes in plotted nodes
-2026-12-18T05:02:28.167199+00:00 Empty DataFrame
-2026-12-18T05:02:28.167219+00:00 Columns: [0, 1, 2]
-2026-12-18T05:02:28.167237+00:00 Index: []
-2026-12-18T05:02:29.006966+00:00 Plotted [9133] nodes
-2026-12-18T05:02:29.007044+00:00 Dataframe of plotted nodes
-2026-12-18T05:02:29.008979+00:00          0                    1    2
-2026-12-18T05:02:29.009027+00:00 9133  9133  cg11678027_C13orf38  0.0
-2026-12-18T05:02:29.009044+00:00 
-2026-12-18T05:02:29.009067+00:00 All nodes for xai node when xai is in first column
-2026-12-18T05:02:29.010070+00:00             0     1
-2026-12-18T05:02:29.010110+00:00 6038258  9133  9040
-2026-12-18T05:02:29.010134+00:00 
-2026-12-18T05:02:29.010162+00:00 All nodes for xai node when xai is in second column
-2026-12-18T05:02:29.011097+00:00             0     1
-2026-12-18T05:02:29.011142+00:00 5918591  9034  9133
-2026-12-18T05:02:29.011941+00:00 All links between xai node and links cache
-2026-12-18T05:02:29.012199+00:00 Empty DataFrame
-2026-12-18T05:02:29.012217+00:00 Columns: [0, 1]
-2026-12-18T05:02:29.012233+00:00 Index: []
-2026-12-18T05:02:30.657035+00:00 /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/xai/run5/PNA/RN/plots/XAI_combined_node_9133_PNA.pdf
-2026-12-18T05:02:30.657107+00:00 /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/xai/run5/PNA/RN/plots/XAI_combined_node_9133_PNA.png
-2026-12-18T05:02:30.657657+00:00 RN 9133: included all 143 seed nodes; two-panel composite generated.
-2026-12-18T05:02:32.530451+00:00 END
+2026-12-20T11:01:24.722836+00:00 START
+2026-12-20T11:01:27.410811+00:00 XAI input: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/runs/run5/generated, seed 122, output: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/xai/run5/PNA/RN
+2026-12-20T11:01:27.410886+00:00 Explaining 1/1: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/ (PNA, RN); targets=[(9133, None)]
+2026-12-20T11:01:27.772391+00:00 Collecting datasets ...
+2026-12-20T11:01:27.927491+00:00          0                        1         2
+2026-12-20T11:01:27.927563+00:00 0        0          cg08369368_NSD1  0.346268
+2026-12-20T11:01:27.927570+00:00 1        1      cg02595575_SLC25A42  0.316857
+2026-12-20T11:01:27.927577+00:00 2        2        cg02915015_FAM65B  0.438992
+2026-12-20T11:01:27.927584+00:00 3        3      cg15785868_C12orf34  0.000000
+2026-12-20T11:01:27.927589+00:00 4        4       cg03291396_SLC11A1  0.000000
+2026-12-20T11:01:27.927594+00:00 ...    ...                      ...       ...
+2026-12-20T11:01:27.927598+00:00 9145  9145         cg26353328_AP3M2  0.000000
+2026-12-20T11:01:27.927602+00:00 9146  9146         cg14845962_AGAP2  0.000000
+2026-12-20T11:01:27.927605+00:00 9147  9147  cg14845962_LOC100130776  0.000000
+2026-12-20T11:01:27.927610+00:00 9148  9148          cg12052250_FGF8  0.000000
+2026-12-20T11:01:27.927614+00:00 9149  9149         cg24506221_GSTM1  0.000000
+2026-12-20T11:01:27.927617+00:00 
+2026-12-20T11:01:27.927621+00:00 [9150 rows x 3 columns]
+2026-12-20T11:01:28.079260+00:00 training_node_ids: 6444, tr_probes_genes 6444
+2026-12-20T11:01:28.164811+00:00 /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/train_gnn/run_xai_explainer.py:635: SettingWithCopyWarning: 
+2026-12-20T11:01:28.164881+00:00 A value is trying to be set on a copy of a slice from a DataFrame.
+2026-12-20T11:01:28.164889+00:00 Try using .loc[row_indexer,col_indexer] = value instead
+2026-12-20T11:01:28.164893+00:00 
+2026-12-20T11:01:28.164898+00:00 See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+2026-12-20T11:01:28.164902+00:00   tr_probes_genes["genes"] = tr_genes
+2026-12-20T11:01:28.165008+00:00 /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/train_gnn/run_xai_explainer.py:636: SettingWithCopyWarning: 
+2026-12-20T11:01:28.165017+00:00 A value is trying to be set on a copy of a slice from a DataFrame.
+2026-12-20T11:01:28.165021+00:00 Try using .loc[row_indexer,col_indexer] = value instead
+2026-12-20T11:01:28.165025+00:00 
+2026-12-20T11:01:28.165029+00:00 See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+2026-12-20T11:01:28.165033+00:00   tr_probes_genes["probes"] = tr_probes
+2026-12-20T11:01:28.166190+00:00 Pred likely pos with no training genes/probes
+2026-12-20T11:01:28.166322+00:00 Before filtering cross-reactive probes
+2026-12-20T11:01:28.170745+00:00      test_gene_ids    test_gene_names  labels  ...   genes      probes gene_ids
+2026-12-20T11:01:28.170757+00:00 570           8394    cg14310034_BMP4       2  ...    BMP4  cg14310034     8394
+2026-12-20T11:01:28.170762+00:00 476           8300   cg13588023_RIPK4       2  ...   RIPK4  cg13588023     8300
+2026-12-20T11:01:28.170765+00:00 306           8130  cg08814105_NKX2-5       2  ...  NKX2-5  cg08814105     8130
+2026-12-20T11:01:28.170769+00:00 436           8260  cg04832767_DLX6AS       2  ...  DLX6AS  cg04832767     8260
+2026-12-20T11:01:28.170773+00:00 336           8160  cg08734600_NKX1-2       2  ...  NKX1-2  cg08734600     8160
+2026-12-20T11:01:28.170777+00:00 ..             ...                ...     ...  ...     ...         ...      ...
+2026-12-20T11:01:28.170780+00:00 504           8328   cg23835677_FGFR3       2  ...   FGFR3  cg23835677     8328
+2026-12-20T11:01:28.170803+00:00 540           8364     cg08119275_MT3       2  ...     MT3  cg08119275     8364
+2026-12-20T11:01:28.170807+00:00 786           8610    cg09635053_SOX8       2  ...    SOX8  cg09635053     8610
+2026-12-20T11:01:28.170811+00:00 550           8374   cg00690148_C1QL2       2  ...   C1QL2  cg00690148     8374
+2026-12-20T11:01:28.170815+00:00 546           8370   cg14346208_PAMR1       3  ...   PAMR1  cg14346208     8370
+2026-12-20T11:01:28.170818+00:00 
+2026-12-20T11:01:28.170822+00:00 [70 rows x 8 columns]
+2026-12-20T11:01:28.181545+00:00 Cross-reactive probes: 29234
+2026-12-20T11:01:28.184275+00:00 After filtering cross-reactive probes
+2026-12-20T11:01:28.188204+00:00      test_gene_ids    test_gene_names  labels  ...   genes      probes gene_ids
+2026-12-20T11:01:28.188219+00:00 570           8394    cg14310034_BMP4       2  ...    BMP4  cg14310034     8394
+2026-12-20T11:01:28.188224+00:00 476           8300   cg13588023_RIPK4       2  ...   RIPK4  cg13588023     8300
+2026-12-20T11:01:28.188228+00:00 306           8130  cg08814105_NKX2-5       2  ...  NKX2-5  cg08814105     8130
+2026-12-20T11:01:28.188232+00:00 436           8260  cg04832767_DLX6AS       2  ...  DLX6AS  cg04832767     8260
+2026-12-20T11:01:28.188236+00:00 336           8160  cg08734600_NKX1-2       2  ...  NKX1-2  cg08734600     8160
+2026-12-20T11:01:28.188240+00:00 ..             ...                ...     ...  ...     ...         ...      ...
+2026-12-20T11:01:28.188243+00:00 504           8328   cg23835677_FGFR3       2  ...   FGFR3  cg23835677     8328
+2026-12-20T11:01:28.188248+00:00 540           8364     cg08119275_MT3       2  ...     MT3  cg08119275     8364
+2026-12-20T11:01:28.188251+00:00 786           8610    cg09635053_SOX8       2  ...    SOX8  cg09635053     8610
+2026-12-20T11:01:28.188256+00:00 550           8374   cg00690148_C1QL2       2  ...   C1QL2  cg00690148     8374
+2026-12-20T11:01:28.188260+00:00 546           8370   cg14346208_PAMR1       3  ...   PAMR1  cg14346208     8370
+2026-12-20T11:01:28.188264+00:00 
+2026-12-20T11:01:28.188269+00:00 [70 rows x 8 columns]
+2026-12-20T11:01:28.189855+00:00 Creating graph with all nodes ...
+2026-12-20T11:01:45.087425+00:00 [+] 9150 candidate nodes allowed by neighbour_predictions
+2026-12-20T11:01:45.087508+00:00 idx_global: 9133
+2026-12-20T11:01:45.408808+00:00 # Global ids: 905
+2026-12-20T11:01:45.557637+00:00 Predictions (subgraph) done!
+2026-12-20T11:01:45.557716+00:00 seed run: 1/3
+2026-12-20T11:01:47.302548+00:00 seed run: 2/3
+2026-12-20T11:01:48.876653+00:00 seed run: 3/3
+2026-12-20T11:01:50.450412+00:00 Node mask: (3, 530)
+2026-12-20T11:01:50.450490+00:00 Subgraph nodes=905, edges=17612, nodes target=905
+2026-12-20T11:01:50.513530+00:00 Computing edge rankings (forcing 10 class-2 + 10 class-1 neighbours) ...
+2026-12-20T11:01:50.513569+00:00 Class 1 neighbours found: 0
+2026-12-20T11:01:50.513576+00:00 Final ranking (center + 0 class 1 + 0 class 0): [9133]
+2026-12-20T11:01:50.513581+00:00 sorted_ranking: [9133]
+2026-12-20T11:01:50.513586+00:00 Drawing neighbourhood with local G
+2026-12-20T11:01:50.573239+00:00 Drawing neighbourhood with global G
+2026-12-20T11:01:50.577714+00:00 Seed nodes in plotted nodes
+2026-12-20T11:01:50.577966+00:00 Empty DataFrame
+2026-12-20T11:01:50.577978+00:00 Columns: [0, 1, 2]
+2026-12-20T11:01:50.577984+00:00 Index: []
+2026-12-20T11:01:51.591320+00:00 Plotted [9133] nodes
+2026-12-20T11:01:51.591391+00:00 Dataframe of plotted nodes
+2026-12-20T11:01:51.593068+00:00          0                    1    2
+2026-12-20T11:01:51.593083+00:00 9133  9133  cg11678027_C13orf38  0.0
+2026-12-20T11:01:51.593088+00:00 
+2026-12-20T11:01:51.593094+00:00 All nodes for xai node when xai is in first column
+2026-12-20T11:01:51.594000+00:00             0     1
+2026-12-20T11:01:51.594012+00:00 6038258  9133  9040
+2026-12-20T11:01:51.594016+00:00 
+2026-12-20T11:01:51.594021+00:00 All nodes for xai node when xai is in second column
+2026-12-20T11:01:51.594860+00:00             0     1
+2026-12-20T11:01:51.594894+00:00 5918591  9034  9133
+2026-12-20T11:01:51.595622+00:00 All links between xai node and links cache
+2026-12-20T11:01:51.595821+00:00 Empty DataFrame
+2026-12-20T11:01:51.595829+00:00 Columns: [0, 1]
+2026-12-20T11:01:51.595833+00:00 Index: []
+2026-12-20T11:01:53.273956+00:00 /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/xai/run5/PNA/RN/plots/XAI_combined_node_9133_PNA.pdf
+2026-12-20T11:01:53.274025+00:00 /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/xai/run5/PNA/RN/plots/XAI_combined_node_9133_PNA.png
+2026-12-20T11:01:53.275334+00:00 RN 9133: included all 143 seed nodes; two-panel composite generated.
+2026-12-20T11:01:55.037324+00:00 END

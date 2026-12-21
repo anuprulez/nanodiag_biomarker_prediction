@@ -30,12 +30,8 @@ def run(args):
         raise ValueError('Duplicate sample IDs in metadata')
     controls = metadata.loc[metadata['group'].eq('healthy_control'), 'sample_id'].tolist()
     aml = metadata.loc[metadata['group'].eq('AML'), 'sample_id'].tolist()
-    if len(controls) != 464 or len(aml) != 62:
-        raise ValueError('Expected 464 controls and 62 AML samples')
-    if not metadata.loc[metadata['sample_id'].isin(controls), 'series'].eq('GSE50660').all():
-        raise ValueError('Controls must come from GSE50660')
-    if not metadata.loc[metadata['sample_id'].isin(aml), 'series'].eq('GSE58477').all():
-        raise ValueError('AML samples must come from GSE58477')
+    if not metadata['series'].eq('GSE58477').all() or len(metadata) != 72 or len(controls) != 10 or len(aml) != 62:
+        raise ValueError('Expected GSE58477 only (10 controls and 62 AML samples)')
     stats_parts = []
     for chunk in pd.read_csv(args.matrix, sep='\t', chunksize=10000):
         if chunk.columns[0] != 'ID_REF' or chunk.columns[1:].tolist() != metadata['sample_id'].tolist():
@@ -56,10 +52,11 @@ def run(args):
     stats = pd.concat(stats_parts, ignore_index=True)
     if not stats['CpG_ID'].is_unique:
         raise ValueError('Duplicate CpG IDs')
-    eligible, hyper, hypo = select_ranked(stats, args.top_n)
     annotation = pd.read_csv(args.annotation, sep='\t', dtype=str, keep_default_na=False).set_index('ID')
     if not annotation.index.is_unique:
         raise ValueError('Duplicate annotation IDs')
+    annotated = annotation['UCSC_RefGene_Name'].str.strip(' ;').ne('')
+    eligible, hyper, hypo = select_ranked(stats.loc[stats['CpG_ID'].isin(annotation.index[annotated])], args.top_n)
     selected = pd.concat([hyper, hypo], ignore_index=True)
     if not selected['CpG_ID'].is_unique:
         raise ValueError('Hyper and hypo lists overlap')
@@ -74,7 +71,7 @@ def run(args):
             args.output_dir / f'aml_top100_{direction}_cpg_gene_delta_beta.tsv', sep='\t', index=False, float_format='%.15g')
     selected.to_csv(args.output_dir / 'aml_top200_cpg_statistics.tsv', sep='\t', index=False, float_format='%.15g')
     eligible.to_csv(args.output_dir / 'aml_eligible_cpg_statistics.tsv.gz', sep='\t', index=False, float_format='%.15g')
-    report = dict(paper=PAPER, matrix=str(args.matrix.resolve()), annotation=str(args.annotation.resolve()),
+    report = dict(series="GSE58477", paper=PAPER, matrix=str(args.matrix.resolve()), annotation=str(args.annotation.resolve()),
                   normal_samples=len(controls), aml_samples=len(aml), input_cpgs=len(stats),
                   passed_control_mean=int(((stats['mean_Normal'] < .1) | (stats['mean_Normal'] > .9)).sum()),
                   passed_mean_and_sd=len(eligible), eligible_hyper=int((eligible[DELTA] > 0).sum()),
@@ -84,8 +81,8 @@ def run(args):
                   sd_ddof=args.sd_ddof, delta_definition='mean_AML - mean_Normal',
                   hyper_delta_range=[float(hyper[DELTA].min()), float(hyper[DELTA].max())],
                   hypo_delta_range=[float(hypo[DELTA].min()), float(hypo[DELTA].max())],
-                  gene_policy='annotate after ranking; retain blanks and semicolon-separated multiple genes',
-                  extra_probe_filters='none; all complete CpGs in original harmonised matrix',
+                  gene_policy='rank gene-annotated CpGs only; retain multiple genes',
+                  extra_probe_filters='none; complete annotated CpGs',
                   missing_policy='input harmonisation excluded CpGs missing in any selected sample',
                   tie_break='CpG ID ascending')
     (args.output_dir / 'aml_top200_selection_report.json').write_text(json.dumps(report, indent=2) + '\n')

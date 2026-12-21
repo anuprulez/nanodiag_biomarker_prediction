@@ -188,6 +188,16 @@ def main():
     # Repeat only explicit full-model, single-folder training.
     if args.stage == 'train' and args.folder and not args.models:
         stages = ('train',) * 5
+    prepare_geo = 'preprocess' in stages and source.get('dataset_id') == 'AML_GSE58477'
+    if prepare_geo:
+        for script in ('download_geo_datasets', 'harmonise_geo_datasets',
+                       'annotate_combined_beta', 'select_aml_differential_cpgs'):
+            command = [sys.executable, '-u', str(HERE/'preprocess_raw_data'/f'{script}.py')]
+            if script == 'annotate_combined_beta':
+                command.append('--apply')
+            print(' '.join(command), flush=True)
+            if not args.dry_run:
+                subprocess.run(command, cwd=HERE, env=env, check=True)
     for folder in folders:
         if not args.dry_run:
             prepare_run_layout(folder, include_results=any(
@@ -198,7 +208,9 @@ def main():
             if stage in ('preprocess','tune'):
                 current=preprocessing_for_folder(source,folder)
                 config_path=folder/'preprocessing_config.yaml'
-                if stage=='preprocess' and not fresh and Path(current.p_preprocessing_manifest).is_file():
+                if stage == 'preprocess' and prepare_geo:
+                    extra.append('--rebuild')
+                elif stage=='preprocess' and not fresh and Path(current.p_preprocessing_manifest).is_file():
                     print(f'Skipping completed preprocessing: {folder}',flush=True);continue
                 if not args.dry_run:
                     folder.mkdir(parents=True,exist_ok=True)

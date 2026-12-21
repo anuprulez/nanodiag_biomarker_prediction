@@ -4,7 +4,7 @@ Start with the [repository run guide](../README.md) for setup, training and
 figure generation. The [Zenodo checklist](../Zenodo_reproducibility.md) lists
 the prepared inputs and where to put them.
 
-## Datasets needed to reproduce the analysis
+## Historical inputs for manuscript reproduction
 
 Paths below are relative to `aml_analysis/` unless stated otherwise.
 The manuscript configuration is `data_corr_0.33_knn_n_3000_n_neg_10000/`.
@@ -27,28 +27,19 @@ a different CpG panel. The preprocessing benchmark also uses the first run
 from each of the [ten benchmark configurations](../README.md#preprocessing-benchmark).
 For offline classification, restore the TabPFN and TabICL checkpoints as well.
 
-## Prepare the original cohort from GEO
+## Preprocess GSE58477 alone
 
-Skip this step if you restored the prepared `raw/` files. To rebuild them,
-first restore the two probe exclusion lists in `raw/` and provide either
-`raw/GPL13534_probe_annotation.tsv` or `raw/GPL13534_family.soft.gz`.
-The commands download the discovery cohorts, harmonise their beta matrices,
-add CpG–gene annotations, and rebuild the AML seed list.
+From `aml_analysis/`, run `python run_pipeline.py --stage preprocess --folder GSE58477/data_corr_0.33_knn_n_3000_n_neg_10000` with the project environment active.
+Provide the GPL13534 annotation cache or SOFT file and both probe exclusion lists in `raw/`.
+The script downloads or verifies the cached GSE58477 matrix and rebuilds the
+harmonised files and seeds in `raw/`. It compares 62 leukemic blast samples with
+10 normal bone marrow progenitor samples, ranking gene-annotated CpGs by AML
+minus control mean beta after control stability filtering. It selects 100 sites
+per direction before graph probe exclusions. It rebuilds and validates the graph
+in `GSE58477/data_corr_0.33_knn_n_3000_n_neg_10000/`. The 72 samples and four
+graph features give 76 input features. The released two-cohort checkpoints
+have incompatible dimensions.
 
-Run from the repository root:
-
-```bash
-(
-  cd aml_analysis &&
-  python preprocess_raw_data/download_geo_datasets.py &&
-  python preprocess_raw_data/harmonise_geo_datasets.py &&
-  python preprocess_raw_data/annotate_combined_beta.py --apply &&
-  python preprocess_raw_data/select_aml_differential_cpgs.py
-)
-```
-
-Then follow [Train from scratch](../README.md#train-from-scratch), or restore
-the released runs and go straight to [Generate figures](../README.md#3-generate-figures).
 
 ## Find your results
 

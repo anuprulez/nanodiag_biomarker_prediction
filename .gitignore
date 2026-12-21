@@ -117,3 +117,6 @@ breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/original_
 # Optional AML analysis outputs and resource cache
 /aml_analysis/external_evaluation/data_overlap/
 /aml_analysis/external_evaluation/post_evaluation_resources/
+
+/aml_analysis/raw/
+/aml_analysis/GSE58477/

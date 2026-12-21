@@ -24,11 +24,9 @@ class HarmonisationTests(unittest.TestCase):
             writer.writerow(['!series_matrix_table_end'])
 
     def prepare(self, root, bad='NA'):
-        self.fixture(root, 'GSE50660', ['GSM1'], None,
-                     [['cg2', '.2'], ['cg1', '.1'], ['cg3', bad], ['cg4', '.4']])
         self.fixture(root, 'GSE58477', ['GSM2', 'GSM3'],
                      ['normal bone marrow progenitor cells', 'leukemic blast'],
-                     [['cg1', '.9', '.8'], ['cg3', '.9', '.7'], ['cg2', '.9', '.6']])
+                     [['cg1', '.9', '.8'], ['cg3', bad, '.7'], ['cg2', '.9', '.6']])
 
     def test_alignment_selection_and_missing(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -37,9 +35,9 @@ class HarmonisationTests(unittest.TestCase):
             harmonise(root, root / 'out')
             with gzip.open(root / 'out/combined_beta.tsv.gz', 'rt') as handle:
                 self.assertEqual(list(csv.reader(handle, delimiter='\t')),
-                                 [['ID_REF', 'GSM1', 'GSM3'], ['cg2', '.2', '.6'], ['cg1', '.1', '.8']])
+                                 [['ID_REF', 'GSM2', 'GSM3'], ['cg1', '.9', '.8'], ['cg2', '.9', '.6']])
             report = json.loads((root / 'out/harmonisation_report.json').read_text())
-            self.assertEqual(report['excluded_gse58477_samples'], 1)
+            self.assertEqual(report['excluded_gse58477_samples'], 0)
             self.assertEqual(report['dropped_missing'], 1)
 
     def test_reject_out_of_range(self):
@@ -54,7 +52,9 @@ class HarmonisationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.prepare(root)
-            self.fixture(root, 'GSE50660', ['GSM1'], None, [['cg1', '.1'], ['cg1', '.2']])
+            self.fixture(root, 'GSE58477', ['GSM1', 'GSM2'],
+                         ['leukemic blast', 'normal bone marrow progenitor cells'],
+                         [['cg1', '.1', '.2'], ['cg1', '.2', '.3']])
             with self.assertRaisesRegex(ValueError, 'duplicate probe'):
                 harmonise(root, root / 'out')
 

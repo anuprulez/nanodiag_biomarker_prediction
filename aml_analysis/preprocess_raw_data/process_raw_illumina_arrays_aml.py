@@ -370,8 +370,9 @@ def process_arrays(
     metadata = pd.read_csv(config.p_sample_metadata, sep="\t")
     if metadata["sample_id"].tolist() != sample_columns:
         raise ValueError("Sample metadata does not match matrix column order")
-    if (metadata["group"].value_counts().to_dict() != {"healthy_control": 464, "AML": 62}):
-        raise ValueError("Expected 464 healthy controls and 62 AML samples")
+    if (not metadata["series"].eq("GSE58477").all() or
+            metadata["group"].tolist() != ["healthy_control"] * 10 + ["AML"] * 62):
+        raise ValueError("Expected GSE58477 with 10 healthy controls and 62 AML samples")
     values = signals.to_numpy()
     if not np.isfinite(values).all() or np.any((values < 0) | (values > 1)):
         raise ValueError("AML signals must be finite beta values in [0,1]")
@@ -683,7 +684,7 @@ def main(config_path=None, args=None) -> None:
     os.chdir(Path(__file__).resolve().parents[1] / "train_gnn")
     configs = preprocessing_configs(load_preprocessing_config(config_path, args))
     for index, config in enumerate(configs, 1):
-        if Path(config.p_preprocessing_manifest).is_file():
+        if Path(config.p_preprocessing_manifest).is_file() and not getattr(args, "rebuild", False):
             print(f"Skipping preprocessing: {config.p_base} already exists", flush=True)
             continue
         prepare_run_directories(config)
@@ -722,6 +723,7 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default=None)
+    parser.add_argument("--rebuild", action="store_true", help="Recompute graphs even when a manifest exists")
     add_parameter_arguments(parser)
     args = parser.parse_args()
     main(args.config, args)

@@ -32,7 +32,7 @@ def validate_config(config):
     assert labels[0].is_unique and nedbit['name'].is_unique
     assert set(nodes[1]) == set(labels[0]) == set(nedbit['name'])
     assert set(nodes[1]) <= set(signals.columns)
-    assert signals.shape[0] == 526
+    assert signals.shape[0] == 72
     assert np.isfinite(signals.to_numpy()).all()
     assert ((signals.to_numpy() >= 0) & (signals.to_numpy() <= 1)).all()
     assert np.isfinite(nedbit.iloc[:, 2:].to_numpy(dtype=float)).all()

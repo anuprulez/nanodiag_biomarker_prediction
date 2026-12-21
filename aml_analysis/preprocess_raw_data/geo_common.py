@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1]
-SERIES = ('GSE50660', 'GSE58477')
+SERIES = ('GSE58477',)
 
 
 def matrix_path(directory, series):
@@ -50,17 +50,14 @@ def sample_records(samples, metadata, series):
                 record[key.removeprefix('!Sample_')] = ' | '.join(row[i] for row in values)
         if record.get('platform_id') != 'GPL13534':
             raise ValueError(f'{sample}: expected platform GPL13534')
-        if series == 'GSE50660':
-            if record.get('source_name_ch1', '').lower() != 'peripheral blood':
-                raise ValueError(f'{sample}: unexpected control tissue')
-            record.update(group='healthy_control', label='0', selected='true')
-        else:
-            cell = record.get('characteristic:cell type', '').lower()
-            if cell not in ('leukemic blast', 'normal bone marrow progenitor cells'):
-                raise ValueError(f'{sample}: unknown cell type {cell!r}')
-            selected = cell == 'leukemic blast'
-            record.update(group='AML' if selected else 'excluded_healthy_bone_marrow',
-                          label='1' if selected else '', selected=str(selected).lower())
+        if series not in SERIES:
+            raise ValueError(f'Unexpected series {series}')
+        cell = record.get('characteristic:cell type', '').strip().lower()
+        if cell not in ('leukemic blast', 'normal bone marrow progenitor cells'):
+            raise ValueError(f'{sample}: unknown cell type {cell!r}')
+        aml = cell == 'leukemic blast'
+        record.update(group='AML' if aml else 'healthy_control',
+                      label='1' if aml else '0', selected='true')
         records.append(record)
     return records
 

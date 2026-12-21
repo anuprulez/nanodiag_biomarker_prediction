@@ -35,7 +35,7 @@ sns.set_theme(style="whitegrid", context="talk")
 # for merging the results from multiple runs
 topk = 200  # 200 for best results so far
 toshow = 20
-group_partition1 = 464
+group_partition1 = 10
 group_partition2 = 62
 n_runs = 5
 

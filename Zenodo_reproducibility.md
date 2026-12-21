@@ -39,6 +39,14 @@ matrices for patient-level plots and classification.
 
 ### Breast cancer external methylation reference
 
+The current pipeline uses **GSE69914** for external CpG prioritisation. For
+current runs, include `GSE69914_series_matrix.txt.gz` under
+`breast_cancer_analysis/external_evaluation/raw/` and the complete
+`breast_cancer_analysis/external_evaluation/results/GSE69914/` directory.
+The historical files listed below support reproduction of the original
+manuscript results with the original release.
+
+
 Include `breast_cancer_analysis/external_evaluation/results/` in
 `bc_inputs.tar.gz` at that repository-relative path. Keep the manuscript
 versions of `shared_cpg_statistics.tsv` and `cpg_gene_beta_comparison.tsv`,
@@ -68,7 +76,7 @@ The manuscript pipeline selects its panels from the five published runs.
 | Purpose | AML | Breast cancer |
 | --- | --- | --- |
 | Original methylation sources | GSE58477, GSE50660 | GSE66695 |
-| External methylation comparison | GSE62298, GSE40279 | GSE226569, GSE101961 |
+| External methylation comparison | GSE62298, GSE40279 | GSE69914 (current); GSE226569 and GSE101961 (historical) |
 | Independent classification | GSE63409 | GSE52865 |
 | Expression follow-up | GSE15061 and GPL570 | TCGA-BRCA from UCSC Xena and GDC |
 

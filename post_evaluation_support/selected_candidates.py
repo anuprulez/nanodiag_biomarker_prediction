@@ -23,7 +23,17 @@ def distribution(group, selected, external, meta, disease='BC'):
     selected.to_csv(group/'data/selected_cpgs.tsv', sep='\t', index=False)
     beta.to_csv(group/'data/external_beta.tsv.gz', sep='\t')
     meta[['series', 'label']].to_csv(group/'data/external_samples.tsv', sep='\t')
-    fig = publication.external_distribution_figure(selected, beta, meta, disease, group_label='prioritised')
+    plot_distribution(group, selected, beta, meta, disease)
+
+
+def plot_distribution(group, selected, beta, meta, disease):
+    panel = selected
+    if disease == 'BC':
+        panel = selected.sort_values('External_delta_beta', key=lambda values: values.abs(),
+                                     ascending=False, kind='stable').head(20)
+    fig = publication.external_distribution_figure(panel, beta, meta, disease, group_label='prioritised')
+    if len(panel) < len(selected):
+        fig.suptitle('Breast cancer · Top 20 CpGs by absolute external Δβ', fontsize=20, y=.99)
     publication.save_publication(fig, group, 'external_methylation_cohort_distribution')
 
 
@@ -75,7 +85,8 @@ def classify(group, config, cache, matrices, features, *, root, disease):
     pd.DataFrame(metrics).to_csv(group/'data/candidate_cohort_performance.tsv', sep='\t', index=False)
     write_json(group/'data/methods.json', dict(seed=analysis.RANDOM_SEED, folds=5,
                features=features, foundation=settings, threshold=0.5,
-               limitation='Five-run panel selected using external information. External disease and study are confounded.'))
+               limitation='Five-run panel selected using external information; external transfer is exploratory.',
+               external_cohorts=sorted(emeta.series.unique().tolist())))
     with plt.rc_context(publication.STYLE):
         fig = candidate_comparison.cohort_confusion_figure(
             predictions, disease, f'{disease_name(disease)}: original and external classification with {len(features)} prioritised CpGs')
@@ -133,9 +144,10 @@ def consensus(output, dataset, runs, disease='BC'):
             index.symlink_to(Path('..') / p.name)
         if p.stem.endswith('_' + suffix):
             shutil.copyfile(p, group/part/p.name)
-    panel = pd.read_csv(group/'data'/f'likely_positive_within_criterion_abs_external_ge_0.30_{suffix}.tsv',
+    threshold = analysis.panel_threshold(disease)
+    panel = pd.read_csv(group/'data'/f'likely_positive_within_criterion_abs_external_ge_{threshold:.2f}_{suffix}.tsv',
                         sep='\t')
-    validate_panel(panel)
+    validate_panel(panel, threshold)
     verified, _, internal, external = analysis.load_panel(dataset, disease, None)
     if set(verified.CpG_ID) != set(panel.CpG_ID):
         raise ValueError('Candidate export differs from the five-run selection')
@@ -148,8 +160,8 @@ def consensus(output, dataset, runs, disease='BC'):
     return panel
 
 
-def validate_panel(panel):
-    keep = (panel.n_runs.eq(5) & panel.External_delta_beta.abs().ge(.30)
+def validate_panel(panel, threshold=.30):
+    keep = (panel.n_runs.eq(5) & panel.External_delta_beta.abs().ge(threshold)
             & panel.External_p_value.lt(.01) & panel.External_FDR.lt(.01)
             & (panel.External_delta_beta * panel.Internal_delta_beta).gt(0))
     if panel.empty or panel.CpG_ID.duplicated().any() or not keep.all():

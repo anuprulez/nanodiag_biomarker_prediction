@@ -14,3 +14,14 @@ def evaluation_summary(dataset):
 def external_evaluation_root(root):
     """Locate the disease's shared external reference inputs and scripts."""
     return root / ('external_evaluation' if root.name in ('aml_analysis', 'breast_cancer_analysis') else 'evaluation')
+
+
+def external_reference_results(root):
+    """Locate the active reference tables without replacing historic cohort exports."""
+    results = external_evaluation_root(root) / 'results'
+    return results / 'TCGA-BRCA' if root.name == 'breast_cancer_analysis' else results
+
+
+def panel_threshold(disease):
+    """Minimum absolute external methylation difference for the five-run panel."""
+    return {'BC': 0.20, 'AML': 0.30}[disease]

@@ -7,7 +7,7 @@ from matplotlib.ticker import MultipleLocator, PercentFormatter
 import numpy as np
 import pandas as pd
 
-from . import external_evaluation_root
+from . import external_reference_results
 from .selected_candidates import group_folder
 
 STEM = 'delta_beta_stringent_seeds_and_pna_lp_five_runs'
@@ -20,7 +20,7 @@ GROUPS = (
 )
 
 
-def render(config, runs, selected, metrics, *, disease, seed_id, seed_delta, seed_split=None):
+def render(config, runs, selected, metrics, *, disease, seed_id, seed_delta, seed_split=None, threshold=.30):
     """Build the plot and its CpG table from the same five runs as the candidate panel."""
     if len({run.name for run in runs}) != 5:
         raise ValueError('The seed comparison requires five distinct PNA runs')
@@ -52,7 +52,7 @@ def render(config, runs, selected, metrics, *, disease, seed_id, seed_delta, see
     if set(lp_effect.index) != set(membership.loc[membership.n_runs.eq(5), 'cpg']):
         raise ValueError('PNA prediction tables disagree with the five-run overlap export')
 
-    external_path = external_evaluation_root(dataset.parent)/'results/shared_cpg_statistics.tsv'
+    external_path = external_reference_results(dataset.parent)/'shared_cpg_statistics.tsv'
     external = metrics.external_inference(pd.read_table(external_path)).set_index('CpG_ID')
     fields = [metrics.EXTERNAL, 'External_p_value', 'External_FDR', 'External_testable']
     table = pd.concat([
@@ -62,7 +62,7 @@ def render(config, runs, selected, metrics, *, disease, seed_id, seed_delta, see
     if not np.isfinite(table[metrics.INTERNAL]).all():
         raise ValueError('Some seed or five-run PNA CpGs lack an original-cohort effect')
 
-    table = metrics.annotate_candidates(table, effect_threshold=.30, fdr_threshold=.01,
+    table = metrics.annotate_candidates(table, effect_threshold=threshold, fdr_threshold=.01,
                                         p_value_threshold=.01)
     paired = np.isfinite(table[metrics.EXTERNAL])
     passing = table.Meets_exploratory_criterion & table.External_testable.eq(True)
@@ -75,13 +75,13 @@ def render(config, runs, selected, metrics, *, disease, seed_id, seed_delta, see
     )
     table = table[['Seed', 'PNA_LP_all_five_runs', metrics.INTERNAL, *fields[:3], 'Criteria_status']]
     table = table.rename(columns={metrics.INTERNAL: ORIGINAL, metrics.EXTERNAL: EXTERNAL})
-    plot(table.loc[paired], group/'plots', disease, seed_split=seed_split)
+    plot(table.loc[paired], group/'plots', disease, seed_split=seed_split, threshold=threshold)
     if seed_split == 'test':
-        plot_external_support_composite(table.loc[paired], group/'plots', disease)
+        plot_external_support_composite(table.loc[paired], group/'plots', disease, threshold)
     table.to_csv(group/'data'/f'{STEM}.tsv', sep='\t')
 
 
-def plot(table, output, disease, *, seed_split=None):
+def plot(table, output, disease, *, seed_split=None, threshold=.30):
     with plt.rc_context({'font.family': 'DejaVu Sans', 'font.size': 11, 'pdf.fonttype': 42,
                          'axes.edgecolor': '#484d53', 'axes.labelcolor': '#24282c',
                          'xtick.color': '#484d53', 'ytick.color': '#484d53', 'axes.grid': False,
@@ -90,7 +90,7 @@ def plot(table, output, disease, *, seed_split=None):
         fig, ax = plt.subplots(figsize=(8, 8))
         try:
             fig.subplots_adjust(left=.14, right=.96, bottom=.125, top=.855)
-            draw_effects(ax, table, seed_split)
+            draw_effects(ax, table, seed_split, threshold)
             ax.legend(loc='lower right', fontsize=9, frameon=True, facecolor='white',
                       edgecolor='#dedfe1', framealpha=.97)
 
@@ -99,7 +99,7 @@ def plot(table, output, disease, *, seed_split=None):
             seed_caption = 'Test seed CpGs' if seed_split == 'test' else 'Seed CpGs'
             fig.text(.55, .92, f'{seed_caption} and PNA likely-positive CpGs in all five runs',
                      ha='center', fontsize=11)
-            fig.text(.55, .892, 'Criterion   |External Δβ| ≥ 0.30, P < 0.01, FDR < 0.01, matching nonzero direction',
+            fig.text(.55, .892, f'Criterion   |External Δβ| ≥ {threshold:.2f}, P < 0.01, FDR < 0.01, matching nonzero direction',
                      ha='center', color='#444d57', fontsize=10)
             for ext in ('png', 'pdf'):
                 fig.savefig(output/f'{STEM}.{ext}', dpi=300, facecolor='white')
@@ -107,11 +107,11 @@ def plot(table, output, disease, *, seed_split=None):
             plt.close(fig)
 
 
-def draw_effects(ax, table, seed_split):
+def draw_effects(ax, table, seed_split, threshold):
     passing = table.Criteria_status.eq('Pass')
     limit = np.ceil((table[[ORIGINAL, EXTERNAL]].abs().to_numpy().max() + .04) * 5) / 5
-    ax.axhspan(-.30, .30, color='#f3f4f5', zorder=0)
-    for cutoff in (-.30, .30):
+    ax.axhspan(-threshold, threshold, color='#f3f4f5', zorder=0)
+    for cutoff in (-threshold, threshold):
         ax.axhline(cutoff, color='#9ca2a8', lw=.85, ls=':')
     ax.plot([-limit, limit], [-limit, limit], ls='--', lw=1, color='#747b82', zorder=1)
     ax.axhline(0, color='#bec2c6', lw=.7, zorder=1)
@@ -145,7 +145,7 @@ def external_support_counts(table):
     return pd.DataFrame(rows)
 
 
-def plot_external_support_composite(table, output, disease):
+def plot_external_support_composite(table, output, disease, threshold=.30):
     summary = external_support_counts(table)
     with plt.rc_context({'font.family': 'DejaVu Sans', 'font.size': 14, 'pdf.fonttype': 42,
                          'axes.titlesize': 17, 'axes.labelsize': 15,
@@ -158,7 +158,7 @@ def plot_external_support_composite(table, output, disease):
                          fontsize=23, weight='normal', y=.97)
             effects.set_title('A. Original and external effects', loc='left', pad=12)
             bars.set_title('B. External cohort support', loc='left', pad=12)
-            draw_effects(effects, table, 'test')
+            draw_effects(effects, table, 'test', threshold)
             handles, labels = effects.get_legend_handles_labels()
             fig.legend(handles, [label.split(' (n =')[0] for label in labels],
                        loc='lower center', bbox_to_anchor=(.5, .093), ncol=2,
@@ -187,7 +187,7 @@ def plot_external_support_composite(table, output, disease):
             bars.set_axisbelow(True)
             bars.grid(axis='y', color='#dfe5eb')
             bars.spines[['top', 'right']].set_visible(False)
-            fig.text(.5, .895, 'Criterion: |External Δβ| ≥ 0.30, P < 0.01, FDR < 0.01, matching nonzero direction',
+            fig.text(.5, .895, f'Criterion: |External Δβ| ≥ {threshold:.2f}, P < 0.01, FDR < 0.01, matching nonzero direction',
                      ha='center', fontsize=13)
             for ext in ('pdf', 'png'):
                 fig.savefig(output/f'{COMPOSITE_STEM}.{ext}', dpi=300, facecolor='white')

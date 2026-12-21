@@ -119,7 +119,7 @@ def main():
     nodes = parser.add_mutually_exclusive_group()
     nodes.add_argument('--node-name', help='Exact CpG-gene name or unique CpG ID')
     nodes.add_argument('--node-id', type=int, help='Graph node ID for --stage xai; overrides top prediction selection')
-    parser.add_argument('--stage',choices=['all',*STAGES,'naipu-rankings','compare-preprocess'],default='all')
+    parser.add_argument('--stage',choices=['all',*STAGES,'naipu-rankings','compare-preprocess','external-evaluation'],default='all')
     parser.add_argument('--folder',type=Path,help='One dataset directory; default: all dataset folders')
     parser.add_argument('--folders',nargs='+',type=Path,help='Dataset folders for cross-folder accuracy heatmaps')
     parser.add_argument('--config',type=Path,default=HERE/'config/config.yaml')
@@ -144,10 +144,23 @@ def main():
     if (args.umap_only or args.skip_umap) and args.stage!='niapu-rankings':parser.error('--umap-only/--skip-umap require --stage niapu-rankings')
     if args.node_id is not None and args.node_id < 0:parser.error('--node-id must be nonnegative')
     if args.top_k is not None and args.top_k < 1:parser.error('--top-k must be at least 1')
-    if args.folders and args.stage != 'compare-preprocess':
-        parser.error('--folders is supported only with --stage compare-preprocess')
+    if args.folders and args.stage not in ('compare-preprocess', 'external-evaluation'):
+        parser.error('--folders requires --stage compare-preprocess or external-evaluation')
     if args.folders and args.folder:
         parser.error('Choose --folder or --folders')
+    if args.stage == 'external-evaluation':
+        if args.run or args.models or args.model:
+            parser.error('external-evaluation uses PNA predictions from runs 1–5')
+        requested = args.folders or ([args.folder] if args.folder else [])
+        if not requested:
+            parser.error('external-evaluation requires --folder or --folders')
+        folders = [resolve_dataset_folder(folder) for folder in requested]
+        command = [sys.executable, '-u', str(HERE/'external_evaluation/compare_gse66313.py'),
+                   '--folders', *[str(folder) for folder in folders]]
+        print(' '.join(command), flush=True)
+        if not args.dry_run:
+            subprocess.run(command, cwd=HERE, check=True)
+        return
     if args.stage == 'compare-preprocess':
         if args.run is not None:parser.error('compare-preprocess always uses run1; omit --run')
         comparison_folders = args.folders or ([args.folder] if args.folder else sorted(HERE.glob('data_corr_*_knn_n_*_n_neg_*')))

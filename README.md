@@ -76,8 +76,12 @@ before generating figures.
 (
   cd "$analysis"
   python external_evaluation/download_datasets.py
-  python external_evaluation/evaluate_datasets.py
-  python external_evaluation/validate_results.py
+  if [ "$analysis" = breast_cancer_analysis ]; then
+    python external_evaluation/build_gse69914_reference.py
+  else
+    python external_evaluation/evaluate_datasets.py
+    python external_evaluation/validate_results.py
+  fi
 )
 ```
 

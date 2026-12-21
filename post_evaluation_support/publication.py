@@ -95,7 +95,7 @@ def performance_figure(labels, predictions, counts, cohort, disease=None):
     return fig
 
 
-def external_distribution_figure(panel, matrix, metadata, disease, group_label='candidate'):
+def external_distribution_figure(panel, matrix, metadata, disease, group_label='candidate', *, control_label='Healthy'):
     """One figure for a complete CpG group; preserve all measured patients."""
     cpgs = list(panel.CpG_ID)
     if not cpgs:
@@ -134,7 +134,7 @@ def external_distribution_figure(panel, matrix, metadata, disease, group_label='
                 patch.set(facecolor=matplotlib.colors.to_rgba(color, .18), edgecolor=color, linewidth=1.2)
             delta = values[1].mean()-values[0].mean()
             ax.set_title(f'{cpg}\nΔβ = {delta:+.3f}', fontsize=11.5*font_scale, pad=9*font_scale)
-            ax.set_xticks([1, 2], ['Healthy', disease])
+            ax.set_xticks([1, 2], [control_label, disease])
             ax.set_ylim(-.035, 1.035); ax.set_xlim(.5, 2.5)
             ax.yaxis.set_major_locator(MultipleLocator(.25))
             ax.yaxis.set_major_formatter(FormatStrFormatter('%.2f'))
@@ -149,7 +149,7 @@ def external_distribution_figure(panel, matrix, metadata, disease, group_label='
         healthy_studies = ', '.join(sorted(metadata.loc[labels.eq(0), 'series'].unique()))
         disease_studies = ', '.join(sorted(metadata.loc[labels.eq(1), 'series'].unique()))
         legend = [Patch(facecolor=matplotlib.colors.to_rgba(colors[0], .3), edgecolor=colors[0],
-                        label=f'Healthy · {healthy_studies} · n={labels.eq(0).sum()}'),
+                        label=f'{control_label} · {healthy_studies} · n={labels.eq(0).sum()}'),
                   Patch(facecolor=matplotlib.colors.to_rgba(colors[1], .3), edgecolor=colors[1],
                         label=f'{disease_name} · {disease_studies} · n={labels.eq(1).sum()}')]
         title = ('Breast cancer: External cohort methylation distribution | 33 candidate CpGs'

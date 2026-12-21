@@ -228,8 +228,12 @@ def delta_beta_statistics(profiles, metadata_path, matrix_path):
 
 def cohort_comparison_table(stats, nodes, table, center, external_path):
     """Match by unique CpG using the same external effect source as compare-predictions."""
-    columns = ['CpG_ID', 'Healthy_GSE101961_mean_beta', 'BC_GSE226569_mean_beta',
-               'Delta_beta_BC_minus_healthy']
+    header = pd.read_table(external_path, nrows=0)
+    means = [name for name in header if name.endswith('_mean_beta') and
+             name.startswith(('Healthy_', 'BC_'))]
+    healthy, = [name for name in means if name.startswith('Healthy_')]
+    cancer, = [name for name in means if name.startswith('BC_')]
+    columns = ['CpG_ID', healthy, cancer, 'Delta_beta_BC_minus_healthy']
     probes = {name.split('_', 1)[0] for name in nodes.values()}
     selected = [chunk.loc[chunk.CpG_ID.isin(probes), columns]
                 for chunk in pd.read_csv(external_path, sep='\t', usecols=columns, chunksize=10000)]
@@ -238,7 +242,7 @@ def cohort_comparison_table(stats, nodes, table, center, external_path):
         raise ValueError('External gene mappings contain inconsistent CpG statistics')
     external = external.drop_duplicates('CpG_ID').rename(columns={
         'Delta_beta_BC_minus_healthy': 'external_delta_beta_BC_minus_healthy'})
-    if not np.allclose(external.BC_GSE226569_mean_beta-external.Healthy_GSE101961_mean_beta,
+    if not np.allclose(external[cancer]-external[healthy],
                        external.external_delta_beta_BC_minus_healthy, equal_nan=True):
         raise ValueError('External delta beta does not agree with BC and control means')
     records = pd.DataFrame([dict(node_id=node, node_name=name, CpG_ID=name.split('_',1)[0],
@@ -457,7 +461,7 @@ def create_neighbor_correlation_plots(dataset, node_id, model='PNA', *, xai_plot
     features = Path(features or generated/'data'/f'dnam_features_bc_{model}.csv')
     metadata = Path(metadata or ROOT/'raw/sample_metadata.tsv')
     matrix = Path(matrix or ROOT/'raw/GSE66695_matrix_processed.txt.gz')
-    external = Path(external or ROOT/'external_evaluation/results/cpg_gene_beta_comparison.tsv')
+    external = Path(external or ROOT/'external_evaluation/results/GSE69914/cpg_gene_beta_comparison.tsv')
     requested_names = list(nodes.values())
     if prediction_group == 'RN':
         requested_names = list(dict.fromkeys(requested_names+table.loc[table.seed_score.gt(0), 'name'].tolist()))

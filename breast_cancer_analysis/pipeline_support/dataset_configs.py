@@ -8,7 +8,7 @@ import json
 from omegaconf import OmegaConf
 from .preprocessing_grid import load_preprocessing_config, preprocessing_configs
 from .seed_inputs import seed_signature
-from .artifact_layout import LAYOUT, apply_artifact_layout
+from .artifact_layout import DATA_KEYS, LAYOUT, MODEL_KEYS, apply_artifact_layout
 
 ROOT=Path(__file__).resolve().parents[1]
 PATH_BASE=ROOT/'train_gnn'
@@ -18,6 +18,16 @@ def resolve_dataset_folder(folder):
     """Relative folder names always refer to this analysis, independent of cwd."""
     path=Path(folder).expanduser()
     return (path if path.is_absolute() else ROOT/path).resolve()
+
+
+def normalize_bc_artifact_names(config):
+    """Correct AML names inherited by BC snapshots from old Optuna defaults."""
+    raw = OmegaConf.to_container(config, resolve=False)
+    for key in DATA_KEYS | MODEL_KEYS:
+        value = raw.get(key)
+        if isinstance(value, str):
+            directory, separator, filename = value.rpartition('/')
+            config[key] = directory + separator + filename.replace('_aml_', '_bc_')
 
 
 def bind_dataset_paths(config,folder):
@@ -39,7 +49,9 @@ def bind_dataset_paths(config,folder):
         if key in {'p_base','p_base_files','p_generated_files'} or not key.startswith('p_') or not isinstance(value,str):continue
         if '${p_base_files}' in value or (Path(value).is_absolute() and 'preprocessed' in Path(value).parts):
             config[key]='${p_base_files}'+value.replace('${p_base_files}','').rsplit('/',1)[-1]
+    normalize_bc_artifact_names(config)
     for values in config.get('model_overrides',{}).values():
+        normalize_bc_artifact_names(values)
         if 'p_generated_files' in values:
             values.p_generated_files=generated_root(str(values.p_generated_files))
     config.artifact_layout=LAYOUT
@@ -129,6 +141,7 @@ def write_tuned_dataset(config,directory):
         'validation_score':result.get('validation_score'),'trial':result.get('trial'),
         'input_fingerprint':result.get('input_fingerprint'),'directory':str(directory.resolve())}
     saved.artifact_layout='split_v1'
+    normalize_bc_artifact_names(saved)
     apply_artifact_layout(saved)
     temporary=target.with_suffix('.yaml.part');OmegaConf.save(saved,temporary);temporary.replace(target)
     print(f'{name}: saved tuned settings to {target}',flush=True)

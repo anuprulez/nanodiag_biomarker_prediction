@@ -13,8 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATASET = 'data_corr_0.33_knn_n_3000_n_neg_10000'
 DISEASES = {'bc': 'breast_cancer_analysis', 'aml': 'aml_analysis'}
 EXTERNAL_INPUTS = {
-    'bc': ('GSE101961_series_matrix.txt.gz', 'GSE226569_series_matrix.txt.gz',
-           'GSE226569_Methy_ProcessedMatrix.csv.gz', 'GPL13534_probe_annotation.tsv'),
+    'bc': ('GSE69914_series_matrix.txt.gz', 'GPL13534_probe_annotation.tsv'),
     'aml': ('GSE40279_series_matrix.txt.gz', 'GSE62298_series_matrix.txt.gz'),
 }
 STAGES = ('train', 'compare-predictions', 'accumulate', 'xai', 'umap')
@@ -73,10 +72,12 @@ def prepare_reference(root, disease, offline, execute):
         if offline:
             raise ValueError('Missing offline GEO sources:\n' + '\n'.join(str(path) for path in missing))
         execute('external_evaluation/download_datasets.py')
-    tables = [evaluation/'results'/file for file in
+    results = evaluation/'results' / ('GSE69914' if disease == 'bc' else '.')
+    tables = [results/file for file in
               ('shared_cpg_statistics.tsv', 'cpg_gene_beta_comparison.tsv')]
     if not all(path.is_file() and path.stat().st_size for path in tables):
-        execute('external_evaluation/evaluate_datasets.py')
+        execute('external_evaluation/build_gse69914_reference.py' if disease == 'bc'
+                else 'external_evaluation/evaluate_datasets.py')
 
 
 def archived_runs(dataset, models, disease):

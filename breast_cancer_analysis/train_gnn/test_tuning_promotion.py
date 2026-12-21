@@ -50,6 +50,22 @@ class DatasetConfigTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'different seeds'):
                 write_tuned_dataset(current,exports)
 
+    def test_tuned_training_uses_cohort_artifact_names(self):
+        from pipeline_support.dataset_configs import bind_dataset_paths
+        search = OmegaConf.load(Path(__file__).resolve().parents[1] / 'config/optuna.yaml')
+        defaults = OmegaConf.create(OmegaConf.to_container(search.runtime_defaults, resolve=False))
+        defaults.model_type = ['PNA', 'XGBoost']
+        with tempfile.TemporaryDirectory() as temp:
+            defaults.p_base = str(Path(temp)) + '/'
+            config = bind_dataset_paths(defaults, temp)
+            for name in config.model_type:
+                with self.subTest(model=name):
+                    active = apply_model_settings(config, name)
+                    self.assertEqual(Path(active.p_test_loader_ids).name, f'test_ids_bc_{name}.pt')
+                    self.assertEqual(Path(active.p_test_probe_genes).name, f'test_probe_genes_bc_{name}.csv')
+                    self.assertEqual(Path(active.p_pred_likely_pos).name, f'pred_likely_pos_bc_{name}.csv')
+                    self.assertEqual(Path(active.p_all_class_pred_probs).name, f'all_class_pred_probs_bc_{name}.pt')
+
     def test_training_pipeline_passes_dataset_config_to_training(self):
         import run_pipeline
         with tempfile.TemporaryDirectory() as temp:

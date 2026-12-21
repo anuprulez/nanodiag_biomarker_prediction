@@ -151,7 +151,7 @@ def metric_data(generated, number):
 
 def methylation_data(generated, number):
     data = generated/'external_delta_beta/data'
-    note = 'The plotted BC panel contains 31 CpGs; caption text reports 33.' if number == 'Figure 6' else ''
+    note = ''
     return Figure(number, 'External-cohort candidate methylation distributions', [
         source_table(data/'selected_cpgs.tsv', 'CpG panel, order and effect sizes'),
         source_table(data/'external_beta.tsv.gz', 'Sample-level beta matrix'),
@@ -160,6 +160,11 @@ def methylation_data(generated, number):
 
 
 def delta_data(dataset, number, is_bc):
+    if __package__:
+        from . import panel_threshold
+    else:
+        sys.path.insert(0, str(ROOT))
+        from post_evaluation_support import panel_threshold
     data = dataset/'generated'/CONSENSUS
     suffix = 'PNA_' + dataset.name.removeprefix('data_')
     disease = 'BC' if is_bc else 'AML'
@@ -170,7 +175,7 @@ def delta_data(dataset, number, is_bc):
     for position, group in enumerate(('likely_positive', 'negative')):
         path = data/f'{group}_common_unique_cpgs_{suffix}.tsv'
         frame = load(path).dropna(subset=[internal, external])
-        frame['within_criterion'] = (frame[external].abs().ge(.30)
+        frame['within_criterion'] = (frame[external].abs().ge(panel_threshold(disease))
             & frame.External_p_value.lt(.01) & frame.External_FDR.lt(.01)
             & (frame[internal] * frame[external]).gt(0))
         for offset, (cohort, col) in enumerate((('original', internal), ('external', external)), start=1):
@@ -178,7 +183,7 @@ def delta_data(dataset, number, is_bc):
             frame[f'{cohort}_boxplot_x'] = 3 * position + offset + rng.uniform(-.13, .13, len(frame))
         tables.append(Table(f'Panels {"A" if position == 0 else "B"} and C — {group}',
                             frame, relative(path)))
-    summary = data/f'delta_beta_original_vs_external_abs_external_ge_0.30_summary_{suffix}.tsv'
+    summary = data/f'delta_beta_original_vs_external_abs_external_ge_{panel_threshold(disease):.2f}_summary_{suffix}.tsv'
     tables.append(source_table(summary, 'Panel D — criterion counts and correlations'))
     note = ('The plotted LP/RN denominators are 177/67; caption text reports 189/70.'
             if is_bc else 'The plotted LP/RN denominators are 254/215; caption text reports 259/218.')

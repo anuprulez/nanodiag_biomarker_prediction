@@ -15,7 +15,7 @@ COHORTS = [('original_patient_CV', 'Original cohort', '#0072B2'),
 MODELS = [('Random Forest', 'Random Forest'),
           ('XGBoost', 'XGBoost'), ('TabPFN3', 'TabPFN'), ('TabICLv2', 'TabICL')]
 
-def cohort_confusion_figure(predictions, disease, title):
+def cohort_confusion_figure(predictions, disease, title, *, external_control_label='Healthy'):
     # Original layout: cohort panels A/B in rows, four models in columns.
     fig, axes = plt.subplots(2, len(MODELS), figsize=(17, 10.5))
     fig.subplots_adjust(left=.085, right=.90, bottom=.12, top=.83,
@@ -33,7 +33,7 @@ def cohort_confusion_figure(predictions, disease, title):
                     ax.text(j,i,f'{matrix[i,j]:,}\n({fractions[i,j]:.1%})',
                             ha='center',va='center',fontsize=15.5,
                             color='white' if fractions[i,j]>.6 else '#202020')
-            labels = ['Healthy', 'Breast cancer' if disease=='BC' else 'AML']
+            labels = ['Healthy' if row == 0 else external_control_label, 'Breast cancer' if disease=='BC' else 'AML']
             ax.set_xticks([0,1],labels); ax.set_yticks([0,1],labels)
             ax.set_xlabel('Predicted class', fontsize=17, labelpad=8)
             ax.set_ylabel('Ground truth', fontsize=17, labelpad=8)

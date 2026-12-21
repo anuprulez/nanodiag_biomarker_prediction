@@ -29,7 +29,8 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from . import result_root, evaluation_summary, external_evaluation_root
+from . import result_root, evaluation_summary, external_evaluation_root, external_reference_results
+from . import panel_threshold
 from .annotation_publication import annotation_figure, reactome_figure
 from .publication import performance_figure, external_distribution_figure, forest_figure, save_publication
 
@@ -58,7 +59,7 @@ def load_panel(base, disease, expected):
     frame = pd.read_csv(src, sep='\t')
     internal = f'Internal_delta_beta_{disease}_minus_healthy'
     external = f'Delta_beta_{disease}_minus_healthy'
-    flags = (frame.n_runs.eq(5) & frame[external].abs().ge(.30)
+    flags = (frame.n_runs.eq(5) & frame[external].abs().ge(panel_threshold(disease))
              & frame.External_p_value.lt(.01) & frame.External_FDR.lt(.01)
              & frame[internal].ne(0) & frame[external].ne(0)
              & np.sign(frame[internal]).eq(np.sign(frame[external])))
@@ -126,25 +127,37 @@ def load_geo_module(root, disease):
 
 
 def read_external(root, disease, wanted):
+    if disease == 'BC':
+        path = external_evaluation_root(root)/'raw/TCGA-BRCA.450.gz'
+        samples = pd.read_table(path, nrows=0).columns[1:]
+        samples = samples[samples.str.endswith(('-01', '-11'))]
+        with gzip.open(path, 'rt') as source:
+            next(source)
+            rows = {}
+            for line in source:
+                probe, _, values = line.rstrip('\n').partition('\t')
+                if probe in wanted:
+                    rows[probe] = values.split('\t')
+        columns = pd.read_table(path, nrows=0).columns[1:]
+        beta = pd.DataFrame(rows, index=columns).loc[samples].apply(pd.to_numeric, errors='coerce')
+        beta.index.name = 'sample_id'
+        meta = pd.DataFrame({'series':'TCGA-BRCA', 'label':samples.str.endswith('-01').astype(int)},
+                            index=beta.index)
+        return beta, meta
+
     geo = load_geo_module(root, disease)
     matrices, records = [], []
-    series = ('GSE101961', 'GSE226569') if disease == 'BC' else ('GSE40279', 'GSE62298')
+    series = ('GSE40279', 'GSE62298')
     for label, study in enumerate(series):
         path = external_evaluation_root(root)/'raw'/f'{study}_series_matrix.txt.gz'
         with gzip.open(path, 'rt') as source:
             samples, meta = geo.read_header(source)
         rows = {}
-        if disease == 'BC':
-            iterator = geo.rows(study, external_evaluation_root(root)/'raw')
-            for cpg, values in iterator:
+        with gzip.open(path, 'rt') as source:
+            geo.read_header(source)
+            for cpg, values in geo.beta_rows(source, len(samples)):
                 if cpg in wanted:
                     rows[cpg] = pd.to_numeric(pd.Series(values), errors='coerce').to_numpy(float)
-        else:
-            with gzip.open(path, 'rt') as source:
-                geo.read_header(source)
-                for cpg, values in geo.beta_rows(source, len(samples)):
-                    if cpg in wanted:
-                        rows[cpg] = pd.to_numeric(pd.Series(values), errors='coerce').to_numpy(float)
         matrices.append(pd.DataFrame(rows, index=pd.Index(samples, name='sample_id')))
         for i, sample in enumerate(samples):
             chars = ' | '.join(row[i] for row in meta.get('!Sample_characteristics_ch1', []))
@@ -173,7 +186,9 @@ def get_matrices(root, config, wanted, out):
     cache = out/'cache'
     cache.mkdir(exist_ok=True)
     disease = 'BC' if root.name == 'breast_cancer_analysis' else 'AML'
-    inputs = [Path(config.p_arrays), Path(config.p_sample_metadata)] + sorted((external_evaluation_root(root)/'raw').glob('*.gz'))
+    raw = external_evaluation_root(root)/'raw'
+    external_inputs = [raw/'TCGA-BRCA.450.gz'] if disease == 'BC' else sorted(raw.glob('*.gz'))
+    inputs = [Path(config.p_arrays), Path(config.p_sample_metadata), *external_inputs]
     fingerprint = dict(wanted=sorted(wanted), files=[(str(p), p.stat().st_size, p.stat().st_mtime_ns) for p in inputs])
     token = hashlib.sha256(json.dumps(fingerprint).encode()).hexdigest()
     stamp = cache/'fingerprint.json'
@@ -554,7 +569,7 @@ def main(root=None):
     panel.to_csv(out/'data/fixed_candidate_panel.tsv',sep='\t',index=False)
     seed_frame=pd.read_csv(config.p_seeds,sep='\t')
     seeds=set(seed_frame['probeID' if disease=='BC' else 'CpG_ID'])
-    shared=pd.read_csv(external_evaluation_root(root)/'results/shared_cpg_statistics.tsv',sep='\t',usecols=['CpG_ID'])
+    shared=pd.read_csv(external_reference_results(root)/'shared_cpg_statistics.tsv',sep='\t',usecols=['CpG_ID'])
     universe=sorted(set(shared.CpG_ID));rng=np.random.default_rng(RANDOM_SEED)
     available=sorted(set(universe)-seeds-set(panel.CpG_ID))
     pool=list(rng.choice(available,min(args.background_size,len(available)),replace=False))
@@ -601,7 +616,7 @@ def main(root=None):
     manifest=dict(disease=disease,panel_size=expected,panel_source=str(source),panel_source_sha256=digest(source),
                   fixed_CpGs=list(panel.CpG_ID),external_comparison_panels=external_panel_sources,
                   displayed_external_panels=['seeds_only','candidates_only'],seed_source=str(config.p_seeds),seed_sha256=digest(config.p_seeds),
-                  threshold=dict(external_abs_delta_beta_ge=.30,external_p_value_lt=.01,external_FDR_lt=.01,
+                  threshold=dict(external_abs_delta_beta_ge=panel_threshold(disease),external_p_value_lt=.01,external_FDR_lt=.01,
                                  same_nonzero_direction=True,common_training_runs=5),
                   patients=dict(original=len(original),external=len(external)),random_seed=RANDOM_SEED,
                   original_external_GSM_overlap=accession_overlap,
@@ -615,7 +630,7 @@ def main(root=None):
     (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
     lines=[f'# {disease}: fixed {expected}-CpG post-evaluation', '',CAUTION,'',
            '## Inputs and selection','',
-           'Fixed panel: common likely-positive CpGs in all five runs, |external Δβ| ≥ 0.30, external P < 0.01, external BH FDR < 0.01, and matching nonzero direction.',
+           f'Fixed panel: common likely-positive CpGs in all five runs, |external Δβ| ≥ {panel_threshold(disease):.2f}, external P < 0.01, external BH FDR < 0.01, and matching nonzero direction.',
            'Patient means were independently recomputed from raw beta matrices and checked against the selected CpG table.',
            '', '## Patient-level performance (exploratory)', '',
            '| Panel | Cohort | CpGs | AUROC | AUPRC | Brier | Sensitivity at 95% specificity |',
@@ -636,7 +651,7 @@ def main(root=None):
               'Clinical decision curves, prognosis and disease-subtype claims require suitable outcomes, clinical thresholds and independent cohorts; none are invented.',
               '', '## Artifacts','',
               'Plots: forest, original/external patient heatmaps, PCA, candidate and common predicted-negative CpG distributions, ROC/PR comparisons, panel-size curve, matched-random baseline, genomic annotation and Reactome enrichment when available.',
-              'External performance tables additionally compare all common likely-positive and predicted-negative CpGs from the unthresholded five-run delta-beta tables. The external ROC/PR figure displays seeds only and candidates only. All models predict disease vs healthy patients; predicted negative refers to CpG-node status, not patient status. No 0.30/P/FDR filter is applied to those two complete groups.',
+              'External performance tables additionally compare all common likely-positive and predicted-negative CpGs from the unthresholded five-run delta-beta tables. The external ROC/PR figure displays seeds only and candidates only. All models predict disease vs healthy patients; predicted negative refers to CpG-node status, not patient status. No effect/P/FDR filter is applied to those two complete groups.',
               'Data: fixed panel, pointwise Welch intervals, patient betas/annotations, folds, predictions, performance with bootstrap intervals, paired incremental AUROC, panel-size selections, random-panel memberships, coverage, pathway results and annotation status.',
               'Reproducibility: manifest.json, input fingerprints, resource checksum and cache/. Pickle caches are local outputs, not third-party inputs.',
               '', '## Next independent validation','',

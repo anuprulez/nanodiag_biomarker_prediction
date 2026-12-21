@@ -45,10 +45,11 @@ def main(out, expected=None):
     assert set(plotted.loc[plotted.TCGA_BRCA_log2FC.notna(),'CpG_ID'])==set(expected.index)
     labels=pd.read_csv(base/'cross_cohort_comparison/data/displayed_CpG_gene_labels.tsv',sep='\t')
     assert labels.CpG_ID.is_unique
-    assert set(labels.CpG_ID)==set(plotted.loc[plotted.TCGA_BRCA_log2FC.notna(),'CpG_ID'])
+    opposite = plotted.TCGA_BRCA_log2FC.mul(plotted.GSE66695_delta_beta).lt(0)
+    assert set(labels.CpG_ID) == set(plotted.loc[opposite, 'CpG_ID'])
     result=dict(status='passed',fixed_CpGs=len(plotted),labels=len(labels),expression_samples=n,blocked_genes=len(blocked),
                 checks=['Genome-wide patient-blocked GLS matches independent numpy calculation','Genome-wide BH FDR matches scipy',
-                        'Coefficient intervals contain point estimates','Selected CpGs and original sample-level methylation contrasts match','All plotted candidates labeled'])
+                        'Coefficient intervals contain point estimates','Selected CpGs and original sample-level methylation contrasts match','Only opposite-direction candidates labeled'])
     (base/'cross_cohort_comparison/validation.json').write_text(json.dumps(result,indent=2))
     print(json.dumps(result,indent=2),flush=True)
     return result

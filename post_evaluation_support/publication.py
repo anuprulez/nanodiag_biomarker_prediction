@@ -166,6 +166,52 @@ def external_distribution_figure(panel, matrix, metadata, disease, group_label='
     return fig
 
 
+def save_tcga_distributions(group, panel, beta, meta):
+    """Export a standalone top-20 figure and the complete ranked series."""
+    from tempfile import TemporaryDirectory
+
+    ranked = panel.sort_values('External_delta_beta', key=lambda values: values.abs(),
+                               ascending=False, kind='stable')
+    page_size = 30
+    pages = (len(ranked) + page_size - 1) // page_size
+    if not pages or not ranked.CpG_ID.is_unique:
+        raise ValueError('Expected a nonempty panel of distinct CpGs')
+    stem = 'external_methylation_cohort_distribution_TCGA-BRCA'
+    folder = group/'plots'/'TCGA-BRCA_all'
+    folder.mkdir(parents=True, exist_ok=True)
+    title = 'Breast cancer prioritised CpGs · TCGA-BRCA'
+
+    def make_page(subset, caption, subtitle):
+        fig = external_distribution_figure(subset, beta, meta, 'BC', control_label='Normal')
+        # Reserve the same physical header and footer space on shorter final pages.
+        extra = .32
+        height = fig.get_figheight() + .9 + extra
+        fig.set_figheight(height)
+        fig.subplots_adjust(top=1 - (1.65 + extra) / height, bottom=.73 / height)
+        fig.legends[0].set_bbox_to_anchor((.5, 1 - (.46 + extra) / height))
+        fig.suptitle(title, fontsize=18, y=1 - .09 / height)
+        fig.text(.5, 1 - .46 / height, subtitle, ha='center', va='top', fontsize=14)
+        fig.text(.5, .08 / height, caption, ha='center', fontsize=12)
+        return fig
+
+    with TemporaryDirectory(dir=folder) as temp, plt.rc_context(STYLE):
+        top = ranked.head(20)
+        save_publication(make_page(top, '1/1', subtitle=f'Top {len(top)} by absolute Δβ'), group, stem)
+        for page, start in enumerate(range(0, len(ranked), page_size), 1):
+            subset = ranked.iloc[start:start + page_size]
+            subtitle = f'Ranks {start+1}–{start+len(subset)} by absolute Δβ'
+            fig = make_page(subset, f'{page}/{pages}', subtitle)
+            fig.savefig(Path(temp)/f'{stem}_{page:02d}.pdf', dpi=300, bbox_inches='tight',
+                        facecolor='white')
+            plt.close(fig)
+        files = list(Path(temp).glob('*.pdf'))
+        for path in files:
+            path.replace(folder/path.name)
+        for old in folder.glob(f'{stem}_[0-9][0-9]*.pdf'):
+            if old.name not in {path.name for path in files}:
+                old.unlink()
+
+
 def forest_figure(panel, disease):
     """Paired cohort effects and pointwise Welch intervals, with no footer."""
     from matplotlib.ticker import MaxNLocator

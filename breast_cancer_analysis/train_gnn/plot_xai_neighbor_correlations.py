@@ -12,6 +12,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+import sys
 
 import matplotlib
 matplotlib.use('Agg')
@@ -22,6 +23,9 @@ import pandas as pd
 from scipy.stats import pearsonr, spearmanr
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT.parent))
+from post_evaluation_support import external_reference_results
+
 DEFAULT_DATASET = ROOT/'data_corr_0.33_knn_n_3000_n_neg_10000'
 
 
@@ -251,7 +255,8 @@ def cohort_comparison_table(stats, nodes, table, center, external_path):
                             for node, name in nodes.items()])
     records = records.join(stats, on='node_name', validate='many_to_one')
     records = records.merge(external, on='CpG_ID', how='left', validate='many_to_one', indicator=True)
-    records['matched_external'] = records.pop('_merge').eq('both')
+    records['in_external_reference'] = records.pop('_merge').eq('both')
+    records['matched_external'] = np.isfinite(records.external_delta_beta_BC_minus_healthy)
     return records
 
 
@@ -265,6 +270,8 @@ def delta_beta_scatter(comparison, center, center_name):
                                        ('blue_other', 'tab:blue', 'Other plotted nodes', 'o'),
                                        ('xai_node', '#c43b3b', f'XAI node {center}', '*')]:
         subset = valid.loc[valid.node_group.eq(group)]
+        if subset.empty:
+            continue
         ax.scatter(subset[xfield], subset[yfield], color=color, label=label,
                    marker=marker, s=320 if group == 'xai_node' else 140,
                    edgecolors='white', linewidth=.7, zorder=4 if group == 'xai_node' else 3)
@@ -282,9 +289,14 @@ def delta_beta_scatter(comparison, center, center_name):
     ax.set_xticks(ticks)
     ax.set_yticks(ticks)
     ax.set_aspect('equal', adjustable='box')
+    if not valid.node_id.eq(center).any():
+        ax.text(.98, .04, f'Node {center} · external Δβ unavailable', transform=ax.transAxes,
+                ha='right', va='bottom', fontsize=17, bbox=dict(facecolor='white', edgecolor='none'))
     ax.set_xlabel('Original cohort Δβ\n(Breast Cancer − normal controls)', fontsize=36)
-    ax.set_ylabel('External cohort Δβ\n(Breast Cancer − normal controls)', fontsize=36)
-    ax.set_title(f'Breast Cancer: current versus external cohort methylation effects\n'
+    cohort = next((name[len('BC_'):-len('_mean_beta')] for name in comparison
+                   if name.startswith('BC_') and name != 'BC_mean_beta' and name.endswith('_mean_beta')), 'External cohort')
+    ax.set_ylabel(f'{cohort} Δβ\n(Breast Cancer − normal controls)', fontsize=36)
+    ax.set_title(f'Breast Cancer: GSE66695 vs {cohort}\n'
                  f'XAI node {center}: {center_name} and its displayed neighbors', fontsize=25, pad=16)
     ax.tick_params(labelsize=27)
     ax.set_axisbelow(True)
@@ -461,7 +473,7 @@ def create_neighbor_correlation_plots(dataset, node_id, model='PNA', *, xai_plot
     features = Path(features or generated/'data'/f'dnam_features_bc_{model}.csv')
     metadata = Path(metadata or ROOT/'raw/sample_metadata.tsv')
     matrix = Path(matrix or ROOT/'raw/GSE66695_matrix_processed.txt.gz')
-    external = Path(external or ROOT/'external_evaluation/results/GSE69914/cpg_gene_beta_comparison.tsv')
+    external = Path(external or external_reference_results(ROOT)/'cpg_gene_beta_comparison.tsv')
     requested_names = list(nodes.values())
     if prediction_group == 'RN':
         requested_names = list(dict.fromkeys(requested_names+table.loc[table.seed_score.gt(0), 'name'].tolist()))
@@ -520,7 +532,7 @@ def create_neighbor_correlation_plots(dataset, node_id, model='PNA', *, xai_plot
     comparison.to_csv(data_dir/f'XAI_neighbor_delta_beta_current_vs_external_node_{node_id}_{model}.tsv', sep='\t', index=False)
     missing = comparison.loc[~comparison.matched_external, 'node_name'].tolist()
     if missing:
-        print(f'Nodes absent from external cohort (excluded from scatter): {missing}', flush=True)
+        print(f'Nodes without an external effect (excluded from scatter): {missing}', flush=True)
     for fig, name in (
             ((all_seed_correlation_plot(results, node_id, nodes[node_id], method) if prediction_group == 'RN'
               else correlation_plot(results, node_id, nodes[node_id], method)), seed_stem if prediction_group == 'RN' else stem),
@@ -547,6 +559,7 @@ def create_neighbor_correlation_plots(dataset, node_id, model='PNA', *, xai_plot
                       correlation='Pairwise finite sample methylation values; no NeDBIT or seed-score features',
                       delta_beta='Current and external cohort mean BC beta minus mean healthy-control beta; scatter x=current, y=external',
                       center_node_id=node_id, center_name=nodes[node_id],
+                      missing_external_nodes=missing,
                       center_delta_beta=center_delta)
     (data_dir/f'{stem}.json').write_text(json.dumps(provenance, indent=2)+'\n')
     print(results[['neighbor_node_id', 'neighbor_name', 'node_group', 'correlation',

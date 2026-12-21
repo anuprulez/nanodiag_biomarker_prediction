@@ -27,6 +27,8 @@ def distribution(group, selected, external, meta, disease='BC'):
 
 
 def plot_distribution(group, selected, beta, meta, disease):
+    if disease == 'BC' and set(meta.series) == {'TCGA-BRCA'}:
+        publication.save_tcga_distributions(group, selected, beta, meta)
     panel = selected
     if disease == 'BC':
         panel = selected.sort_values('External_delta_beta', key=lambda values: values.abs(),

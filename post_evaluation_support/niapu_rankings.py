@@ -153,7 +153,7 @@ Four classifiers: Random Forest, XGBoost, TabPFN and TabICL, with the same fixed
 
 This panel uses external disease labels for feature selection, so external accuracy is exploratory and selection-biased, not an independent validation estimate. NIAPU preprocessing also used the original methylation cohort; original-patient CV is conditional on the already-selected panel. Case/control study and cell composition are confounded in the external cohorts, and in the original AML cohort. Reported confidence intervals do not account for feature-selection bias or study confounding.
 
-Data sources: original and external methylation match the disease's existing evaluation pipeline (BC: GSE66695 original, GSE69914 external; AML: GSE50660/GSE58477 original, GSE40279/GSE62298 external). Expression data are not used in this comparison.
+Data sources: original and external methylation match the disease's existing evaluation pipeline (BC: GSE66695 original, TCGA-BRCA external; AML: GSE50660/GSE58477 original, GSE40279/GSE62298 external). Expression data are not used in this comparison.
 
 Outputs: data/selected_niapu_CpGs.tsv; data/all_common_likely_positive_CpGs.tsv; data/candidate_cohort_performance.tsv; data/candidate_cohort_predictions.tsv; candidate_cohort_comparison.pdf; plots/candidate_cohort_*.pdf/svg/png; fitted models and model/selection manifests. Existing post-evaluation results are not modified.
 '''

@@ -129,6 +129,8 @@ def main():
     parser.add_argument('--timeout',type=float)
     parser.add_argument('--study-tag')
     parser.add_argument('--search-space',type=Path)
+    parser.add_argument('--include-geo-comparisons', action='store_true',
+                        help='Also render supplementary GEO comparisons during BC accumulation')
     parser.add_argument('--offline', action='store_true', help='Accumulate with cached resources only, including expression')
     sys.path.insert(0,str(HERE.parent))
     from experiment_records import training_log
@@ -155,7 +157,7 @@ def main():
         if not requested:
             parser.error('external-evaluation requires --folder or --folders')
         folders = [resolve_dataset_folder(folder) for folder in requested]
-        command = [sys.executable, '-u', str(HERE/'external_evaluation/compare_gse66313.py'),
+        command = [sys.executable, '-u', str(HERE/'external_evaluation/compare_tcga_brca.py'),
                    '--folders', *[str(folder) for folder in folders]]
         print(' '.join(command), flush=True)
         if not args.dry_run:
@@ -257,6 +259,7 @@ def main():
                 if stage in ('compare-predictions','accumulate') and args.models:extra+=['--models',*args.models]
                 if stage=='compare-predictions' and not args.dry_run:(folder/'generated/evaluation').mkdir(exist_ok=True)
             if stage == 'accumulate':
+                if args.include_geo_comparisons: extra.append('--include-geo-comparisons')
                 if args.offline: extra.append('--offline')
                 if args.rscript: extra.extend(['--rscript', args.rscript])
                 if args.refresh_expression: extra.append('--refresh-expression')

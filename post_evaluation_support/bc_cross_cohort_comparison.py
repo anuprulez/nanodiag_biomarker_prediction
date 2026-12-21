@@ -70,7 +70,7 @@ def main(base, *, candidate_only=False):
     with plt.rc_context({'font.family':'DejaVu Sans','font.size':14.3,'axes.labelsize':14.3,'xtick.labelsize':14.3,'ytick.labelsize':14.3,'pdf.fonttype':42,'svg.fonttype':'none'}):
         # Keep enough area for one two-line label per qualifying CpG.
         scale = max(1.0, (primary.inverse_direction / 20) ** 0.5)
-        fig,ax=plt.subplots(figsize=(12.5 * scale, 8.5 * scale))
+        fig,ax=plt.subplots(figsize=(10.25 * scale, 8.5 * scale))
         handles,legend_labels=scatter_context(ax,plotted,base.parent/'data/candidate_genomic_annotation.tsv','TCGA_BRCA_log2FC','GSE66695_delta_beta',out)
         categories=pd.read_csv(out/'data/plotted_genomic_context.tsv',sep='\t').set_index('CpG_ID')
         all_sites['plot_display_class']=all_sites.CpG_ID.map(categories.display_category)
@@ -84,9 +84,10 @@ def main(base, *, candidate_only=False):
         ax.set(xlabel='TCGA-BRCA expression log₂FC (breast cancer / normal)',ylabel='GSE66695 methylation Δβ (breast cancer − normal)')
         ax.set_title(f'Breast cancer: TCGA-BRCA gene expression vs GSE66695 methylation\n{len(plotted)} of {count} prioritised CpGs | Gene expression P < 0.01 and FDR < 0.01',fontsize=16.9,pad=12)
         ax.spines[['top','right']].set_visible(False)
-        fig.legend(handles,legend_labels,loc='lower center',bbox_to_anchor=(.53,.008),ncol=3,frameon=False,fontsize=10.5,columnspacing=1.3,handletextpad=.5,labelspacing=.45)
-        fig.tight_layout(rect=[0,.105,1,1],pad=.65)
-        unobstructed_labels(fig,ax,plotted,'TCGA_BRCA_log2FC','GSE66695_delta_beta',out,label_all=False)
+        legend_labels = [label.replace(" (n=", "\n(n=").replace(" + ", "+").replace("Unannotated, opposite direction", "Unannotated, inverse") for label in legend_labels]
+        fig.legend(handles,legend_labels,loc='lower center',bbox_to_anchor=(.5,.008),ncol=len(handles),frameon=False,fontsize=10.5,columnspacing=.75,handlelength=1,handletextpad=.4)
+        fig.tight_layout(rect=[0,.073,1,1],pad=.65)
+        unobstructed_labels(fig,ax,plotted,'TCGA_BRCA_log2FC','GSE66695_delta_beta',out,label_all=False,top_per_quadrant=10, label_size=14)
 
     save_publication(fig,out,'GSE66695_delta_beta_vs_TCGA_expression_log2FC')
     text=f'''# BC: filtered cross-cohort methylation–expression comparison
@@ -99,7 +100,7 @@ Retained: {len(plotted)}/{count} CpGs; inverse signs: {int(primary.inverse_direc
 
 Methylation: GSE66695, 80 tumors / 40 normals. Expression: TCGA-BRCA, 775 tumors / 84 normals, patient-blocked limma on log2(RSEM normalized count + 1). This compares effects across independent cohorts, not patient-level methylation–expression correlations. Inverse signs alone do not establish regulation or causality. Legacy gene contexts do not establish active targets.
 
-Labels identify CpGs with opposite methylation and expression directions, using genes that pass both thresholds. See summary_statistics.tsv for primary, promoter and unfiltered paired sensitivity results.
+Labels show up to 10 CpGs per opposite-direction quadrant ranked by absolute GSE66695 Δβ. See summary_statistics.tsv for primary, promoter and unfiltered paired sensitivity results.
 '''
     (out/'REPORT.md').write_text(text)
     inputs=[effects_file,gene_file,src/'all_genes_blocked_limma.tsv']

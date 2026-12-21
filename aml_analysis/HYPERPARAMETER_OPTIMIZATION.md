@@ -199,45 +199,22 @@ Parameter/API references:
 [TabPFN classifier](https://github.com/PriorLabs/TabPFN/blob/main/src/tabpfn/classifier.py),
 [TabICL classifier](https://tabicl.readthedocs.io/en/latest/api.html).
 
-## Focused PNA refinement
+## Tune all eight models on GSE58477
 
-`config/optuna_pna_refined.yaml` adds PNA-specific distributions for class-weight
-power, neighborhood fanout, feature dropout and embedding dropout. Per-model
-GNN spaces override entries in `spaces.GNN`. `neighbor_fanout` expands into
-`[fanout, fanout // 2, fanout // 4]` (minimum one) and is truncated to the number
-of GNN layers; the exported config stores the actual `neighbors_spread`.
-`initial_trials.PNA` queues the original winning parameters with several class
-weighting and sampling combinations before Optuna explores new candidates.
-
-The companion `config/config_pna_refined.yaml` keeps the original fixed dataset
-and partitions, with a 150-epoch upper budget, early stopping patience 20, and
-scheduler patience 5. Pruning waits until epoch 20. This is a larger search
-budget than the original 25-trial comparison.
+Run from `aml_analysis` for the existing 72-sample graph.
 
 ```bash
-python train_gnn/tune_models.py \
-  --config config/config_pna_refined.yaml \
-  --search-space config/optuna_pna_refined.yaml \
-  --models PNA --study-tag pna_refined --trials 50
+python run_pipeline.py --stage tune --folder data_corr_0.33_knn_n_3000_n_neg_10000 --study-tag all_seed32 --trials 25
 ```
 
-`--study-tag` isolates this experiment under
-`generated/optuna/pna_refined/PNA/`, preserving the original model studies.
-Repeating the command adds trials to the refinement study. Compare validation
-macro F1 only when choosing settings; a validation improvement does not establish
-superiority on held-out test data or across different data splits.
+All models use the same trial budget and seed 32. Each study selects the highest
+validation macro-F1 and evaluates that checkpoint once on the test partition.
+Repeated invocations add trials. The selected settings update the dataset config.
 
-The first 50-trial refinement completed with 22 completed trials and 28 pruned
-trials, without failures. Trial 49 achieved validation macro F1 0.904556 on
-`data_corr_0.33_knn_n_3000_n_neg_10000`, compared with the original PNA study's
-0.887260, GraphSAGE's 0.894857 and XGBoost's 0.889915. The selected settings are
-also installed under `model_overrides.PNA` in the shared config. They are tuned
-for this dataset; other preprocessing combinations may prefer different values.
-The validation comparison and full report are saved in
-`generated/optuna/pna_refined/validation_comparison.csv` and
-`generated/optuna/pna_refined/search_report.json` inside that dataset folder.
-No test evaluation was performed during this refinement. CatBoost, TabPFN and
-TabICL had no completed `best_params.json` results available for this comparison.
+The sampled scaling option caps training degrees at first-hop fanout when
+computing the normalization histogram. This approximates target degrees because
+bidirectional sampling can add reverse edges. Full scaling retains the original
+histogram. Identity scaling disables degree-dependent scaling.
 
 TabPFN and TabICL default to `tabular_device: auto` in tuning and ordinary
 training, allowing their libraries to select the available GPU. Tree models

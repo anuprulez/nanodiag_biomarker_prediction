@@ -41,6 +41,12 @@ graph features give 76 input features. The released two-cohort checkpoints
 have incompatible dimensions.
 
 
+For each split, preprocessing passes the largest connected component with
+at least one seed and four unlabeled nodes to NeDBIT. Equal-size components
+are ordered by their smallest feature name. The split manifest includes
+excluded features. Use `preprocessed/preprocessing_validation.json` for the
+actual node and label counts. Older results may use different components.
+
 ## Find your results
 
 In the dataset's `generated/` folder:

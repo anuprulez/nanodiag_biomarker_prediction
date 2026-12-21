@@ -28,6 +28,16 @@ class GPNA(torch.nn.Module):
             deg = degree(dst[mask], num_nodes=dataset.num_nodes, dtype=torch.long)[train_mask]
         else:
             deg = degree(dst, num_nodes=dataset.num_nodes, dtype=torch.long)
+        scaling = getattr(config, 'pna_scaling', 'full')
+        aggregation = getattr(config, 'pna_aggregation', 'full')
+        aggregators = {'full': ['mean', 'min', 'max', 'std'],
+                       'mean_std': ['mean', 'std']}[aggregation]
+        if scaling not in ('full', 'sampled', 'identity'):
+            raise ValueError(f'Unknown PNA scaling mode: {scaling}')
+        scalers = ['identity'] if scaling == 'identity' else ['identity', 'amplification', 'attenuation']
+        # Approximate sampled target degree. Reverse edges may add neighbors.
+        if scaling == 'sampled' and int(config.neighbors_spread[0]) > 0:
+            deg = deg.clamp(max=int(config.neighbors_spread[0]))
         histogram = torch.bincount(deg, minlength=1)
 
         torch.manual_seed(config.SEED)
@@ -37,8 +47,7 @@ class GPNA(torch.nn.Module):
         )
         self.convs = torch.nn.ModuleList([
             PNAConv(
-                hidden, hidden, ["mean", "min", "max", "std"],
-                ["identity", "amplification", "attenuation"], histogram,
+                hidden, hidden, aggregators, scalers, histogram,
             ) for _ in range(layers)
         ])
         self.norms = torch.nn.ModuleList([LayerNorm(hidden) for _ in range(layers)])

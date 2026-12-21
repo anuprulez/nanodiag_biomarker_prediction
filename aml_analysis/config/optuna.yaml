@@ -67,6 +67,18 @@ spaces:
       type: float
       low: 0.0
       high: 0.2
+  PNA:
+    batch_size: {type: categorical, choices: [64, 128]}
+    hidden_dim: {type: categorical, choices: [64, 128, 256]}
+    dropout: {type: float, low: 0.1, high: 0.5}
+    embedding_dropout: {type: float, low: 0.0, high: 0.2}
+    early_stopping_patience: {type: int, low: 15, high: 25, step: 5}
+    neighbors_spread:
+      type: categorical
+      choices: [[10, 5, 5], [25, 10, 5], [50, 25, 10], [100, 50, 10]]
+    class_weight_power: {type: categorical, choices: [0.5, 0.75, 1.0]}
+    pna_aggregation: {type: categorical, choices: [full, mean_std]}
+    pna_scaling: {type: categorical, choices: [full, sampled, identity]}
   GATv2:
     heads:
       type: categorical

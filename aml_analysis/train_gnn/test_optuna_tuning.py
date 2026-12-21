@@ -103,6 +103,11 @@ class OptunaTuningTests(unittest.TestCase):
                 self.assertIsInstance(result['parameters']['neighbors_spread'],list)
                 self.assertEqual(result['parameters']['neighbors_spread'],list(best.neighbors_spread))
                 self.assertEqual(best.model_type,name)
+                if name == 'PNA':
+                    self.assertEqual(best.SEED, 32)
+                    self.assertNotIn('stability', result)
+                    self.assertEqual(best.pna_scaling, result['parameters']['pna_scaling'])
+                    self.assertEqual(best.pna_aggregation, result['parameters']['pna_aggregation'])
                 self.assertNotIn('model_overrides',best)
                 if name in ('GATv2','GraphTransformer'):
                     self.assertEqual(best.hidden_dim%best.heads,0)

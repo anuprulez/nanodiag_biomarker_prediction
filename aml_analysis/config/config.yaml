@@ -1,7 +1,7 @@
 # AML preprocessing only; model/search/XAI defaults are in optuna.yaml.
 SEED: 32
 num_workers: 0
-gene_dim: 530
+gene_dim: 76
 split_ratios:
 - 0.7
 - 0.15
@@ -54,4 +54,4 @@ graph_signal_transform: beta
 p_sample_metadata: ${p_raw}harmonised/sample_metadata.tsv
 p_preprocessing_manifest: ${p_base_files}seed_preprocessing_manifest.json
 config_scope: preprocessing
-dataset_id: AML_harmonised
+dataset_id: AML_GSE58477

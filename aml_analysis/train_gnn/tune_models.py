@@ -116,8 +116,11 @@ def gnn_objective(trial, config, data, directory):
     criterion = torch.nn.CrossEntropyLoss(weight=weights.to(device))
     optimizer = torch.optim.AdamW(model.parameters(), lr=float(config.learning_rate),
                                   weight_decay=float(config.weight_decay))
+    scheduler_options = {}
+    if config.model_type == 'PNA':
+        scheduler_options = dict(threshold=0.0, threshold_mode='abs', min_lr=1e-6)
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-        optimizer, mode='max', factor=0.5, patience=int(config.lr_patience))
+        optimizer, mode='max', factor=0.5, patience=int(config.lr_patience), **scheduler_options)
     def loader(split):
         return NeighborLoader(data, input_nodes=getattr(data, split + '_mask'),
                               num_neighbors=list(config.neighbors_spread), batch_size=int(config.batch_size),
@@ -236,6 +239,8 @@ def input_fingerprint(config, search):
                    search=OmegaConf.to_container(OmegaConf.masked_copy(search, [key for key in search if key != 'runtime_defaults']), resolve=True), versions=versions(), optuna_version=optuna.__version__)
     # Adding more trials does not change the objective or search space.
     payload['search'].pop('n_trials', None)
+    if config.model_type != 'PNA':
+        payload['search']['spaces'].pop('PNA', None)
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
 
@@ -307,7 +312,13 @@ def optimize_model(config, search, name, n_trials, timeout=None, study_tag=None,
         trial_directory = directory / f'trial_{trial.number:05d}'
         trial_directory.mkdir()
         if name in GNN_MODELS:
-            return gnn_objective(trial, current, data, trial_directory)
+            try:
+                return gnn_objective(trial, current, data, trial_directory)
+            except torch.cuda.OutOfMemoryError as error:
+                if name != 'PNA':
+                    raise
+                trial.set_user_attr('prune_reason', 'CUDA out of memory')
+                raise optuna.TrialPruned('PNA neighborhood exceeded GPU memory') from error
         return tabular_objective(trial, current, dataset, trial_directory)
 
     finished_before = sum(trial.state.is_finished() for trial in study.trials)
@@ -364,7 +375,7 @@ def optimize_model(config, search, name, n_trials, timeout=None, study_tag=None,
     write_json(directory / 'test_metrics.json', dict(summary, test=test_metrics))
     write_json(directory / 'best_params.json', dict(summary, parameters=best_parameters,
                                                     test_evaluated=True))
-    print(f'{name}: trial {winner.number}, best validation macro_f1={validation_macro_f1!r}, '
+    print(f'{name}: selected trial {winner.number}, validation macro_f1={validation_macro_f1!r}, '
           f'test macro_f1={test_metrics["macro_f1"]!r}; results: {directory}', flush=True)
     return directory
 
@@ -391,9 +402,7 @@ def main():
     n_trials = args.trials if args.trials is not None else int(search.n_trials)
     if n_trials < 1 or (args.timeout is not None and args.timeout <= 0):
         parser.error('trials and timeout must be positive')
-    print(f'Tuning config: {config_path}; search space: {args.search_space.resolve()}; '
-          f'additional trials per model={n_trials} '
-          f"(source={'--trials' if args.trials is not None else 'search-space n_trials'})", flush=True)
+    print(f'Tuning config: {config_path}; search space: {args.search_space.resolve()}', flush=True)
     models = args.models if args.models is not None else list(search.models)
     if not models or any(name not in MODELS for name in models):
         parser.error(f'Choose models from {MODELS}')

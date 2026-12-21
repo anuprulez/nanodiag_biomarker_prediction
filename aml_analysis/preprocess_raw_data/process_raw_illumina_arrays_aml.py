@@ -541,6 +541,43 @@ def mark_seed_genes(seed_genes_path, genes_path, gene):
                 fout_gene.write(f"{gene_id} {name_gene} 0.0\n")
 
 
+def select_seeded_component(links_path, genes_path):
+    """Give NeDBIT one connected graph independent of the first edge in the file."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    if not Path(links_path).stat().st_size:
+        raise ValueError(f"{links_path}: no edges at this correlation threshold")
+    genes = pd.read_csv(genes_path, sep=" ", header=None)
+    links = pd.read_csv(links_path, sep=" ", header=None)
+    n = len(genes)
+    graph = coo_matrix((np.ones(len(links), dtype=np.int8), (links[0], links[1])), shape=(n, n))
+    count, labels = connected_components(graph, directed=False)
+    sizes = np.bincount(labels)
+    components = labels[genes[0].to_numpy()]
+    seeds = np.bincount(components[genes[2].to_numpy() > 0], minlength=count)
+    eligible = np.flatnonzero((seeds > 0) & (sizes - seeds >= 4))
+    if not len(eligible):
+        raise ValueError(f"{links_path}: no connected component with a seed and four unlabeled nodes for APU")
+    largest = eligible[sizes[eligible] == sizes[eligible].max()]
+    if len(largest) == 1:
+        chosen = largest[0]
+    else:
+        candidates = genes.loc[np.isin(components, largest)]
+        chosen = labels[candidates.sort_values(1).iloc[0, 0]]
+    print(f"{Path(links_path).name}: keeping {sizes[chosen]}/{n} nodes, "
+          f"{seeds[chosen]}/{seeds.sum()} seeds from {count} components", flush=True)
+    if count == 1:
+        return
+    kept = genes.loc[components == chosen].copy()
+    remap = np.full(n, -1, dtype=int)
+    remap[kept[0]] = np.arange(len(kept))
+    kept[0] = np.arange(len(kept))
+    edges = remap[links.to_numpy()]
+    pd.DataFrame(edges[edges[:, 0] >= 0]).to_csv(links_path, sep=" ", header=False, index=False)
+    kept.to_csv(genes_path, sep=" ", header=False, index=False)
+
+
 def calculate_features(links_data_path, genes_data_path, nedbit_path):
     # nedbit-features-calculator out_links out_genes nedbit_features
     # nedbit-features-calculator
@@ -709,6 +746,7 @@ def preprocess_one(config) -> None:
         p_rankings = split_path(config.p_out_gene_rankings, split)
         genes = create_network_gene_ids(p_edges, p_links, selected)
         mark_seed_genes(split_path(config.p_seed_features, split), p_genes, genes)
+        select_seeded_component(p_links, p_genes)
         calculate_features(p_links, p_genes, p_nedbit)
         retain_supported_nedbit_nodes(p_links, p_genes, p_nedbit)
         assign_initial_labels(

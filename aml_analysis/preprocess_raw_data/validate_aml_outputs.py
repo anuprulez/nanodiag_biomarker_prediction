@@ -36,6 +36,7 @@ def validate_config(config):
     assert np.isfinite(signals.to_numpy()).all()
     assert ((signals.to_numpy() >= 0) & (signals.to_numpy() <= 1)).all()
     assert np.isfinite(nedbit.iloc[:, 2:].to_numpy(dtype=float)).all()
+    assert np.isfinite(labels[1].to_numpy(dtype=float)).all(), 'Non-finite APU rankings'
     assert set(labels[2]) == {1, 2, 3, 4, 5}
     assert set(nedbit['class']) == {0, 1}
     indexed = manifest.set_index('feature_name')

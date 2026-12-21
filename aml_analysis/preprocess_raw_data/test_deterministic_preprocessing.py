@@ -1,14 +1,35 @@
 """Regression checks for seeded negative selection and CpG partitions."""
 import random
+import tempfile
+from pathlib import Path
 import unittest
 
 import numpy as np
 import pandas as pd
 
-from process_raw_illumina_arrays_aml import select_hv_features, partition_probe_features
+from process_raw_illumina_arrays_aml import select_hv_features, partition_probe_features, select_seeded_component
 
 
 class DeterministicPreprocessingTests(unittest.TestCase):
+    def test_seeded_component_skips_tiny_first_and_unseeded_largest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            links, genes = Path(tmp)/"links", Path(tmp)/"genes"
+            genes.write_text("".join(f"{i} cg{i} {int(i in (0, 3))}\n" for i in range(13)))
+            links.write_text("".join(f"{i} {i+1}\n" for i in range(12) if i not in (1, 6)))
+            select_seeded_component(links, genes)
+            self.assertEqual(links.read_text(), "0 1\n1 2\n2 3\n3 4\n")
+            rows = genes.read_text().splitlines()
+            self.assertEqual(len(rows), 5)
+            self.assertEqual(rows[1], "1 cg3 1")
+
+    def test_no_component_for_five_classes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            links, genes = Path(tmp)/"links", Path(tmp)/"genes"
+            genes.write_text("0 cg1 1\n1 cg2 0\n")
+            links.write_text("0 1\n")
+            with self.assertRaisesRegex(ValueError, "four unlabeled"):
+                select_seeded_component(links, genes)
+
     def setUp(self):
         values = np.random.default_rng(17).uniform(0.05, 0.95, (40, 120))
         self.signals = pd.DataFrame(

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plot GSE63409 transfer as A and within-cohort cross-validation as B."""
+"""Plot GSE63409 donor-grouped cross-validation."""
 from pathlib import Path
 import hashlib
 import json
@@ -19,28 +19,26 @@ from post_evaluation_support.publication import STYLE, save_publication
 from post_evaluation_support.candidate_comparison import MODELS
 
 
-def main(out=ROOT/'data_corr_0.33_knn_n_3000_n_neg_10000/generated/historical_independent_classification_gse63409'):
+def main(out=ROOT/'data_corr_0.33_knn_n_3000_n_neg_10000/generated/independent_classification_gse63409'):
     count = len(json.loads((out/'frozen_analysis_plan.json').read_text())['features'])
-    independent_path = out/'data/transfer_predictions.tsv'
     cv_path = out/'cross_validation/out_of_fold_predictions.tsv'
-    independent = pd.read_csv(independent_path,sep='\t')
-    cv_predictions = pd.read_csv(cv_path,sep='\t')
-    predictions = pd.concat([independent,cv_predictions],ignore_index=True)
-    cohorts = [('independent_GSE63409', 'A  Train on original cohort, predict on independent GSE63409', '#009E73'),
-               ('GSE63409_donor_CV', 'B  Independent GSE63409: five-fold donor-grouped cross-validation', '#7B2CBF')]
+    predictions = pd.read_table(cv_path)
+    if set(predictions.cohort) != {'GSE63409_donor_CV'} or not predictions.groupby('donor').fold.nunique().eq(1).all():
+        raise ValueError('Expected only donor-grouped GSE63409 CV predictions')
+    cohorts = [('GSE63409_donor_CV', 'Five-fold donor-grouped cross-validation', '#7B2CBF')]
     records = []
     with plt.rc_context(STYLE):
-        fig = plt.figure(figsize=(17,10.5))
-        grid = fig.add_gridspec(2,len(MODELS))
-        axes = np.array([[fig.add_subplot(grid[row,col]) for col in range(len(MODELS))] for row in range(2)])
-        fig.subplots_adjust(left=.085,right=.90,bottom=.12,top=.83,wspace=.90,hspace=.95)
+        fig = plt.figure(figsize=(17,5.7))
+        grid = fig.add_gridspec(1,len(MODELS))
+        axes = np.array([[fig.add_subplot(grid[row,col]) for col in range(len(MODELS))] for row in range(1)])
+        fig.subplots_adjust(left=.085,right=.90,bottom=.21,top=.75,wspace=.90,hspace=.95)
         for row,(cohort,heading,color) in enumerate(cohorts):
             cmap = LinearSegmentedColormap.from_list(cohort,['#ffffff',color])
             for col,(model,label) in enumerate(MODELS):
                 frame = predictions.loc[predictions.model.eq(model) & predictions.cohort.eq(cohort)]
                 assert len(frame) and not frame.sample_id.duplicated().any()
                 assert np.array_equal(frame.predicted_label_at_0_5, (frame.probability >= .5).astype(int))
-                if cohort in {'independent_GSE63409', 'GSE63409_donor_CV'}:
+                if cohort == 'GSE63409_donor_CV':
                     assert len(frame) == 74 and frame.label.sum() == 44
                     assert frame.donor.nunique() == 20
                 matrix = confusion_matrix(frame.label,frame.predicted_label_at_0_5,labels=[0,1])
@@ -51,7 +49,7 @@ def main(out=ROOT/'data_corr_0.33_knn_n_3000_n_neg_10000/generated/historical_in
                     for j in range(2):
                         ax.text(j,i,f'{matrix[i,j]:,}\n({fractions[i,j]:.1%})',ha='center',va='center',fontsize=15.5,
                                 color='white' if fractions[i,j]>.6 else '#202020')
-                        records.append(dict(panel='AB'[row],cohort=cohort,model=model,observed=i,predicted=j,count=int(matrix[i,j]),within_class_fraction=float(fractions[i,j])))
+                        records.append(dict(panel='CV',cohort=cohort,model=model,observed=i,predicted=j,count=int(matrix[i,j]),within_class_fraction=float(fractions[i,j])))
                 labels = ['Normal','AML']
                 ax.set_xticks([0,1],labels);ax.set_yticks([0,1],labels)
                 ax.set_xlabel('Predicted class',fontsize=17,labelpad=8)
@@ -62,21 +60,19 @@ def main(out=ROOT/'data_corr_0.33_knn_n_3000_n_neg_10000/generated/historical_in
                 for spine in ax.spines.values():spine.set_visible(False)
             fig.canvas.draw()
             box = axes[row,-1].get_position()
-            fig.text(.50,box.y1+.075,heading,ha='center',fontsize=20)
+
             color_axis = fig.add_axes([.935,box.y0,.012,box.height])
             colorbar = fig.colorbar(image,cax=color_axis,ticks=[0,.5,1])
             colorbar.ax.set_yticklabels(['0%','50%','100%'])
             colorbar.set_label('Within-class percentage',fontsize=15,labelpad=10)
             colorbar.ax.tick_params(labelsize=13,length=3)
             colorbar.outline.set_visible(False)
-        fig.suptitle(f'AML: GSE63409 classification with {count} prioritised CpGs',fontsize=25,y=.98)
-        save_publication(fig,out,'GSE63409_parts_C_D_confusion_matrices')
-    pd.DataFrame(records).to_csv(out/'GSE63409_parts_C_D_confusion_counts.tsv',sep='\t',index=False)
-    manifest = dict(title=f'AML: GSE63409 classification with {count} prioritised CpGs',panels={letter:heading for letter,(_,heading,_) in zip('AB',cohorts)},
-                    sources={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in [independent_path,cv_path]},
-                    n_features=count,threshold=.5,procedure='A reuses original-trained predictions; B uses stratified five-fold donor-grouped out-of-fold GSE63409 predictions with fixed features/settings, training-only imputation and no threshold tuning')
-    (out/'GSE63409_parts_C_D_manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
-    print(out/'plots/GSE63409_parts_C_D_confusion_matrices.pdf')
-    print('Verified 8 confusion matrices; panels A and B each contain 74 specimens per model.')
+        fig.suptitle(f'GSE63409 · Five-fold donor-grouped CV · {count} prioritised CpGs',fontsize=22,y=.96,fontweight='normal')
+        save_publication(fig,out,'GSE63409_CV_confusion_matrices')
+    pd.DataFrame(records).to_csv(out/'data/GSE63409_CV_confusion_counts.tsv',sep='\t',index=False)
+    manifest = dict(n_features=count, threshold=.5, predictions_sha256=hashlib.sha256(cv_path.read_bytes()).hexdigest(),
+                    procedure='Five-fold donor-grouped GSE63409 cross-validation with fixed features and training-fold imputation')
+    (out/'GSE63409_CV_manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+    print('Verified four GSE63409 cross-validation matrices.')
 
 if __name__ == '__main__':main()

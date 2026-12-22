@@ -200,7 +200,7 @@ def delta_beta_statistics(profiles, metadata_path, matrix_path):
 
 def cohort_comparison_table(stats, nodes, table, center, external_path):
     """Match by unique CpG using the same external effect source as compare-predictions."""
-    columns = ['CpG_ID', 'Healthy_GSE40279_mean_beta', 'AML_GSE62298_mean_beta',
+    columns = ['CpG_ID', 'Healthy_GSE124413_mean_beta', 'AML_GSE124413_mean_beta',
                'Delta_beta_AML_minus_healthy']
     probes = {name.split('_', 1)[0] for name in nodes.values()}
     selected = [chunk.loc[chunk.CpG_ID.isin(probes), columns]
@@ -210,7 +210,7 @@ def cohort_comparison_table(stats, nodes, table, center, external_path):
         raise ValueError('External gene mappings contain inconsistent CpG statistics')
     external = external.drop_duplicates('CpG_ID').rename(columns={
         'Delta_beta_AML_minus_healthy': 'external_delta_beta_AML_minus_healthy'})
-    if not np.allclose(external.AML_GSE62298_mean_beta-external.Healthy_GSE40279_mean_beta,
+    if not np.allclose(external.AML_GSE124413_mean_beta-external.Healthy_GSE124413_mean_beta,
                        external.external_delta_beta_AML_minus_healthy, equal_nan=True):
         raise ValueError('External delta beta does not agree with AML and control means')
     records = pd.DataFrame([dict(node_id=node, node_name=name, CpG_ID=name.split('_',1)[0],

@@ -1,39 +1,8 @@
-# GSE40279 versus GSE62298
+# AML external validation with GSE124413
 
-Healthy: 656 samples. AML: 68 samples.
-Shared CpGs: 470,043; CpG–gene rows: 393,997.
+GSE58477 supplies both discovery groups. The external reference uses 459 pretreatment childhood AML samples and 41 healthy marrow samples from [GSE124413](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE124413). The EPIC array and discovery 450K array have different probe coverage. Comparisons use matching CpG IDs.
 
-Full table: `results/cpg_gene_beta_comparison.tsv`. All shared CpGs, including unannotated probes: `results/shared_cpg_statistics.tsv`.
-
-The preview below contains the first 10 CpG–gene pairs in CpG ID order, not a significance ranking.
-
-| CpG_gene | Healthy GSE40279 (mean ± SD) | AML GSE62298 (mean ± SD) | Δβ (AML − healthy) |
-|---|---:|---:|---:|
-| cg00000029_RBL2 | 0.476097 ± 0.068449 | 0.552630 ± 0.220065 | +0.076533 |
-| cg00000108_C3orf35 | 0.944313 ± 0.020977 | 0.936439 ± 0.012153 | -0.007874 |
-| cg00000109_FNDC3B | 0.892913 ± 0.033777 | 0.901500 ± 0.024141 | +0.008587 |
-| cg00000236_VDAC3 | 0.746412 ± 0.041170 | 0.737685 ± 0.152562 | -0.008728 |
-| cg00000289_ACTN1 | 0.609753 ± 0.065780 | 0.708363 ± 0.081368 | +0.098610 |
-| cg00000292_ATP2A1 | 0.826354 ± 0.024053 | 0.769176 ± 0.138833 | -0.057178 |
-| cg00000321_SFRP1 | 0.312680 ± 0.067525 | 0.388763 ± 0.165339 | +0.076083 |
-| cg00000622_NIPA2 | 0.007836 ± 0.005106 | 0.009879 ± 0.004786 | +0.002043 |
-| cg00000658_MAN1B1 | 0.817863 ± 0.023315 | 0.817420 ± 0.028870 | -0.000442 |
-| cg00000714_TSEN34 | 0.188988 ± 0.025302 | 0.278197 ± 0.141297 | +0.089209 |
-
-From aml_analysis, run `python external_evaluation/download_datasets.py` to download/validate the matrices, then `python external_evaluation/evaluate_datasets.py` to regenerate the results. Run `python external_evaluation/validate_results.py` to validate output identities, counts, delta values, and independently recompute three CpGs from both source matrices.
-
-Method: exact intersection of cg probe IDs; GPL13534 UCSC_RefGene_Name (legacy hg19) annotation reused from ../raw. Multiple gene assignments are expanded into unique CpG–gene pairs. Published beta values are unchanged. SD uses n−1; missing values are omitted per probe, with valid n reported. No imputation, filtering by effect, or statistical significance threshold was applied.
-
-These are descriptive cross-study differences without batch, age, sex, or cell-composition adjustment. Whole blood controls and primary AML blood differ in cellular composition. GSE62298 is the requested AML GEO dataset; it is not TCGA.
-
-Dataset URLs, checksums, row counts and policies are in results/analysis_report.json; sample metadata and cohort tables are retained in raw/ and results/.
-
-## Independent methylation classification
-
-[GSE63409](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE63409) includes
-74 specimens from 15 AML donors and 5 control donors. The analysis reports original-trained transfer
-and five-fold cross-validation by donor separately under
-`<dataset>/generated/independent_classification_gse63409/`.
+Align the processed matrix to the series metadata by sample identifier. Compute AML minus healthy mean beta, Welch P values and Benjamini–Hochberg FDR across testable probes in the 863,904-row reference before intersecting with candidate lists. Primary support requires external |Δβ| ≥ 0.20, P < 0.01, FDR < 0.01 and concordant nonzero effects. GSE124413 supplies the panel selection statistics. Classifier fitting uses GSE63409 training folds only. GSE15061 provides separate gene expression evidence.
 
 ## Dataset-specific prediction comparisons
 
@@ -54,7 +23,7 @@ tensors; incomplete or inconsistent exports fail clearly. Editing XAI rules
 requires regenerating its group CSVs before comparing. Outputs go to
 each dataset's `generated/evaluation/`, including per-model tables, PNG/PDF plots, extracted
 groups and checksummed reports. Metadata-aligned original effects are calculated
-as AML minus healthy; external cohorts remain GSE40279 and GSE62298.
+as AML minus healthy. Both external groups come from GSE124413.
 
 The standalone `external_evaluation/run_comparisons.py --config <dataset>/config.yaml`
 accepts `--dry-run`. `external_evaluation/compare_pna_predictions.py` remains a compatible
@@ -87,15 +56,14 @@ sites remain in the correction family as p=1 but receive missing inference.
 The input comparison table is checked for consistency against this universe.
 Reference: [SciPy Welch test from summary statistics](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_ind_from_stats.html).
 
-The exploratory criterion requires absolute external Δβ ≥0.10, BH FDR <0.05,
+The exploratory criterion requires absolute external Δβ ≥0.20, P <0.01, BH FDR <0.01,
 and consistent nonzero direction. Sensitivity plots/TSVs show effect thresholds
 0.05/0.10/0.20 and FDR cutoffs 0.01/0.05/0.10. Denominators are finite matched
 unique CpGs; missing significance is not counted as support. Summary effect
 threshold fractions use strict >0.10/>0.20. Exact zero-zero sign matches count
 as direction agreement, but the support criterion requires nonzero effects.
 
-External controls are GSE40279 and AML samples are GSE62298. Disease and external
-study are confounded; age and blood-cell composition may also affect comparisons.
+Age, AML subtype and marrow cell composition may affect comparisons.
 No batch or covariate adjustment is performed. FDR and effect agreement do not
 establish independent replication or model superiority over selection-derived
 labels. These thresholds are exploratory, not prospectively registered.
@@ -223,3 +191,15 @@ to `XAI_all_seed_correlations_node_<id>_<model>_pearson.tsv`; no seeds are
 truncated. The RN composite contains only two panels: the explanation subgraph and
 all-seed correlations. It requires no external cohort inputs. A center-only RN
 graph is supported. LP retains its three-panel cohort-comparison layout.
+
+## Independent patient classification
+
+The classifier panel contains non-seed CpGs called likely positive by PNA in all five GSE58477 runs. The fixed panel comes from `generated/GSE124413/screen.tsv` after applying the primary |Δβ| ≥ 0.20, P < 0.01, FDR < 0.01 and concordant nonzero direction criteria. GSE63409 labels never select features. All four classifiers use five-fold stratified cross-validation within GSE63409. All specimens from a donor stay in the same fold. The classification threshold is 0.5. Imputation uses the corresponding training medians. Metrics count 44 AML and 30 normal cell-fraction specimens from 15 AML and five normal donors. Donors contribute multiple fractions and cell composition differs across groups.
+
+The full accumulation includes classification. To rerun it separately from `aml_analysis/`, use
+
+```bash
+python external_evaluation/independent_classification.py --folder data_corr_0.33_knn_n_3000_n_neg_10000
+```
+
+Offline classification also requires the `GSE63409_series_matrix.txt.gz` file in `external_evaluation/raw/`. Outputs go to `generated/independent_classification_gse63409/`.

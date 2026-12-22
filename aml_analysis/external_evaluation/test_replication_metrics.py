@@ -12,12 +12,12 @@ class ReplicationTests(unittest.TestCase):
         healthy=np.array([.1,.12,.15,.17,.18])
         cancer=np.array([.2,.23,.26,.29,.3,.33])
         frame=pd.DataFrame({'CpG_ID':['cg1','cg2','cg3'],
-            'Healthy_GSE40279_mean_beta':[healthy.mean(),.2,.2],
-            'Healthy_GSE40279_SD':[healthy.std(ddof=1),.1,np.nan],
-            'Healthy_GSE40279_n':[len(healthy),10,1],
-            'AML_GSE62298_mean_beta':[cancer.mean(),.21,.5],
-            'AML_GSE62298_SD':[cancer.std(ddof=1),.1,.1],
-            'AML_GSE62298_n':[len(cancer),10,10],
+            'Healthy_GSE124413_mean_beta':[healthy.mean(),.2,.2],
+            'Healthy_GSE124413_SD':[healthy.std(ddof=1),.1,np.nan],
+            'Healthy_GSE124413_n':[len(healthy),10,1],
+            'AML_GSE124413_mean_beta':[cancer.mean(),.21,.5],
+            'AML_GSE124413_SD':[cancer.std(ddof=1),.1,.1],
+            'AML_GSE124413_n':[len(cancer),10,10],
             EXTERNAL:[cancer.mean()-healthy.mean(),.01,.3]})
         return frame, healthy, cancer
 
@@ -66,8 +66,8 @@ class ReplicationTests(unittest.TestCase):
         with self.assertRaises(ValueError):external_inference(frame)
 
     def test_candidate_direction_threshold_and_missing_FDR(self):
-        frame=pd.DataFrame({INTERNAL:[.2,-.2,.2,0,.2], EXTERNAL:[.1,.2,.09,0,.2],
-                            'External_FDR':[.01,.01,.01,.01,np.nan]})
+        frame=pd.DataFrame({INTERNAL:[.2,-.2,.2,0,.2], EXTERNAL:[.2,.2,.09,0,.2],
+                            'External_FDR':[.009,.01,.01,.01,np.nan]})
         result=annotate_candidates(frame)
         self.assertEqual(result.Meets_exploratory_criterion.tolist(),[True,False,False,False,False])
         self.assertEqual(result.Direction_concordant.tolist(),[True,False,True,True,True])

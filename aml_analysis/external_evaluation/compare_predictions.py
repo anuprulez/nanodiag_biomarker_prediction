@@ -22,8 +22,8 @@ sys.path.insert(0,str(ROOT))
 from pipeline_support.artifact_layout import artifact_file
 DEFAULT_DATA = ROOT / 'data_corr_0.33_knn_n_3000_n_neg_10000'
 EXTERNAL_DELTA = 'Delta_beta_AML_minus_healthy'
-EXTERNAL_STATS = ['Healthy_GSE40279_mean_beta', 'Healthy_GSE40279_SD', 'Healthy_GSE40279_n',
-                  'AML_GSE62298_mean_beta', 'AML_GSE62298_SD', 'AML_GSE62298_n', EXTERNAL_DELTA]
+EXTERNAL_STATS = ['Healthy_GSE124413_mean_beta', 'Healthy_GSE124413_SD', 'Healthy_GSE124413_n',
+                  'AML_GSE124413_mean_beta', 'AML_GSE124413_SD', 'AML_GSE124413_n', EXTERNAL_DELTA]
 GROUPS = [('likely_positive', 'Predicted likely positive', 'pred_likely_pos_aml_PNA.csv', '#dd8452'),
           ('negative', 'Predicted negative', 'pred_negatives_PNA.csv', '#4c72b0')]
 
@@ -142,6 +142,63 @@ def save_plot(fig, output, name, suffix):
     plt.close(fig)
 
 
+def comparison_tables(predictions, internal, external, output, suffix):
+    """Match predictions to one externally corrected cohort and export per-run statistics."""
+    inference_columns = ['External_p_value','External_FDR','External_CI95_low','External_CI95_high','External_testable']
+    matched, plot_data, summary = {}, {}, []
+    for (group, label, filename, color), frame in zip(GROUPS, predictions):
+        joined = annotate_candidates(match_predictions(frame, external, internal))
+        joined.to_csv(output_path(output, f'{group}_all_predictions.tsv', suffix), sep='\t', index=False)
+        common = joined.loc[joined['Matched_external_CpG']].copy()
+        common.to_csv(output_path(output, f'{group}_common_cpg_gene_matches.tsv', suffix), sep='\t', index=False)
+        unique = common.drop_duplicates('CpG_ID').copy()
+        genes = common.groupby('CpG_ID')['Predicted_gene'].agg(lambda values: ';'.join(sorted(set(values))))
+        unique['Predicted_genes'] = unique['CpG_ID'].map(genes)
+        # Per-CpG tables should not retain one arbitrary gene's prediction score.
+        columns = ['prediction_group', 'CpG_ID', 'Predicted_genes', 'External_genes',
+                   'Internal_healthy_mean_beta', 'Internal_AML_mean_beta',
+                   'Internal_delta_beta_AML_minus_healthy', 'Internal_healthy_n', 'Internal_AML_n'] + EXTERNAL_STATS + ['External_minus_internal_delta_beta'] + inference_columns + ['Direction_concordant', 'Internal_absolute_delta_beta', 'External_absolute_delta_beta', 'Absolute_delta_error', 'External_significant', 'Meets_exploratory_criterion']
+        unique = unique[columns].sort_values('CpG_ID')
+        unique.to_csv(output_path(output, f'{group}_common_unique_cpgs.tsv', suffix), sep='\t', index=False)
+        finite = np.isfinite(unique[['Internal_delta_beta_AML_minus_healthy', EXTERNAL_DELTA]].to_numpy()).all(axis=1)
+        valid = unique.loc[finite].copy()
+        if valid.empty:
+            # Counts are observed zeros. Effects, correlations and rates have no denominator.
+            summary.append(dict(prediction_group=group, predicted_features=len(frame),
+                predicted_unique_cpgs=frame.CpG_ID.nunique(), common_features=len(common),
+                common_unique_cpgs=len(unique), plotted_unique_cpgs=0,
+                excluded_missing_delta=int((~finite).sum()), external_testable_cpgs=0,
+                exploratory_criterion_count=0, exploratory_criterion_fraction=np.nan,
+                common_cpg_fraction=len(unique)/frame.CpG_ID.nunique() if len(frame) else np.nan))
+            matched[group], plot_data[group] = unique, valid
+            continue
+        x = valid['Internal_delta_beta_AML_minus_healthy'].to_numpy()
+        y = valid[EXTERNAL_DELTA].to_numpy()
+        varied = len(x) > 1 and np.ptp(x) > 0 and np.ptp(y) > 0
+        row = dict(prediction_group=group, predicted_features=len(frame), predicted_unique_cpgs=frame['CpG_ID'].nunique(),
+                   common_features=len(common), common_unique_cpgs=len(unique), plotted_unique_cpgs=len(valid),
+                   excluded_missing_delta=int((~finite).sum()),
+                   internal_mean_delta_beta=float(x.mean()), external_mean_delta_beta=float(y.mean()),
+                   mean_external_minus_internal_delta_beta=float((y-x).mean()),
+                   median_external_minus_internal_delta_beta=float(np.median(y-x)),
+                   internal_median_absolute_delta_beta=float(np.median(np.abs(x))),
+                   external_median_absolute_delta_beta=float(np.median(np.abs(y))),
+                   same_direction_fraction=float(np.mean(np.sign(x) == np.sign(y))),
+                   pearson_r=float(pearsonr(x,y).statistic) if varied else None,
+                   spearman_r=float(spearmanr(x,y).statistic) if varied else None)
+        row['common_cpg_fraction']=len(unique)/frame['CpG_ID'].nunique() if len(frame) else 0.0
+        row.update(agreement_metrics(valid))
+        summary.append(row)
+        matched[group], plot_data[group] = unique, valid
+    pd.DataFrame(summary).to_csv(output_path(output, 'summary.tsv', suffix), sep='\t', index=False)
+    overlap = sorted(set(matched['negative']['CpG_ID']) & set(matched['likely_positive']['CpG_ID']))
+    pd.DataFrame({'CpG_ID': overlap}).to_csv(output_path(output, 'cpgs_in_both_prediction_groups.tsv', suffix), sep='\t', index=False)
+    set_plot_style()
+    sensitivity = sensitivity_table(plot_data)
+    sensitivity.to_csv(output_path(output, 'criterion_sensitivity.tsv', suffix), sep='\t', index=False)
+    return matched, plot_data, summary, sensitivity, overlap
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data',type=Path)
@@ -220,59 +277,11 @@ def main():
         if not np.allclose(check[field+'_plot'], check[field+'_universe'], equal_nan=True, atol=1e-10):
             raise ValueError(f'External comparison differs from FDR universe: {field}')
     external = external.merge(inferred[['CpG_ID'] + inference_columns], on='CpG_ID', validate='one_to_one')
-    inferred[['CpG_ID', EXTERNAL_DELTA] + inference_columns].to_csv(
-        output_path(output, 'external_differential_methylation_universe.tsv', suffix), sep='\t', index=False)
-    matched, plot_data, summary = {}, {}, []
-    for (group, label, filename, color), frame in zip(GROUPS, predictions):
-        joined = annotate_candidates(match_predictions(frame, external, internal))
-        joined.to_csv(output_path(output, f'{group}_all_predictions.tsv', suffix), sep='\t', index=False)
-        common = joined.loc[joined['Matched_external_CpG']].copy()
-        common.to_csv(output_path(output, f'{group}_common_cpg_gene_matches.tsv', suffix), sep='\t', index=False)
-        unique = common.drop_duplicates('CpG_ID').copy()
-        genes = common.groupby('CpG_ID')['Predicted_gene'].agg(lambda values: ';'.join(sorted(set(values))))
-        unique['Predicted_genes'] = unique['CpG_ID'].map(genes)
-        # Per-CpG tables should not retain one arbitrary gene's prediction score.
-        columns = ['prediction_group', 'CpG_ID', 'Predicted_genes', 'External_genes',
-                   'Internal_healthy_mean_beta', 'Internal_AML_mean_beta',
-                   'Internal_delta_beta_AML_minus_healthy', 'Internal_healthy_n', 'Internal_AML_n'] + EXTERNAL_STATS + ['External_minus_internal_delta_beta'] + inference_columns + ['Direction_concordant', 'Internal_absolute_delta_beta', 'External_absolute_delta_beta', 'Absolute_delta_error', 'External_significant', 'Meets_exploratory_criterion']
-        unique = unique[columns].sort_values('CpG_ID')
-        unique.to_csv(output_path(output, f'{group}_common_unique_cpgs.tsv', suffix), sep='\t', index=False)
-        finite = np.isfinite(unique[['Internal_delta_beta_AML_minus_healthy', EXTERNAL_DELTA]].to_numpy()).all(axis=1)
-        valid = unique.loc[finite].copy()
-        if valid.empty:
-            # Counts are observed zeros. Effects, correlations and rates have no denominator.
-            summary.append(dict(prediction_group=group, predicted_features=len(frame),
-                predicted_unique_cpgs=frame.CpG_ID.nunique(), common_features=len(common),
-                common_unique_cpgs=len(unique), plotted_unique_cpgs=0,
-                excluded_missing_delta=int((~finite).sum()), external_testable_cpgs=0,
-                exploratory_criterion_count=0, exploratory_criterion_fraction=np.nan,
-                common_cpg_fraction=len(unique)/frame.CpG_ID.nunique() if len(frame) else np.nan))
-            matched[group], plot_data[group] = unique, valid
-            continue
-        x = valid['Internal_delta_beta_AML_minus_healthy'].to_numpy()
-        y = valid[EXTERNAL_DELTA].to_numpy()
-        varied = len(x) > 1 and np.ptp(x) > 0 and np.ptp(y) > 0
-        row = dict(prediction_group=group, predicted_features=len(frame), predicted_unique_cpgs=frame['CpG_ID'].nunique(),
-                   common_features=len(common), common_unique_cpgs=len(unique), plotted_unique_cpgs=len(valid),
-                   excluded_missing_delta=int((~finite).sum()),
-                   internal_mean_delta_beta=float(x.mean()), external_mean_delta_beta=float(y.mean()),
-                   mean_external_minus_internal_delta_beta=float((y-x).mean()),
-                   median_external_minus_internal_delta_beta=float(np.median(y-x)),
-                   internal_median_absolute_delta_beta=float(np.median(np.abs(x))),
-                   external_median_absolute_delta_beta=float(np.median(np.abs(y))),
-                   same_direction_fraction=float(np.mean(np.sign(x) == np.sign(y))),
-                   pearson_r=float(pearsonr(x,y).statistic) if varied else None,
-                   spearman_r=float(spearmanr(x,y).statistic) if varied else None)
-        row['common_cpg_fraction']=len(unique)/frame['CpG_ID'].nunique() if len(frame) else 0.0
-        row.update(agreement_metrics(valid))
-        summary.append(row)
-        matched[group], plot_data[group] = unique, valid
-    pd.DataFrame(summary).to_csv(output_path(output, 'summary.tsv', suffix), sep='\t', index=False)
-    overlap = sorted(set(matched['negative']['CpG_ID']) & set(matched['likely_positive']['CpG_ID']))
-    pd.DataFrame({'CpG_ID': overlap}).to_csv(output_path(output, 'cpgs_in_both_prediction_groups.tsv', suffix), sep='\t', index=False)
-    set_plot_style()
-    sensitivity = sensitivity_table(plot_data)
-    sensitivity.to_csv(output_path(output, 'criterion_sensitivity.tsv', suffix), sep='\t', index=False)
+    target = output_path(output, 'external_differential_methylation_universe.tsv', suffix)
+    if target.is_symlink():
+        target.unlink()
+    inferred[['CpG_ID', EXTERNAL_DELTA] + inference_columns].to_csv(target, sep='\t', index=False)
+    matched, plot_data, summary, sensitivity, overlap = comparison_tables(predictions, internal, external, output, suffix)
     if any(frame.empty for frame in plot_data.values()):
         print(f'{args.model}: empty comparison group, saved tables and skipped paired plots', flush=True)
         return
@@ -302,7 +311,7 @@ def main():
                 'FDR_method':'Benjamini-Hochberg before candidate selection; untestable sites retained as p=1 in family',
                 'FDR_universe':str(universe_path.resolve()), 'FDR_family_size':len(universe),
                 'testable_CpGs':int(inferred.External_testable.sum()), 'CI':'95% pointwise Welch interval; no covariate or batch adjustment',
-                'criterion':'abs(external delta)>=0.10 AND BH FDR<0.05 AND consistent nonzero direction',
+                'criterion':'abs(external delta)>=0.20 AND P<0.01 AND BH FDR<0.01 AND consistent nonzero direction',
                 'threshold_status':'Exploratory defaults selected for this analysis; not prospectively registered',
                 'sensitivity':'effect thresholds 0.05,0.10,0.20; FDR cutoffs 0.01,0.05,0.10',
                 'method_reference':'https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_ind_from_stats.html'},
@@ -310,7 +319,7 @@ def main():
                 prediction_group_source_files=[str(path.resolve()) for path in group_sources], model=args.model, model_artifact_directory=str(generated), data_directory=str(args.data), output_suffix=suffix, delta_definition='mean beta in AML minus mean beta in healthy controls',
                 delta_shift_definition='external delta beta minus original delta beta',
                 original_samples={'healthy':int(internal['Internal_healthy_n'].iloc[0]),'AML':int(internal['Internal_AML_n'].iloc[0])},
-                external_cohorts={'healthy':'GSE40279','AML':'GSE62298'},
+                external_cohorts={'healthy':'GSE124413','AML':'GSE124413'},
                 plot_style={'reference':'train_gnn/plot_aggregations.py','theme':'whitegrid','context':'talk',
                             'title_font':TITLE_FONT,'axis_tick_font':AXIS_FONT,'annotation_font':ANNOTATION_FONT,
                             'negative_color':'#4c72b0','likely_positive_color':'#dd8452','png_dpi':PLOT_DPI},
@@ -319,11 +328,11 @@ def main():
                 cpgs_in_both_prediction_groups=len(overlap),groups=summary,
                 input_sha256={str(path.resolve()):digest(path) for path in inputs},
                 sample_order_check='Exported signals aligned to metadata after verifying original annotated matrix sample-ID header',
-                limitations='Exploratory cross-study effects: external AML and healthy samples come from different studies, confounding disease with study. No adjustment for batch, age, sex or cell composition. Welch p-values, BH FDR and pointwise confidence intervals do not remove confounding or establish independent replication. Patient-level independence is unverified. Predicted classes depend on graph/methylation selection and are not external ground truth. Thresholds are exploratory, not prospectively registered.')
+                limitations='Exploratory GSE124413 comparison of pretreatment childhood AML and healthy donor marrow. No adjustment for batch, age, sex or cell composition. Welch p-values, BH FDR and pointwise confidence intervals do not remove confounding or establish independent replication. Predicted classes depend on graph/methylation selection and are not external ground truth. Thresholds are exploratory, not prospectively registered.')
     output_path(output, 'analysis_report.json', suffix).write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
-    lines=[f'# {args.model} prediction groups versus external cohorts','',
+    lines=[f'# {args.model} prediction groups versus GSE124413','',
            'Δβ = mean(AML beta) − mean(healthy beta). ΔΔβ = external Δβ − original Δβ.',
-           f"Original cohort: {report['original_samples']['healthy']} healthy controls and {report['original_samples']['AML']} AML samples. External cohort: GSE40279 healthy controls and GSE62298 AML.",
+           f"Original cohort: {report['original_samples']['healthy']} healthy controls and {report['original_samples']['AML']} AML samples. External cohort: GSE124413 healthy donor marrow and pretreatment childhood AML.",
            'CpGs are matched by exact CpG_ID. Multiple gene mappings count once per CpG in plots and summary statistics.','',
            '| Prediction group | Input CpG-gene rows | Input unique CpGs | Common unique CpGs | Pearson r | Median absolute external Δβ |',
            '|---|---:|---:|---:|---:|---:|']
@@ -331,12 +340,12 @@ def main():
         r=f"{row['pearson_r']:.4f}" if row['pearson_r'] is not None else 'undefined'
         lines.append(f"| {label} | {row['predicted_features']} | {row['predicted_unique_cpgs']} | {row['common_unique_cpgs']} | {r} | {row['external_median_absolute_delta_beta']:.4f} |")
     lines += ['', '### Complementary reproducibility metrics', '',
-              '| Group | Spearman | Direction agreement | MAE | Median original / external absolute Δβ | External absolute Δβ > 0.10 / > 0.20 | FDR < 0.05 | Exploratory criterion |',
+              '| Group | Spearman | Direction agreement | MAE | Median original / external absolute Δβ | External absolute Δβ > 0.10 / > 0.20 | FDR < 0.01 | Exploratory criterion |',
               '|---|---:|---:|---:|---|---|---:|---:|']
     for row in summary:
         spearman = f"{row['spearman_r']:.3f}" if row['spearman_r'] is not None else 'undefined'
         lines.append(f"| {row['prediction_group']} | {spearman} | {row['same_direction_fraction']:.1%} | {row['mean_absolute_error']:.4f} | {row['internal_median_absolute_delta_beta']:.4f} / {row['external_median_absolute_delta_beta']:.4f} | {row['external_absolute_delta_gt_0.10_fraction']:.1%} / {row['external_absolute_delta_gt_0.20_fraction']:.1%} | {row['external_significant_fraction']:.1%} | {row['exploratory_criterion_count']}/{row['plotted_unique_cpgs']} ({row['exploratory_criterion_fraction']:.1%}) |")
-    lines += ['', 'Exploratory support requires |external delta| >= 0.10, BH FDR < 0.05, and consistent nonzero direction. Rates use finite externally matched unique CpGs, not all exported CpG-gene rows. BH uses all shared unique CpGs before candidate selection; untestable sites retain a family slot as p=1 and receive missing inference. Confidence intervals are unadjusted pointwise Welch intervals.',
+    lines += ['', 'Exploratory support requires |external delta| >= 0.20, P < 0.01, BH FDR < 0.01, and consistent nonzero direction. Rates use finite externally matched unique CpGs, not all exported CpG-gene rows. BH uses all shared unique CpGs before candidate selection; untestable sites retain a family slot as p=1 and receive missing inference. Confidence intervals are unadjusted pointwise Welch intervals.',
               'Sensitivity thresholds: absolute external effects 0.05/0.10/0.20 and FDR 0.01/0.05/0.10. Direction concordance includes exact zero-zero sign agreement; support requires nonzero effects. Effect-size summaries use strict >0.10 and >0.20.',
               'Additional outputs: criterion_sensitivity PNG/PDF/TSV and external_differential_methylation_universe TSV. Per-CpG exports include external p-values, FDR, 95% CI and support flags.',
               '',f'Common CpGs assigned to both prediction groups: {len(overlap)}. Such CpGs remain in both group panels; the groups are not assumed independent.',

@@ -78,7 +78,7 @@ def export_top_likely_positive_cpgs(frame, output, suffix):
                          for gene in str(value).split(';') if gene.strip()}))
         for values in zip(frame.get('Predicted_genes', pd.Series('', index=frame.index)),
                           frame.get('External_genes', pd.Series('', index=frame.index)))]
-    frame['External_abs_delta_beta_ge_0_10'] = frame[EXTERNAL].abs().ge(EFFECT_THRESHOLD)
+    frame['External_abs_delta_beta_ge_0_20'] = frame[EXTERNAL].abs().ge(EFFECT_THRESHOLD)
     frame['Same_nonzero_direction'] = (frame.Direction_concordant
                                        & frame[INTERNAL].ne(0) & frame[EXTERNAL].ne(0))
     finite = frame.loc[np.isfinite(frame[[INTERNAL, EXTERNAL]]).all(axis=1)]
@@ -90,7 +90,7 @@ def export_top_likely_positive_cpgs(frame, output, suffix):
                                     ascending=[False, False, True]).head(20)
         columns = ['CpG_ID', 'Associated_genes', INTERNAL, EXTERNAL, 'Internal_absolute_delta_beta',
                    'External_absolute_delta_beta', 'n_runs',
-                   'External_FDR', 'External_abs_delta_beta_ge_0_10',
+                   'External_FDR', 'External_abs_delta_beta_ge_0_20',
                    'External_significant', 'Same_nonzero_direction',
                    'Meets_exploratory_criterion']
         result = ranked[columns].rename(columns={INTERNAL: 'Internal_delta_beta',
@@ -202,7 +202,7 @@ def threshold_delta_beta_composite(data, model, n_runs, effect_threshold):
     fig = validation_plots(threshold_data, summary, GROUPS,
                            'Mean original cohort', publication=True)
     prioritised = int(threshold_data['likely_positive'].Meets_exploratory_criterion.sum())
-    detail = f' | {prioritised} prioritised CpGs' if effect_threshold == .30 else ''
+    detail = f' | {prioritised} prioritised CpGs' if effect_threshold == EFFECT_THRESHOLD else ''
     fig.suptitle(f'{model}: external cohort support across {n_runs} runs{detail}\n'
                  f'Criterion: |External Δβ| ≥ {effect_threshold:.2f}; P < 0.01; FDR < 0.01; same nonzero direction',
                  fontsize=30, fontfamily='DejaVu Sans', fontweight='normal')
@@ -230,6 +230,11 @@ def accumulate_evaluation(config, models=None, *, runs=None, output=None):
         included, missing = [], []
         for run in run_dirs:
             if all((run/f'{name}_{suffix}.tsv').is_file() for name in required):
+                table = run/f'likely_positive_common_unique_cpgs_{suffix}.tsv'
+                with table.open() as stream:
+                    header = stream.readline()
+                if 'Healthy_GSE' in header and 'Healthy_GSE124413_n' not in header:
+                    raise ValueError(f'{table}: obsolete external cohort. Rebuild with --stage accumulate')
                 included.append(run)
             else:
                 missing.append(run.name)
@@ -303,7 +308,7 @@ def accumulate_evaluation(config, models=None, *, runs=None, output=None):
                title=f'{model}: mean external cohort support ({len(included)} runs; ± SD)')
         ax.set_ylim(bottom=0)
         save(fig, 'delta_beta_criterion')
-        for effect_threshold in (.10, .30):
+        for effect_threshold in (.10, .20, .30):
             export_within_criterion_cpgs(data['likely_positive'], output, suffix, effect_threshold)
         if any(frame.empty for frame in data.values()):
             warnings.warn(f'{model}: empty CpG intersection; common-effect plots skipped')
@@ -313,7 +318,7 @@ def accumulate_evaluation(config, models=None, *, runs=None, output=None):
                      'CpGs common to all included runs; mean original cohort effects',
                      fontsize=30, fontfamily='DejaVu Sans')
         save(fig, 'delta_beta_original_vs_external')
-        for effect_threshold in (.10, .30):
+        for effect_threshold in (.10, .20, .30):
             threshold_fig, threshold_summary = threshold_delta_beta_composite(
                 data, model, len(included), effect_threshold)
             stem = f'delta_beta_original_vs_external_abs_external_ge_{effect_threshold:.2f}'

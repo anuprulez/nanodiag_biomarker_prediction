@@ -109,8 +109,8 @@ class AccumulationTests(unittest.TestCase):
     def test_export_criterion_boundaries_and_gene_annotations(self):
         frame = pd.DataFrame({'CpG_ID': ['cg1', 'cg2', 'cg3', 'cg4', 'cg5'],
                               INTERNAL: [.1, .2, .3, -.2, 0],
-                              EXTERNAL: [.1, .099, .2, .2, .2],
-                              'External_FDR': [.049, .001, .05, .01, .01],
+                              EXTERNAL: [.2, .199, .2, .2, .2],
+                              'External_FDR': [.009, .001, .01, .01, .01],
                               'Predicted_genes': ['GENE1;GENE2']*5,
                               'External_genes': ['GENE2;GENE3']*5,
                               'n_runs': 5})
@@ -119,7 +119,7 @@ class AccumulationTests(unittest.TestCase):
             result = pd.read_csv(paths[0], sep='\t').set_index('CpG_ID')
             self.assertEqual(result.index[result.Meets_exploratory_criterion].tolist(), ['cg1'])
             self.assertTrue(result.Associated_genes.eq('GENE1;GENE2;GENE3').all())
-            self.assertFalse(result.loc['cg2', 'External_abs_delta_beta_ge_0_10'])
+            self.assertFalse(result.loc['cg2', 'External_abs_delta_beta_ge_0_20'])
             self.assertFalse(result.loc['cg3', 'External_significant'])
             self.assertFalse(result.loc['cg4', 'Same_nonzero_direction'])
             self.assertFalse(result.loc['cg5', 'Same_nonzero_direction'])
@@ -173,7 +173,7 @@ class AccumulationTests(unittest.TestCase):
             'External_p_value': [.001]*5,
             'External_FDR': [.001, .001, .001, .01, .001],
             'External_testable': True}))
-        for threshold, expected in ((.10, 3), (.30, 1)):
+        for threshold, expected in ((.10, 3), (.20, 2), (.30, 1)):
             fig, summary = threshold_delta_beta_composite(
                 {group: frame for group, _, _, _ in GROUPS}, 'PNA', 5, threshold)
             try:
@@ -183,7 +183,7 @@ class AccumulationTests(unittest.TestCase):
                 self.assertIn(f'≥ {threshold:.2f}', fig._suptitle.get_text())
             finally:
                 plt.close(fig)
-        self.assertEqual(int(frame.Meets_exploratory_criterion.sum()), 4)
+        self.assertEqual(int(frame.Meets_exploratory_criterion.sum()), 2)
 
     def test_within_criterion_export_has_no_top_twenty_limit(self):
         frame = pd.DataFrame({'CpG_ID': [f'cg{i:03}' for i in range(30)],

@@ -188,6 +188,9 @@ def main():
     # Repeat only explicit full-model, single-folder training.
     if args.stage == 'train' and args.folder and not args.models:
         stages = ('train',) * 5
+    if not args.dry_run and set(stages) & {'compare-predictions', 'accumulate', 'niapu-rankings'}:
+        from external_evaluation.gse124413 import ensure_reference
+        ensure_reference(offline=args.offline)
     prepare_geo = 'preprocess' in stages and source.get('dataset_id') == 'AML_GSE58477'
     if prepare_geo:
         for script in ('download_geo_datasets', 'harmonise_geo_datasets',

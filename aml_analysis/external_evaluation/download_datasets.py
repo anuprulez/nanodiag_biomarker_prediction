@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
-"""Download and validate the evaluation matrices using the existing GEO workflow."""
+"""Download GSE124413 metadata and the supplementary EPIC beta matrix."""
+import argparse
 from pathlib import Path
-import sys
-
-BASE = Path(__file__).resolve().parent
-sys.path.insert(0, str(BASE.parent / 'preprocess_raw_data'))
-import download_geo_datasets
+from gse124413 import BASE, download
 
 if __name__ == '__main__':
-    download_geo_datasets.SERIES = ('GSE40279', 'GSE62298')
-    if '--data-dir' not in sys.argv:
-        sys.argv.extend(['--data-dir', str(BASE / 'raw')])
-    download_geo_datasets.main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--data-dir', type=Path, default=BASE / 'raw')
+    parser.add_argument('--force', action='store_true')
+    args = parser.parse_args()
+    download(args.data_dir, args.force)

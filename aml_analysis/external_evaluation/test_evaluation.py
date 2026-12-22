@@ -34,8 +34,8 @@ class AmlEvaluationTests(unittest.TestCase):
         rows=[]
         for name in names:
             probe,gene=name.split('_',1)
-            rows.append(dict(CpG_ID=probe,Gene=gene,Healthy_GSE40279_mean_beta=.2,Healthy_GSE40279_SD=.1,
-                Healthy_GSE40279_n=10,AML_GSE62298_mean_beta=.7,AML_GSE62298_SD=.1,AML_GSE62298_n=8,Delta_beta_AML_minus_healthy=.5))
+            rows.append(dict(CpG_ID=probe,Gene=gene,Healthy_GSE124413_mean_beta=.2,Healthy_GSE124413_SD=.1,
+                Healthy_GSE124413_n=10,AML_GSE124413_mean_beta=.7,AML_GSE124413_SD=.1,AML_GSE124413_n=8,Delta_beta_AML_minus_healthy=.5))
         external=root/'external.tsv';pd.DataFrame(rows).to_csv(external,sep='\t',index=False)
         pd.DataFrame(rows).drop(columns='Gene').to_csv(root/'shared_cpg_statistics.tsv',sep='\t',index=False)
         return data,metadata,matrix,external
@@ -112,7 +112,7 @@ class AmlEvaluationTests(unittest.TestCase):
             report=json.loads(reports[0].read_text());self.assertEqual(report['model'],'PNA')
             self.assertEqual(report['original_samples'],{'healthy':2,'AML':2})
             self.assertTrue(list((data/'evaluation').glob('*.pdf')))
-            self.assertEqual(report['external_cohorts'],{'healthy':'GSE40279','AML':'GSE62298'})
+            self.assertEqual(report['external_cohorts'],{'healthy':'GSE124413','AML':'GSE124413'})
             self.assertEqual(len(list((data/'evaluation').glob('*.png'))),3)
             self.assertEqual([g['prediction_group'] for g in report['groups']],['likely_positive','negative'])
             self.assertEqual(report['external_inference']['FDR_family_size'],4)

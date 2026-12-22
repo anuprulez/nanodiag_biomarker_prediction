@@ -1,7 +1,7 @@
 """Exploratory cross-study effect agreement, Welch tests and cohort provenance.
 
 Welch inference uses published sample means, sample SDs (ddof=1), and per-site n.
-It cannot separate disease from study when cases and controls are different studies.
+GSE124413 includes both groups. Age and cellular composition may affect this contrast.
 """
 import gzip
 import re
@@ -12,8 +12,8 @@ from scipy.stats import t, ttest_ind_from_stats
 
 INTERNAL = 'Internal_delta_beta_AML_minus_healthy'
 EXTERNAL = 'Delta_beta_AML_minus_healthy'
-EFFECT_THRESHOLD = .10
-FDR_THRESHOLD = .05
+EFFECT_THRESHOLD = .20
+FDR_THRESHOLD = .01
 
 
 def bh_adjust(pvalues):
@@ -29,12 +29,12 @@ def bh_adjust(pvalues):
     return q
 
 
-def external_inference(frame):
+def external_inference(frame, accession='GSE124413'):
     """One test per unique CpG; apply BH before selecting model predictions."""
     if frame.CpG_ID.duplicated().any():
         raise ValueError('FDR universe must contain unique CpG IDs')
     result = frame.copy()
-    h, c = 'Healthy_GSE40279', 'AML_GSE62298'
+    h, c = f'Healthy_{accession}', f'AML_{accession}'
     hm, hs, hn, cm, cs, cn = [pd.to_numeric(frame[f'{prefix}_{field}'], errors='raise').to_numpy(float)
                              for prefix in (h, c) for field in ('mean_beta', 'SD', 'n')]
     valid = (np.isfinite(np.column_stack([hm, hs, hn, cm, cs, cn])).all(axis=1)
@@ -65,6 +65,8 @@ def annotate_candidates(frame, effect_threshold=EFFECT_THRESHOLD, effect_cohort=
                         *, fdr_threshold=FDR_THRESHOLD, p_value_threshold=None):
     if effect_cohort not in ('internal', 'external', 'both'):
         raise ValueError('effect_cohort must be internal, external, or both')
+    if p_value_threshold is None and "External_p_value" in frame:
+        p_value_threshold = .01
     result = frame.copy()
     x, y = result[INTERNAL], result[EXTERNAL]
     effect = x if effect_cohort == 'internal' else y

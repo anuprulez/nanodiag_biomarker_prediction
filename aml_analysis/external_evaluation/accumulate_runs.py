@@ -12,7 +12,7 @@ from pipeline_support.dataset_configs import downstream_configs
 from pipeline_support.preprocessing_grid import add_parameter_arguments
 
 
-def ensure_archived_evaluations(config, models=None):
+def ensure_archived_evaluations(config, models=None, reference=None):
     """Build missing evaluation tables from each immutable training archive."""
     from pipeline_support.training_runs import completed_runs, comparison_run, archived_generated_root
     from train_gnn.model_settings import apply_model_settings
@@ -33,7 +33,12 @@ def ensure_archived_evaluations(config, models=None):
                         ('summary', 'criterion_sensitivity', 'likely_positive_all_predictions',
                          'likely_positive_common_unique_cpgs', 'negative_common_unique_cpgs')]
             manifest = run/'run.json'
-            if all(path.is_file() and (not manifest.is_file() or
+            current_cohort = True
+            if reference is not None and required[-1].is_file():
+                with required[-1].open() as f:
+                    current_cohort = 'Healthy_GSE124413_n' in f.readline()
+            if current_cohort and all(path.is_file() and (reference is None or
+                    path.stat().st_mtime_ns >= reference.stat().st_mtime_ns) and (not manifest.is_file() or
                     path.stat().st_mtime_ns >= manifest.stat().st_mtime_ns) for path in required):
                 continue
             current = apply_model_settings(archived, model)
@@ -117,7 +122,8 @@ def main():
             suffix = 'PNA_' + dataset.name.removeprefix('data_')
             plot_likely_positive_cpg_overlap(figure_runs, output, config.get('dpi', 200), suffix)
         if archives:
-            ensure_archived_evaluations(config, args.models)
+            ensure_archived_evaluations(config, args.models,
+                                        ROOT/'external_evaluation/results/shared_cpg_statistics.tsv')
         if figure_runs != runs:
             cumulative = output/'all_runs'
             plot_cumulative_runs(config, args.models, runs=runs, output=cumulative)

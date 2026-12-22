@@ -57,28 +57,28 @@ masks_for_seed: 3
 explainer_epochs: 200
 graph_subtype: bidirectional
 show_num_neighbours: 50
-p_generated_files: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/
-p_dnam_features: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/dnam_features_aml_GATv2.csv
-p_nedbit_dnam_features: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/df_nebit_dnam_features_aml_GATv2.csv
-p_nedbit_dnam_features_norm: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/df_nebit_dnam_features_norm_GATv2.csv
-p_test_probe_genes: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/test_probe_genes_aml_GATv2.csv
-p_train_probe_genes: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/train_probe_genes_aml_GATv2.csv
-p_val_probe_genes: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/val_probe_genes_aml_GATv2.csv
-p_pred_likely_pos: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/pred_likely_pos_aml_GATv2.csv
-p_pred_likely_pos_no_training_genes_probes: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/pred_likely_pos_no_training_genes_probes_aml_GATv2.csv
-p_pred_negatives: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/pred_negatives_GATv2.csv
-p_torch_data: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/data_aml_GATv2.pt
-p_torch_embed: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/embed_conv_aml_GATv2.pt
-p_torch_embed_batch_norm: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/embed_batch_norm_aml_GATv2.pt
-p_true_labels: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/true_labels_aml_GATv2.pt
-p_torch_model: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/best_model_aml_GATv2.pt
-p_pred_labels: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/pred_labels_aml_GATv2.pt
-p_all_class_pred_probs: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/all_class_pred_probs_aml_GATv2.pt
-p_best_class_pred_probs: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/best_class_pred_probs_aml_GATv2.pt
-p_test_loader_ids: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/test_ids_aml_GATv2.pt
-p_plot: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/plots/
-p_data: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/
-p_model: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/
+p_generated_files: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/
+p_dnam_features: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/dnam_features_aml_GATv2.csv
+p_nedbit_dnam_features: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/df_nebit_dnam_features_aml_GATv2.csv
+p_nedbit_dnam_features_norm: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/df_nebit_dnam_features_norm_GATv2.csv
+p_test_probe_genes: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/test_probe_genes_aml_GATv2.csv
+p_train_probe_genes: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/train_probe_genes_aml_GATv2.csv
+p_val_probe_genes: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/val_probe_genes_aml_GATv2.csv
+p_pred_likely_pos: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/pred_likely_pos_aml_GATv2.csv
+p_pred_likely_pos_no_training_genes_probes: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/pred_likely_pos_no_training_genes_probes_aml_GATv2.csv
+p_pred_negatives: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/pred_negatives_GATv2.csv
+p_torch_data: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/data_aml_GATv2.pt
+p_torch_embed: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/embed_conv_aml_GATv2.pt
+p_torch_embed_batch_norm: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/embed_batch_norm_aml_GATv2.pt
+p_true_labels: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/true_labels_aml_GATv2.pt
+p_torch_model: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/best_model_aml_GATv2.pt
+p_pred_labels: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/pred_labels_aml_GATv2.pt
+p_all_class_pred_probs: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/all_class_pred_probs_aml_GATv2.pt
+p_best_class_pred_probs: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/best_class_pred_probs_aml_GATv2.pt
+p_test_loader_ids: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/test_ids_aml_GATv2.pt
+p_plot: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/plots/
+p_data: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/
+p_model: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/
 tabpfn_model_path: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/breast_cancer_analysis/model/tabpfn-v3-classifier-v3_default.ckpt
 tabicl_model_path: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/breast_cancer_analysis/model/tabicl-classifier-v2-20260212.ckpt
 color_palette: tab10
@@ -105,7 +105,7 @@ model_overrides:
     - 5
     feature_dropout: 0.09005509270070933
     dropout: 0.1182834896495339
-    graph_sampling_seed: 32
+    graph_sampling_seed: 112
   GCN:
     weight_decay: 2.74882902300086e-05
     batch_size: 64
@@ -125,7 +125,7 @@ model_overrides:
     - 5
     feature_dropout: 0.045277370863439616
     dropout: 0.18928309060684426
-    graph_sampling_seed: 32
+    graph_sampling_seed: 112
   GraphSAGE:
     weight_decay: 0.014293785209646442
     batch_size: 128
@@ -145,7 +145,7 @@ model_overrides:
     - 5
     feature_dropout: 0.05088357727408898
     dropout: 0.3375558044819089
-    graph_sampling_seed: 32
+    graph_sampling_seed: 112
   GATv2:
     weight_decay: 0.060609209270638495
     batch_size: 256
@@ -165,7 +165,7 @@ model_overrides:
     - 10
     feature_dropout: 0.09831523674008112
     dropout: 0.3030046869338495
-    graph_sampling_seed: 32
+    graph_sampling_seed: 112
   GraphTransformer:
     weight_decay: 0.06964200621646875
     batch_size: 256
@@ -185,14 +185,14 @@ model_overrides:
     - 5
     feature_dropout: 0.0674698105536288
     dropout: 0.8483358513907555
-    graph_sampling_seed: 32
+    graph_sampling_seed: 112
   TabPFN:
     estimator_params:
       n_estimators: 4
       softmax_temperature: 0.5565193420140864
       balance_probabilities: false
       average_before_softmax: false
-    graph_sampling_seed: 32
+    graph_sampling_seed: 112
     SEED: 112
   XGBoost:
     estimator_params:
@@ -206,7 +206,7 @@ model_overrides:
       reg_alpha: 2.2719179020495233
       reg_lambda: 0.07462311122844768
       max_bin: 128
-    graph_sampling_seed: 32
+    graph_sampling_seed: 112
     SEED: 112
   TabICL:
     estimator_params:
@@ -216,7 +216,7 @@ model_overrides:
       feat_shuffle_method: latin
       class_shuffle_method: none
       average_logits: false
-    graph_sampling_seed: 32
+    graph_sampling_seed: 112
     SEED: 112
 artifact_layout: split_v1
 SEED: 112
@@ -228,20 +228,20 @@ split_ratios:
 - 0.15
 keep_feature_names: ring,NetRank,HeatDiff,InfoDiff
 cutoff_pval: 0.05
-p_base: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/
+p_base: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/
 p_raw: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/raw/
-p_base_files: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/
-p_significant_edges: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/significant_gene_relations.tsv
+p_base_files: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/
+p_significant_edges: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/significant_gene_relations.tsv
 p_cross_reactive_probes: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/raw/cross_reactive_probes.csv
-p_significant_edges_with_corr: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/significant_gene_relations_with_corr.tsv
-p_merged_signals: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/merged_signals_aml.csv
-p_seed_features: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/seed_features.csv
-p_out_links: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/out_links_aml.csv
-p_out_genes: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/out_genes_aml.csv
-p_out_gene_rankings: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/out_gene_rankings_aml.csv
-p_nedbit_features: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/nedbit_features_aml.csv
-p_split_manifest: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/node_split_manifest_aml.csv
-p_combined_pos_neg_signals: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/combined_pos_neg_signals_aml.csv
+p_significant_edges_with_corr: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/significant_gene_relations_with_corr.tsv
+p_merged_signals: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/merged_signals_aml.csv
+p_seed_features: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/seed_features.csv
+p_out_links: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/out_links_aml.csv
+p_out_genes: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/out_genes_aml.csv
+p_out_gene_rankings: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/out_gene_rankings_aml.csv
+p_nedbit_features: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/nedbit_features_aml.csv
+p_split_manifest: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/node_split_manifest_aml.csv
+p_combined_pos_neg_signals: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/combined_pos_neg_signals_aml.csv
 p_arrays: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/raw/harmonised/combined_beta_cpg_gene.tsv.gz
 p_mapper: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/raw/harmonised/cpg_gene_mapping.tsv
 p_snp_probes: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/raw/snp_7998probes.vh20151030.txt
@@ -261,7 +261,7 @@ negative_selection_method: seurat
 correlation_method: pearson
 graph_signal_transform: beta
 p_sample_metadata: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/raw/harmonised/sample_metadata.tsv
-p_preprocessing_manifest: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/seed_preprocessing_manifest.json
+p_preprocessing_manifest: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/seed_preprocessing_manifest.json
 config_scope: dataset
 dataset_id: AML_GSE58477
 tuning_results:
@@ -318,5 +318,5 @@ seed_provenance:
   seed_count: 200
   delta_column: deltaBeta_AML_minus_Normal
 training_base_seed: 82
-graph_sampling_seed: 32
+graph_sampling_seed: 112
 checkpoint_selection_metric: macro_f1

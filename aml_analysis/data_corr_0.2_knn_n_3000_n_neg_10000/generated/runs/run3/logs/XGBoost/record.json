@@ -1,7 +1,7 @@
 {
   "model": "XGBoost",
   "seed": 102,
-  "graph_sampling_seed": 32,
+  "graph_sampling_seed": 102,
   "loss_step": "boosting_round",
   "steps": 340,
   "nodes": 1513,

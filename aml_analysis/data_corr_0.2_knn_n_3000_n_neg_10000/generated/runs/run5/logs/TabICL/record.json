@@ -1,7 +1,7 @@
 {
   "model": "TabICL",
   "seed": 122,
-  "graph_sampling_seed": 32,
+  "graph_sampling_seed": 122,
   "loss_step": "not_applicable_pretrained_inference",
   "steps": 0,
   "nodes": 1513,

@@ -1,12 +1,12 @@
 {
   "model": "GATv2",
   "seed": 122,
-  "graph_sampling_seed": 32,
+  "graph_sampling_seed": 122,
   "loss_step": "epoch",
-  "steps": 30,
+  "steps": 25,
   "nodes": 1513,
-  "unique_candidate_cpgs": 386,
+  "unique_candidate_cpgs": 373,
   "checkpoints": {
-    "best_model_aml_GATv2.pt": "151ce9829f730a35194bea41873df3b4a1cbd67415ce1ce68bbe19f2e9e2cebf"
+    "best_model_aml_GATv2.pt": "c9d2ea1e889c5d814ac6fde24c1ee6cc1d16f1ed53032d4f14b6c53adb1ed945"
   }
 }

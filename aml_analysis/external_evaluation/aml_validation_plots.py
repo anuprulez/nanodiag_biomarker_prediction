@@ -31,8 +31,6 @@ from post_evaluation_support.publication import STYLE, save_ranked_distributions
 
 from gse124413 import SERIES as ACCESSION, RESULTS
 
-from aml_figure_style import SEED, NIAPU, PNA, MARKERS, INK, MUTED
-
 GROUPS = ("Seeds", "NIAPU alone", "PNA prioritised")
 COLORS = ("#D55E00", "#0072B2", "#B01878")
 
@@ -200,34 +198,43 @@ def support_threshold(accession):
     return EPIC_THRESHOLD
 
 
-def plot_composite(table, groups, summary, sets, output, accession=ACCESSION, effect_threshold=None):
+def plot_composite(
+    table, groups, summary, sets, output, accession=ACCESSION, effect_threshold=None
+):
     cohort = accession.split("_intersection_ge_")[0]
     if effect_threshold is None:
         effect_threshold = support_threshold(cohort)
-    ink, muted = INK, MUTED
-    colors = (SEED, NIAPU, PNA)
-    style = {**STYLE, "text.color": ink, "axes.labelcolor": ink}
+    ink, muted = "#161616", "#383838"
+    colors = ("#B74300", "#005DA0", "#93005B")
+    title = f"AML: {cohort} external cohort comparison"
+    style = {
+        **STYLE,
+        "text.color": ink,
+        "axes.labelcolor": ink,
+        "font.size": 15,
+        "axes.labelsize": 19,
+        "xtick.labelsize": 15,
+        "ytick.labelsize": 15,
+    }
     with plt.rc_context(style):
         fig = plt.figure(figsize=(13, 9))
-        fig.text(
-            0.5,
-            0.96,
-            f"AML external methylation support · {cohort}",
-            ha="center",
-            va="center",
-            fontsize=18,
-            fontweight="normal",
-        )
+        fig.text(0.5, 0.96, title, ha="center", va="center", fontsize=23)
         fig.text(
             0.5,
             0.91,
             f"External |Δβ| ≥ {effect_threshold:.2f}   ·   P < 0.01   ·   FDR < 0.01   ·   Concordant nonzero effects",
             ha="center",
             color=muted,
-            fontsize=13,
+            fontsize=16,
         )
         fig.add_artist(
-            Line2D([0.04, 0.96], [0.88, 0.88], transform=fig.transFigure, color="#CBD6DE", lw=0.8)
+            Line2D(
+                [0.04, 0.96],
+                [0.88, 0.88],
+                transform=fig.transFigure,
+                color="#CBD6DE",
+                lw=0.8,
+            )
         )
         a = fig.add_axes([0.085, 0.205, 0.425, 0.615])
         b = fig.add_axes([0.565, 0.585, 0.395, 0.215])
@@ -237,68 +244,40 @@ def plot_composite(table, groups, summary, sets, output, accession=ACCESSION, ef
             (0.762, 0.835, "B   External support by group"),
             (0.762, 0.497, "C   Overlap of supported CpGs"),
         ]:
-            fig.text(x, y, title, ha="center", fontsize=15, fontweight="normal")
+            fig.text(x, y, title, ha="center", fontsize=18)
         limit = max(0.60, table[[INTERNAL, EXTERNAL]].abs().max().max() + 0.04)
+        a.axhspan(-effect_threshold, effect_threshold, color="#DCE4ED", zorder=0)
         a.axhline(0, color="#cdd7de", lw=0.75)
         a.axvline(0, color="#cdd7de", lw=0.75)
-        a.axline((0, 0), slope=1, color="#8195a5", lw=0.9, ls=":")
-        a.axhspan(-effect_threshold, effect_threshold, color="#f2f5f8", zorder=-1)
+        a.axline((0, 0), slope=1, color="#45576A", lw=0.9, ls=":")
         for threshold in (-effect_threshold, effect_threshold):
-            a.axhline(threshold, color="#627689", ls="--", lw=1.05)
-        markers = [MARKERS[k] for k in ("Seeds", "NIAPU", "PNA")]
-        measured = table.loc[table.measured]
-        expected = (
-            measured[EXTERNAL].abs().ge(effect_threshold)
-            & measured.External_p_value.lt(0.01)
-            & measured.External_FDR.lt(0.01)
-            & measured.External_testable.eq(True)
-            & (measured[INTERNAL] * measured[EXTERNAL]).gt(0)
-        )
-        if not measured.within_criterion.eq(expected).all():
-            raise ValueError("Panel A flags disagree with the displayed support criteria")
-        failed = measured.loc[~expected].drop_duplicates("CpG_ID")
-        a.scatter(
-            failed[INTERNAL],
-            failed[EXTERNAL],
-            marker="x",
-            s=13,
-            color="#85919e",
-            lw=0.7,
-            alpha=0.62,
-            zorder=2,
-        )
+            a.axhline(threshold, color="#45576A", ls="--", lw=0.85)
+        markers = ["^", "o", "D"]
         for i, (rows, name, color) in enumerate(zip(groups, GROUPS, colors)):
-            subset = rows.loc[rows.measured & rows.within_criterion]
-            points = a.scatter(
-                subset[INTERNAL],
-                subset[EXTERNAL],
-                marker=markers[i],
-                s=[52, 78, 19][i],
-                zorder=[5, 3, 4][i],
-                facecolor=color,
-                edgecolor="white",
-                lw=0.55,
-            )
-            # Keep glyph edges out of the excluded band without moving point centers.
-            from matplotlib.path import Path as PlotPath
-
-            outside = PlotPath.make_compound_path_from_polys(
-                np.array(
-                    [
-                        [[-limit, y0], [limit, y0], [limit, y1], [-limit, y1]]
-                        for y0, y1 in [(-limit, -effect_threshold), (effect_threshold, limit)]
-                    ]
+            measured = rows.loc[rows.measured]
+            for accepted in (False, True):
+                subset = measured.loc[measured.within_criterion.eq(accepted)]
+                a.scatter(
+                    subset[INTERNAL],
+                    subset[EXTERNAL],
+                    marker=markers[i],
+                    s=[48, 42, 15][i],
+                    zorder=[5, 3, 4][i],
+                    facecolor=color if accepted else "none",
+                    edgecolor=color,
+                    lw=0.8,
+                    alpha=0.96,
                 )
-            )
-            points.set_clip_path(outside, a.transData)
             total = int(summary.loc[name, "measured"])
             passed = int(summary.loc[name, "within_criterion"])
             fraction = passed / total if total else 0
             y = 2 - i
-            b.barh(y, 1, height=0.29, color=to_rgba(color, 0.12), edgecolor="none")
+            b.barh(y, 1, height=0.29, color="white", edgecolor=color, lw=1)
             b.barh(y, fraction, height=0.29, color=color)
             b.text(0, y + 0.24, name, color=color, va="bottom")
-            value = f"{passed} / {total}  ({fraction:.1%})" if total else "No measurements"
+            value = (
+                f"{passed} / {total}  ({fraction:.1%})" if total else "No measurements"
+            )
             b.text(1, y + 0.24, value, ha="right", va="bottom")
         b.set(xlim=(0, 1), ylim=(-0.25, 2.85))
         b.axis("off")
@@ -315,25 +294,20 @@ def plot_composite(table, groups, summary, sets, output, accession=ACCESSION, ef
             handles=[
                 Line2D([], [], marker=m, ms=6, color=color, ls="none", label=name)
                 for m, name, color in zip(markers, GROUPS, colors)
-            ]
-            + [Line2D([], [], marker="x", color="#788794", ls="none", label="Does not pass")],
+            ],
             loc="upper left",
             frameon=False,
-            fontsize=12,
+            fontsize=14,
             handletextpad=0.3,
         )
         fig.text(
             0.297,
-            0.112,
-            "Shaded band: |external Δβ| below cutoff",
+            0.105,
+            "External cohort criterion met (filled) or not met (open)",
             ha="center",
-            fontsize=11,
+            fontsize=14,
         )
         draw_venn(c, sets, colors)
-        if "_intersection_ge_" in accession:
-            fig.text(
-                0.5, 0.015, "PNA CpGs common to all five runs", ha="center", fontsize=12, color=muted
-            )
         save(fig, output, "test_seeds_pna_external_support_composite", accession)
 
 

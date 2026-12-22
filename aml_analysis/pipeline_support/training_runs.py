@@ -44,7 +44,6 @@ def next_run_number(dataset):
 
 
 TRAINING_BASE_SEED = 82
-GRAPH_SAMPLING_SEED = 32
 
 
 def set_training_seeds(config, number):
@@ -52,8 +51,8 @@ def set_training_seeds(config, number):
         raise ValueError('Training run number must be positive')
     # Index by archive number so retries and the training subprocess agree.
     config.training_base_seed = TRAINING_BASE_SEED
-    config.graph_sampling_seed = GRAPH_SAMPLING_SEED
     config.SEED = training_seed_for_run(config, number, TRAINING_BASE_SEED)
+    config.graph_sampling_seed = config.SEED
     if 'model_overrides' not in config:
         config.model_overrides = {}
     overrides = config.model_overrides

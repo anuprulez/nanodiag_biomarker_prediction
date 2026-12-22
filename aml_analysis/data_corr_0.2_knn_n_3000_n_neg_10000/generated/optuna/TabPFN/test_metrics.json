@@ -1,0 +1,51 @@
+{
+  "model": "TabPFN",
+  "trial": 20,
+  "best_epoch": null,
+  "validation_metric": "macro_f1",
+  "validation_score": 0.7515458940524248,
+  "best_val_macro_f1": 0.7515458940524248,
+  "input_fingerprint": "3a4dcc65ad4f3ac8e90d5d4f5efa0dfedebb2c9f03face20590a3db4b0ee82b9",
+  "test": {
+    "accuracy": 0.7541308658294779,
+    "macro_f1": 0.799067644306403,
+    "balanced_accuracy": 0.8105619645463487,
+    "confusion_matrix": [
+      [
+        32,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        329,
+        65,
+        0,
+        0
+      ],
+      [
+        0,
+        7,
+        247,
+        126,
+        13
+      ],
+      [
+        0,
+        0,
+        5,
+        231,
+        156
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        302
+      ]
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "model": "TabICL",
+  "trial": 15,
+  "best_epoch": null,
+  "validation_metric": "macro_f1",
+  "validation_score": 0.4821559457644143,
+  "best_val_macro_f1": 0.4821559457644143,
+  "input_fingerprint": "6a0efb00addeaa86982d0ce7df3ed68d743cbadbff346707b47ee8ff8255ba1e",
+  "parameters": {
+    "n_estimators": 4,
+    "softmax_temperature": 1.0701087302897143,
+    "outlier_threshold": 7.518037422030025,
+    "feat_shuffle_method": "latin",
+    "class_shuffle_method": "shift",
+    "average_logits": false
+  },
+  "test_evaluated": true
+}

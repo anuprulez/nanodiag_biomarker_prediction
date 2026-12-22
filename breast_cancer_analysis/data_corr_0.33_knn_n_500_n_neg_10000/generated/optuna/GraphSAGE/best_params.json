@@ -1,0 +1,24 @@
+{
+  "model": "GraphSAGE",
+  "trial": 16,
+  "best_epoch": 4,
+  "validation_metric": "macro_f1",
+  "validation_score": 0.5982436327305688,
+  "best_val_macro_f1": 0.5982436327305688,
+  "input_fingerprint": "51ba04fe7e14fc73bda7380b47b9063d91957f7be8c3d8098248db26389be4e7",
+  "parameters": {
+    "batch_size": 256,
+    "grad_clip_norm": 0.7838233018144435,
+    "hidden_dim": 128,
+    "learning_rate": 0.0023977732895350224,
+    "weight_decay": 1.919391381160179e-06,
+    "dropout": 0.48720050603186726,
+    "gnn_layers": 1,
+    "neighbors_spread": [
+      10
+    ],
+    "embedding_dropout": 0.11345196203612676,
+    "feature_dropout": 0.04299804673416664
+  },
+  "test_evaluated": true
+}

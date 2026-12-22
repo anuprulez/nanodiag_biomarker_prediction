@@ -1,0 +1,16 @@
+{
+  "model": "TabPFN",
+  "trial": 12,
+  "best_epoch": null,
+  "validation_metric": "macro_f1",
+  "validation_score": 0.7320712143435717,
+  "best_val_macro_f1": 0.7320712143435717,
+  "input_fingerprint": "925a5eb927fc743c24291f5ff7ef3481568f10feacafead26e44f68be60cd6cd",
+  "parameters": {
+    "n_estimators": 4,
+    "softmax_temperature": 0.9110315548557465,
+    "balance_probabilities": false,
+    "average_before_softmax": true
+  },
+  "test_evaluated": true
+}

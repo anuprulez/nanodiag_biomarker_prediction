@@ -1,0 +1,29 @@
+{
+  "model": "PNA",
+  "trial": 17,
+  "best_epoch": 8,
+  "validation_metric": "macro_f1",
+  "validation_score": 0.7870953992712185,
+  "best_val_macro_f1": 0.7870953992712185,
+  "input_fingerprint": "8cfcd5b9aaaffeb5d15dcf2be712c36168a214ac9b53d0925b422e3485e1de75",
+  "parameters": {
+    "batch_size": 128,
+    "grad_clip_norm": 1.9689831293381856,
+    "hidden_dim": 256,
+    "learning_rate": 0.0005338297571600115,
+    "weight_decay": 0.005742650383339324,
+    "dropout": 0.45194008476466785,
+    "gnn_layers": 2,
+    "neighbors_spread": [
+      50,
+      25
+    ],
+    "embedding_dropout": 0.011729397125156193,
+    "feature_dropout": 0.11347648458016282,
+    "early_stopping_patience": 20,
+    "class_weight_power": 0.75,
+    "pna_aggregation": "full",
+    "pna_scaling": "sampled"
+  },
+  "test_evaluated": true
+}

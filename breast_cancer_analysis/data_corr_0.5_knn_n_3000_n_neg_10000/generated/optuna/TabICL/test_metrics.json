@@ -1,0 +1,51 @@
+{
+  "model": "TabICL",
+  "trial": 24,
+  "best_epoch": null,
+  "validation_metric": "macro_f1",
+  "validation_score": 0.6827067240624862,
+  "best_val_macro_f1": 0.6827067240624862,
+  "input_fingerprint": "24b576a9e09688f09316a6cf8ae1ac4cba84c7074c6ce5bc63e72391522c9d10",
+  "test": {
+    "accuracy": 0.35796915167095117,
+    "macro_f1": 0.4588187426393455,
+    "balanced_accuracy": 0.5058953673145092,
+    "confusion_matrix": [
+      [
+        32,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        37,
+        122,
+        246,
+        0
+      ],
+      [
+        0,
+        6,
+        132,
+        266,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        45,
+        359
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        311
+      ]
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "model": "XGBoost",
+  "trial": 22,
+  "best_epoch": null,
+  "validation_metric": "macro_f1",
+  "validation_score": 0.5223608435995946,
+  "best_val_macro_f1": 0.5223608435995946,
+  "input_fingerprint": "d14dc531d67a33092e8d032301b26eca90cb493a82aeb4417db4b224cdd9c120",
+  "parameters": {
+    "n_estimators": 1500,
+    "max_depth": 10,
+    "learning_rate": 0.05525280451352519,
+    "min_child_weight": 1.3965395283835866,
+    "subsample": 0.6539509674661861,
+    "colsample_bytree": 0.8563980670143345,
+    "gamma": 1.33169975210945,
+    "reg_alpha": 1.5433740673936546e-07,
+    "reg_lambda": 3.889139946990515,
+    "max_bin": 512
+  },
+  "test_evaluated": true
+}

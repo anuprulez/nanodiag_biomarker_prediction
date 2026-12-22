@@ -1,0 +1,12 @@
+{
+  "model": "GraphTransformer",
+  "seed": 52,
+  "graph_sampling_seed": 32,
+  "loss_step": "epoch",
+  "steps": 85,
+  "nodes": 1573,
+  "unique_candidate_cpgs": 399,
+  "checkpoints": {
+    "best_model_bc_GraphTransformer.pt": "18d172380994ad4b9be9e5a9d7a6ebf1aec3391d2128732934aa569aad405c9e"
+  }
+}

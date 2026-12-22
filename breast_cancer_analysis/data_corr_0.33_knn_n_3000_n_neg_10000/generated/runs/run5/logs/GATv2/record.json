@@ -1,0 +1,12 @@
+{
+  "model": "GATv2",
+  "seed": 72,
+  "graph_sampling_seed": 32,
+  "loss_step": "epoch",
+  "steps": 134,
+  "nodes": 1573,
+  "unique_candidate_cpgs": 377,
+  "checkpoints": {
+    "best_model_bc_GATv2.pt": "292cb683ee9e72e9f12b9d4ee414f76c54e47e0b196cd8b0b5fdfcc6d3bac3e5"
+  }
+}

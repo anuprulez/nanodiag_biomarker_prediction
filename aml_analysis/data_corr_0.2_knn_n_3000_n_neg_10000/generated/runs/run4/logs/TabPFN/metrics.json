@@ -1,0 +1,125 @@
+{
+  "model_type": "TabPFN",
+  "preprocessing": "original",
+  "checkpoint_path": "/home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/breast_cancer_analysis/model/tabpfn-v3-classifier-v3_default.ckpt",
+  "checkpoint_sha256": "d0d865d54dfbc524f5703104be90620182dca7e5fb2c16de72e9959ea18f3988",
+  "best_epoch": null,
+  "best_val_acc": 0.6760104302477183,
+  "validation": {
+    "accuracy": 0.6760104302477183,
+    "macro_f1": 0.735324508889838,
+    "balanced_accuracy": 0.7510275689223058,
+    "confusion_matrix": [
+      [
+        30,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        280,
+        120,
+        0,
+        0
+      ],
+      [
+        0,
+        5,
+        239,
+        113,
+        42
+      ],
+      [
+        0,
+        0,
+        33,
+        182,
+        184
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        306
+      ]
+    ]
+  },
+  "test": {
+    "accuracy": 0.7428949107732981,
+    "macro_f1": 0.7893747259631894,
+    "balanced_accuracy": 0.8018988678123243,
+    "confusion_matrix": [
+      [
+        32,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        327,
+        67,
+        0,
+        0
+      ],
+      [
+        0,
+        7,
+        243,
+        122,
+        21
+      ],
+      [
+        0,
+        0,
+        5,
+        220,
+        167
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        302
+      ]
+    ]
+  },
+  "model_path": "/home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/best_model_aml_TabPFN.joblib",
+  "te_f1_macro": 0.7893747259631894,
+  "te_f1_weighted": 0.7409261356418751,
+  "te_f1_micro": 0.7428949107732981,
+  "te_precision": 0.7661654319077625,
+  "te_recall": 0.7428949107732981,
+  "tr_loss": [],
+  "tr_acc": [],
+  "val_loss": [
+    1.4711370151095606
+  ],
+  "val_acc": [
+    0.6760104302477183
+  ],
+  "te_loss": [
+    1.0315526030359567
+  ],
+  "te_acc": [
+    0.7428949107732981
+  ],
+  "versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.1.4",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.3.2",
+    "torch": "2.5.1+cu121",
+    "torch-geometric": "2.5.3",
+    "xgboost": "2.0.2",
+    "catboost": "1.2.10",
+    "tabpfn": "8.0.0",
+    "tabicl": "2.2.0"
+  },
+  "seconds": 11.645990546909161
+}

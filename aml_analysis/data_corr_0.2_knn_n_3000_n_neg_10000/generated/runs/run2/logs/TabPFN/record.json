@@ -1,0 +1,12 @@
+{
+  "model": "TabPFN",
+  "seed": 92,
+  "graph_sampling_seed": 32,
+  "loss_step": "not_applicable_pretrained_inference",
+  "steps": 0,
+  "nodes": 1513,
+  "unique_candidate_cpgs": 319,
+  "checkpoints": {
+    "best_model_aml_TabPFN.joblib": "c610fe3ca68855f7fcdae1155e11fbb239c0bfabd8201ecddb49da3e05d3518f"
+  }
+}

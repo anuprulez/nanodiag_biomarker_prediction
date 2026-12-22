@@ -1,0 +1,1861 @@
+
+=== Training PNA ===
+2026-10-25 20:38:23.905627: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-10-25 20:38:23.905688: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-10-25 20:38:23.907059: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-10-25 20:38:23.912967: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-10-25 20:38:24.630218: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+Reading Nedbit and signals features...
+Original Nedbit features
+                          name  class  degree  ...    NetShort  HeatDiff  InfoDiff
+0            cg17840719_ZNF454      1    2422  ...  2239.32600  0.760199  0.030478
+1             cg23121156_SFRP2      0    2245  ...  1615.18000  0.013492  0.030770
+2             cg17387577_NCOR2      1    2420  ...  2275.14000  0.784935  0.030579
+3            cg11823511_BARHL2      0    2165  ...  1619.13100  0.013911  0.030784
+4              cg25390440_GYPC      0    2063  ...  1619.40800  0.014054  0.030811
+...                        ...    ...     ...  ...         ...       ...       ...
+10229  cg19411214_LOC100133991      0       7  ...    16.98936  0.000020  0.000727
+10230        cg23105863_BEGAIN      0       9  ...    15.69293  0.000010  0.000153
+10231          cg26149167_TPM4      0      14  ...    17.07723  0.000029  0.000931
+10232        cg04998420_S100A6      0       4  ...    16.97753  0.000011  0.000171
+10233         cg20100002_AP3M2      0       5  ...    17.00893  0.000009  0.000353
+
+[10234 rows x 8 columns]
+['name', 'ring', 'NetRank', 'HeatDiff', 'InfoDiff']
+Selected Nedbit features
+                          name  ring   NetRank  HeatDiff  InfoDiff
+0            cg17840719_ZNF454     1  0.496395  0.760199  0.030478
+1             cg23121156_SFRP2     2  1.970398  0.013492  0.030770
+2             cg17387577_NCOR2     1  0.480615  0.784935  0.030579
+3            cg11823511_BARHL2     2  1.968373  0.013911  0.030784
+4              cg25390440_GYPC     2  1.966568  0.014054  0.030811
+...                        ...   ...       ...       ...       ...
+10229  cg19411214_LOC100133991     3  2.976071  0.000020  0.000727
+10230        cg23105863_BEGAIN     3  2.994767  0.000010  0.000153
+10231          cg26149167_TPM4     3  2.983077  0.000029  0.000931
+10232        cg04998420_S100A6     3  2.978175  0.000011  0.000171
+10233         cg20100002_AP3M2     3  2.985425  0.000009  0.000353
+
+[10234 rows x 5 columns]
+DNA Meth features: (10234, 120)
+Nebit features: (10234, 5)
+Combined features: (10234, 125)
+Assigning labels...
+nebit_dnam_features_embeddings: (10234, 124)
+       ring   NetRank  HeatDiff  ...       117       118       119
+0         1  0.496395  0.760199  ...  0.140402  0.116123  0.158046
+1         2  1.970398  0.013492  ...  0.079006  0.118983  0.174259
+2         1  0.480615  0.784935  ...  0.195656  0.221003  0.146460
+3         2  1.968373  0.013911  ...  0.122112  0.142932  0.205938
+4         2  1.966568  0.014054  ...  0.136418  0.166767  0.149552
+...     ...       ...       ...  ...       ...       ...       ...
+10229     3  2.976071  0.000020  ...  0.021017  0.012278  0.008215
+10230     3  2.994767  0.000010  ...  0.873342  0.974101  0.957298
+10231     3  2.983077  0.000029  ...  0.051924  0.110538  0.034678
+10232     3  2.978175  0.000011  ...  0.050026  0.081533  0.030393
+10233     3  2.985425  0.000009  ...  0.876350  0.930007  0.913913
+
+[10234 rows x 124 columns]
+Reading out links and genes...
+Number of links: 7292384
+feature_ids: [0, 1, 2, 3, 4]
+last feature_ids: [10224, 10225, 10226, 10227, 10228, 10229, 10230, 10231, 10232, 10233]
+feature_names: ['cg00235260_ADAMTS17', 'cg16859924_CYTSB', 'cg10227187_NOXO1', 'cg26828131_SH3BP5L', 'cg12219311_BTBD2', 'cg19411214_LOC100133991', 'cg23105863_BEGAIN', 'cg26149167_TPM4', 'cg04998420_S100A6', 'cg20100002_AP3M2']
+labels: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+ Num features and labels (10234, 10234, 10234, (10234, 124))
+Creating data ojbect for GNN...
+Final features before normalisation
+       ring   NetRank  HeatDiff  ...       117       118       119
+0         1  0.496395  0.760199  ...  0.140402  0.116123  0.158046
+1         2  1.970398  0.013492  ...  0.079006  0.118983  0.174259
+2         1  0.480615  0.784935  ...  0.195656  0.221003  0.146460
+3         2  1.968373  0.013911  ...  0.122112  0.142932  0.205938
+4         2  1.966568  0.014054  ...  0.136418  0.166767  0.149552
+...     ...       ...       ...  ...       ...       ...       ...
+10229     3  2.976071  0.000020  ...  0.021017  0.012278  0.008215
+10230     3  2.994767  0.000010  ...  0.873342  0.974101  0.957298
+10231     3  2.983077  0.000029  ...  0.051924  0.110538  0.034678
+10232     3  2.978175  0.000011  ...  0.050026  0.081533  0.030393
+10233     3  2.985425  0.000009  ...  0.876350  0.930007  0.913913
+
+[10234 rows x 124 columns]
+Number of nodes: 10234
+Is Graph undirected: True
+edge_index.shape: torch.Size([2, 14584768])
+Split masks: train=7144, val=1517, test=1573
+Used device: cuda
+Mean degree: 1425.1287841796875
+Max degree: 3000.0
+Std dev: 984.2855224609375
+Median degree: 1417.0
+Max / Mean ratio: 2.1050729122173424
+tr_node_ids: [7134, 7135, 7136, 7137, 7138, 7139, 7140, 7141, 7142, 7143]
+Example training label: 0
+Example training features: tensor([0.0000, 0.0634, 0.7471, 0.8717, 0.3278, 0.4079, 0.0146, 0.2518, 0.2635,
+        0.1912, 0.2578, 0.2001, 0.6161, 0.5008, 0.3899, 0.3885, 0.3625, 0.3242,
+        0.2814, 0.5073, 0.5849, 0.1085, 0.4337, 0.2427, 0.1466, 0.7530, 0.4291,
+        0.6075, 0.7982, 0.7203, 0.5531, 0.4631, 0.6167, 0.6522, 0.6425, 0.5069,
+        0.5763, 0.6374, 0.5403, 0.6036, 0.2695, 0.5343, 0.6135, 0.3216, 0.4064,
+        0.5020, 0.0395, 0.3273, 0.2225, 0.2810, 0.1435, 0.4280, 0.2405, 0.4866,
+        0.4221, 0.3999, 0.3868, 0.4052, 0.8947, 0.0671, 0.2844, 0.2409, 0.5901,
+        0.3256, 0.4901, 0.6959, 0.2512, 0.4723, 0.5306, 0.5844, 0.6152, 0.7768,
+        0.4031, 0.7205, 0.7969, 0.3727, 0.6243, 0.7024, 0.6610, 0.4079, 0.1838,
+        0.6027, 0.5532, 0.2119, 0.1198, 0.0632, 0.0981, 0.0497, 0.0787, 0.1163,
+        0.2146, 0.1513, 0.0750, 0.1800, 0.2574, 0.0449, 0.0906, 0.0724, 0.0855,
+        0.1079, 0.0743, 0.0647, 0.0947, 0.0349, 0.0611, 0.0491, 0.1468, 0.2392,
+        0.2456, 0.2369, 0.1295, 0.1297, 0.0659, 0.1577, 0.1671, 0.0973, 0.1672,
+        0.1308, 0.2221, 0.1865, 0.1830, 0.1404, 0.1161, 0.1580])
+Intersection between train and val genes: set()
+Intersection between train and test genes: set()
+Intersection between val and test genes: set()
+Tr nodes: 7144, Te nodes: 1573, Val nodes: 1517
+Initialize model: PNA
+Effective training settings: {'SEED': 32, 'hidden_dim': 128, 'gnn_layers': 3, 'dropout': 0.49625951513537236, 'feature_dropout': 0.07380413488451486, 'embedding_dropout': 0.10339018103270797, 'weight_decay': 1.127571630864594e-06, 'learning_rate': 0.0036015213775096055, 'lr_patience': 2, 'early_stopping_patience': 7, 'neighbors_spread': [40, 40, 40]}
+: ResidualPNA(
+  (feature_dropout): Dropout(p=0.07380413488451486, inplace=False)
+  (embedding_dropout): Dropout(p=0.10339018103270797, inplace=False)
+  (encoder): Sequential(
+    (0): Linear(in_features=124, out_features=128, bias=True)
+    (1): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+    (2): GELU(approximate='none')
+  )
+  (convs): ModuleList(
+    (0-2): 3 x PNAConv(128, 128, towers=1, edge_dim=None)
+  )
+  (norms): ModuleList(
+    (0-2): 3 x LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+  )
+  (classifier): Sequential(
+    (0): Linear(in_features=636, out_features=256, bias=True)
+    (1): LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+    (2): GELU(approximate='none')
+    (3): Dropout(p=0.49625951513537236, inplace=False)
+    (4): Linear(in_features=256, out_features=5, bias=True)
+  )
+)
+feature_dropout: Dropout(p=0.07380413488451486, inplace=False)
+embedding_dropout: Dropout(p=0.10339018103270797, inplace=False)
+encoder: Sequential(
+  (0): Linear(in_features=124, out_features=128, bias=True)
+  (1): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+  (2): GELU(approximate='none')
+)
+encoder.0: Linear(in_features=124, out_features=128, bias=True)
+encoder.1: LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+encoder.2: GELU(approximate='none')
+convs: ModuleList(
+  (0-2): 3 x PNAConv(128, 128, towers=1, edge_dim=None)
+)
+convs.0: PNAConv(128, 128, towers=1, edge_dim=None)
+convs.0.aggr_module: DegreeScalerAggregation()
+convs.0.aggr_module.aggr: MultiAggregation([
+  MeanAggregation(),
+  MinAggregation(),
+  MaxAggregation(),
+  StdAggregation(),
+], mode=cat)
+convs.0.aggr_module.aggr.aggrs: ModuleList(
+  (0): MeanAggregation()
+  (1): MinAggregation()
+  (2): MaxAggregation()
+  (3): StdAggregation()
+)
+convs.0.aggr_module.aggr.aggrs.0: MeanAggregation()
+convs.0.aggr_module.aggr.aggrs.1: MinAggregation()
+convs.0.aggr_module.aggr.aggrs.2: MaxAggregation()
+convs.0.aggr_module.aggr.aggrs.3: StdAggregation()
+convs.0.aggr_module.aggr.aggrs.3.var_aggr: VarAggregation()
+convs.0.aggr_module.aggr.fused_aggr: FusedAggregation()
+convs.0.pre_nns: ModuleList(
+  (0): Sequential(
+    (0): Linear(256, 128, bias=True)
+  )
+)
+convs.0.pre_nns.0: Sequential(
+  (0): Linear(256, 128, bias=True)
+)
+convs.0.pre_nns.0.0: Linear(256, 128, bias=True)
+convs.0.post_nns: ModuleList(
+  (0): Sequential(
+    (0): Linear(1664, 128, bias=True)
+  )
+)
+convs.0.post_nns.0: Sequential(
+  (0): Linear(1664, 128, bias=True)
+)
+convs.0.post_nns.0.0: Linear(1664, 128, bias=True)
+convs.0.lin: Linear(128, 128, bias=True)
+convs.1: PNAConv(128, 128, towers=1, edge_dim=None)
+convs.1.aggr_module: DegreeScalerAggregation()
+convs.1.aggr_module.aggr: MultiAggregation([
+  MeanAggregation(),
+  MinAggregation(),
+  MaxAggregation(),
+  StdAggregation(),
+], mode=cat)
+convs.1.aggr_module.aggr.aggrs: ModuleList(
+  (0): MeanAggregation()
+  (1): MinAggregation()
+  (2): MaxAggregation()
+  (3): StdAggregation()
+)
+convs.1.aggr_module.aggr.aggrs.0: MeanAggregation()
+convs.1.aggr_module.aggr.aggrs.1: MinAggregation()
+convs.1.aggr_module.aggr.aggrs.2: MaxAggregation()
+convs.1.aggr_module.aggr.aggrs.3: StdAggregation()
+convs.1.aggr_module.aggr.aggrs.3.var_aggr: VarAggregation()
+convs.1.aggr_module.aggr.fused_aggr: FusedAggregation()
+convs.1.pre_nns: ModuleList(
+  (0): Sequential(
+    (0): Linear(256, 128, bias=True)
+  )
+)
+convs.1.pre_nns.0: Sequential(
+  (0): Linear(256, 128, bias=True)
+)
+convs.1.pre_nns.0.0: Linear(256, 128, bias=True)
+convs.1.post_nns: ModuleList(
+  (0): Sequential(
+    (0): Linear(1664, 128, bias=True)
+  )
+)
+convs.1.post_nns.0: Sequential(
+  (0): Linear(1664, 128, bias=True)
+)
+convs.1.post_nns.0.0: Linear(1664, 128, bias=True)
+convs.1.lin: Linear(128, 128, bias=True)
+convs.2: PNAConv(128, 128, towers=1, edge_dim=None)
+convs.2.aggr_module: DegreeScalerAggregation()
+convs.2.aggr_module.aggr: MultiAggregation([
+  MeanAggregation(),
+  MinAggregation(),
+  MaxAggregation(),
+  StdAggregation(),
+], mode=cat)
+convs.2.aggr_module.aggr.aggrs: ModuleList(
+  (0): MeanAggregation()
+  (1): MinAggregation()
+  (2): MaxAggregation()
+  (3): StdAggregation()
+)
+convs.2.aggr_module.aggr.aggrs.0: MeanAggregation()
+convs.2.aggr_module.aggr.aggrs.1: MinAggregation()
+convs.2.aggr_module.aggr.aggrs.2: MaxAggregation()
+convs.2.aggr_module.aggr.aggrs.3: StdAggregation()
+convs.2.aggr_module.aggr.aggrs.3.var_aggr: VarAggregation()
+convs.2.aggr_module.aggr.fused_aggr: FusedAggregation()
+convs.2.pre_nns: ModuleList(
+  (0): Sequential(
+    (0): Linear(256, 128, bias=True)
+  )
+)
+convs.2.pre_nns.0: Sequential(
+  (0): Linear(256, 128, bias=True)
+)
+convs.2.pre_nns.0.0: Linear(256, 128, bias=True)
+convs.2.post_nns: ModuleList(
+  (0): Sequential(
+    (0): Linear(1664, 128, bias=True)
+  )
+)
+convs.2.post_nns.0: Sequential(
+  (0): Linear(1664, 128, bias=True)
+)
+convs.2.post_nns.0.0: Linear(1664, 128, bias=True)
+convs.2.lin: Linear(128, 128, bias=True)
+norms: ModuleList(
+  (0-2): 3 x LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+)
+norms.0: LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+norms.1: LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+norms.2: LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+classifier: Sequential(
+  (0): Linear(in_features=636, out_features=256, bias=True)
+  (1): LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+  (2): GELU(approximate='none')
+  (3): Dropout(p=0.49625951513537236, inplace=False)
+  (4): Linear(in_features=256, out_features=5, bias=True)
+)
+classifier.0: Linear(in_features=636, out_features=256, bias=True)
+classifier.1: LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+classifier.2: GELU(approximate='none')
+classifier.3: Dropout(p=0.49625951513537236, inplace=False)
+classifier.4: Linear(in_features=256, out_features=5, bias=True)
+Tr masks: 7144, Te masks: 1573, Val masks: 1517
+Plotting UMAP using raw features ...
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/umap/umap_.py:1945: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+Creating neighbor loaders ...
+Intersection between train and val genes: set()
+Intersection between train and test genes: set()
+Intersection between val and test genes: set()
+Tr nodes: 7144, Te nodes: 1573, Val nodes: 1517
+Start training ...
+[Epoch 001 / 100] train_loss=1.0629 train_acc=0.5130 | val_loss=0.6749 val_acc=0.6684
+-------------------
+Saving the model state, best epoch was 1 with val acc 0.67
+Learning rate: 0.00360152
+[Epoch 002 / 100] train_loss=0.6935 train_acc=0.6312 | val_loss=0.6697 val_acc=0.6770
+-------------------
+Saving the model state, best epoch was 2 with val acc 0.68
+Learning rate: 0.00360152
+[Epoch 003 / 100] train_loss=0.6274 train_acc=0.6485 | val_loss=0.5871 val_acc=0.7040
+-------------------
+Saving the model state, best epoch was 3 with val acc 0.70
+Learning rate: 0.00360152
+[Epoch 004 / 100] train_loss=0.5253 train_acc=0.7109 | val_loss=0.8999 val_acc=0.6012
+-------------------
+Learning rate: 0.00360152
+[Epoch 005 / 100] train_loss=0.4877 train_acc=0.7478 | val_loss=0.4969 val_acc=0.7508
+-------------------
+Saving the model state, best epoch was 5 with val acc 0.75
+Learning rate: 0.00360152
+[Epoch 006 / 100] train_loss=0.4344 train_acc=0.7632 | val_loss=0.5103 val_acc=0.7693
+-------------------
+Saving the model state, best epoch was 6 with val acc 0.77
+Learning rate: 0.00360152
+[Epoch 007 / 100] train_loss=0.4695 train_acc=0.7555 | val_loss=0.4727 val_acc=0.7739
+-------------------
+Saving the model state, best epoch was 7 with val acc 0.77
+Learning rate: 0.00360152
+[Epoch 008 / 100] train_loss=0.4618 train_acc=0.7657 | val_loss=0.5600 val_acc=0.7152
+-------------------
+Learning rate: 0.00360152
+[Epoch 009 / 100] train_loss=0.4259 train_acc=0.7830 | val_loss=0.4374 val_acc=0.7996
+-------------------
+Saving the model state, best epoch was 9 with val acc 0.80
+Learning rate: 0.00360152
+[Epoch 010 / 100] train_loss=0.4392 train_acc=0.7797 | val_loss=0.6969 val_acc=0.7034
+-------------------
+Learning rate: 0.00360152
+[Epoch 011 / 100] train_loss=0.4089 train_acc=0.7944 | val_loss=0.4882 val_acc=0.7739
+-------------------
+Learning rate: 0.00360152
+[Epoch 012 / 100] train_loss=0.4037 train_acc=0.7903 | val_loss=0.7766 val_acc=0.6697
+-------------------
+Learning rate: 0.00180076
+[Epoch 013 / 100] train_loss=0.3616 train_acc=0.8128 | val_loss=0.4626 val_acc=0.7910
+-------------------
+Learning rate: 0.00180076
+[Epoch 014 / 100] train_loss=0.3770 train_acc=0.8098 | val_loss=0.4995 val_acc=0.7601
+-------------------
+Learning rate: 0.00180076
+[Epoch 015 / 100] train_loss=0.3526 train_acc=0.8179 | val_loss=0.4905 val_acc=0.7693
+-------------------
+Learning rate: 0.00090038
+[Epoch 016 / 100] train_loss=0.3358 train_acc=0.8280 | val_loss=0.6080 val_acc=0.7370
+-------------------
+Learning rate: 0.00090038
+Early stopping: no validation macro_f1 improvement for 7 epochs
+Plot and report all completed training epochs
+Mean training loss over 16 epochs: 0.49
+Selected checkpoint: epoch 9, validation accuracy=0.7996, macro_f1=0.8341 (selected by validation macro_f1)
+[Restore] Loaded best model from epoch 9 (val acc 0.80).
+Test acc using the best model (stored at 9): acc 0.69, loss  1.11
+All metrics: {'best_epoch': 9, 'best_val_acc': 0.7996044825313118, 'best_val_macro_f1': 0.8340859587209575, 'val_macro_f1': [0.7295029523968861, 0.739422308303688, 0.7548592444488437, 0.6380553025727231, 0.7970740925712638, 0.8109855695184744, 0.8161886752389581, 0.7659947828131296, 0.8340859587209575, 0.7576206343778261, 0.8161492276302524, 0.7305548808568187, 0.8315047302218455, 0.8058174247776337, 0.813884588768448, 0.7858842507625451], 'completed_epochs': 16, 'te_f1_macro': 0.7423612893329086, 'te_f1_weighted': 0.6813458197405268, 'te_f1_micro': 0.6865861411315957, 'te_precision': 0.6810783149846272, 'te_recall': 0.6865861411315957, 'tr_loss': [1.06288010002117, 0.6935295626137318, 0.627397280524319, 0.5252506960546316, 0.4876638742336901, 0.4344101449076299, 0.4695386195102704, 0.461787261994929, 0.42591549057309064, 0.4391685874771832, 0.40888247190904775, 0.40367546207026433, 0.36164210418036913, 0.37702584907429215, 0.3525985546768846, 0.3357680528054446], 'te_loss': [1.1059532427818168], 'val_loss': [0.6748724671334873, 0.6696723791879302, 0.5871390205345699, 0.8999068243102151, 0.49690075565114783, 0.5102830832432658, 0.47273688575235395, 0.5600003134517196, 0.43736386639187674, 0.6968658159137262, 0.4882226972364648, 0.7766359288540421, 0.46258772757177097, 0.49954213909181017, 0.4905016003122947, 0.6079795943825421], 'tr_acc': [0.5130179171332587, 0.6311590145576708, 0.6485162374020157, 0.7109462486002239, 0.7477603583426652, 0.7631578947368421, 0.7554591265397537, 0.7656774916013438, 0.7830347144456887, 0.7796752519596865, 0.7943729003359462, 0.7903135498320268, 0.8128499440089586, 0.8097704367301232, 0.8178891377379619, 0.8279675251959686], 'te_acc': [0.6865861411315957], 'val_acc': [0.6684245220830587, 0.6769940672379697, 0.7040210942649967, 0.6011865524060646, 0.7508239947264338, 0.7692814765985497, 0.7738958470665788, 0.7152274225444957, 0.7996044825313118, 0.7033618984838497, 0.7738958470665788, 0.6697429136453527, 0.7910349373764007, 0.7600527356624918, 0.7692814765985497, 0.7369808833223468]}
+Plotting metrics and UMAP plots for final embeddings
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/umap/umap_.py:1945: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/umap/umap_.py:1945: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+Finished.
+
+=== Training GCN ===
+Reading Nedbit and signals features...
+Original Nedbit features
+                          name  class  degree  ...    NetShort  HeatDiff  InfoDiff
+0            cg17840719_ZNF454      1    2422  ...  2239.32600  0.760199  0.030478
+1             cg23121156_SFRP2      0    2245  ...  1615.18000  0.013492  0.030770
+2             cg17387577_NCOR2      1    2420  ...  2275.14000  0.784935  0.030579
+3            cg11823511_BARHL2      0    2165  ...  1619.13100  0.013911  0.030784
+4              cg25390440_GYPC      0    2063  ...  1619.40800  0.014054  0.030811
+...                        ...    ...     ...  ...         ...       ...       ...
+10229  cg19411214_LOC100133991      0       7  ...    16.98936  0.000020  0.000727
+10230        cg23105863_BEGAIN      0       9  ...    15.69293  0.000010  0.000153
+10231          cg26149167_TPM4      0      14  ...    17.07723  0.000029  0.000931
+10232        cg04998420_S100A6      0       4  ...    16.97753  0.000011  0.000171
+10233         cg20100002_AP3M2      0       5  ...    17.00893  0.000009  0.000353
+
+[10234 rows x 8 columns]
+['name', 'ring', 'NetRank', 'HeatDiff', 'InfoDiff']
+Selected Nedbit features
+                          name  ring   NetRank  HeatDiff  InfoDiff
+0            cg17840719_ZNF454     1  0.496395  0.760199  0.030478
+1             cg23121156_SFRP2     2  1.970398  0.013492  0.030770
+2             cg17387577_NCOR2     1  0.480615  0.784935  0.030579
+3            cg11823511_BARHL2     2  1.968373  0.013911  0.030784
+4              cg25390440_GYPC     2  1.966568  0.014054  0.030811
+...                        ...   ...       ...       ...       ...
+10229  cg19411214_LOC100133991     3  2.976071  0.000020  0.000727
+10230        cg23105863_BEGAIN     3  2.994767  0.000010  0.000153
+10231          cg26149167_TPM4     3  2.983077  0.000029  0.000931
+10232        cg04998420_S100A6     3  2.978175  0.000011  0.000171
+10233         cg20100002_AP3M2     3  2.985425  0.000009  0.000353
+
+[10234 rows x 5 columns]
+DNA Meth features: (10234, 120)
+Nebit features: (10234, 5)
+Combined features: (10234, 125)
+Assigning labels...
+nebit_dnam_features_embeddings: (10234, 124)
+       ring   NetRank  HeatDiff  ...       117       118       119
+0         1  0.496395  0.760199  ...  0.140402  0.116123  0.158046
+1         2  1.970398  0.013492  ...  0.079006  0.118983  0.174259
+2         1  0.480615  0.784935  ...  0.195656  0.221003  0.146460
+3         2  1.968373  0.013911  ...  0.122112  0.142932  0.205938
+4         2  1.966568  0.014054  ...  0.136418  0.166767  0.149552
+...     ...       ...       ...  ...       ...       ...       ...
+10229     3  2.976071  0.000020  ...  0.021017  0.012278  0.008215
+10230     3  2.994767  0.000010  ...  0.873342  0.974101  0.957298
+10231     3  2.983077  0.000029  ...  0.051924  0.110538  0.034678
+10232     3  2.978175  0.000011  ...  0.050026  0.081533  0.030393
+10233     3  2.985425  0.000009  ...  0.876350  0.930007  0.913913
+
+[10234 rows x 124 columns]
+Reading out links and genes...
+Number of links: 7292384
+feature_ids: [0, 1, 2, 3, 4]
+last feature_ids: [10224, 10225, 10226, 10227, 10228, 10229, 10230, 10231, 10232, 10233]
+feature_names: ['cg00235260_ADAMTS17', 'cg16859924_CYTSB', 'cg10227187_NOXO1', 'cg26828131_SH3BP5L', 'cg12219311_BTBD2', 'cg19411214_LOC100133991', 'cg23105863_BEGAIN', 'cg26149167_TPM4', 'cg04998420_S100A6', 'cg20100002_AP3M2']
+labels: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+ Num features and labels (10234, 10234, 10234, (10234, 124))
+Creating data ojbect for GNN...
+Final features before normalisation
+       ring   NetRank  HeatDiff  ...       117       118       119
+0         1  0.496395  0.760199  ...  0.140402  0.116123  0.158046
+1         2  1.970398  0.013492  ...  0.079006  0.118983  0.174259
+2         1  0.480615  0.784935  ...  0.195656  0.221003  0.146460
+3         2  1.968373  0.013911  ...  0.122112  0.142932  0.205938
+4         2  1.966568  0.014054  ...  0.136418  0.166767  0.149552
+...     ...       ...       ...  ...       ...       ...       ...
+10229     3  2.976071  0.000020  ...  0.021017  0.012278  0.008215
+10230     3  2.994767  0.000010  ...  0.873342  0.974101  0.957298
+10231     3  2.983077  0.000029  ...  0.051924  0.110538  0.034678
+10232     3  2.978175  0.000011  ...  0.050026  0.081533  0.030393
+10233     3  2.985425  0.000009  ...  0.876350  0.930007  0.913913
+
+[10234 rows x 124 columns]
+Number of nodes: 10234
+Is Graph undirected: True
+edge_index.shape: torch.Size([2, 14584768])
+Split masks: train=7144, val=1517, test=1573
+Used device: cuda
+Mean degree: 1425.1287841796875
+Max degree: 3000.0
+Std dev: 984.2855224609375
+Median degree: 1417.0
+Max / Mean ratio: 2.1050729122173424
+tr_node_ids: [7134, 7135, 7136, 7137, 7138, 7139, 7140, 7141, 7142, 7143]
+Example training label: 0
+Example training features: tensor([0.0000, 0.0634, 0.7471, 0.8717, 0.3278, 0.4079, 0.0146, 0.2518, 0.2635,
+        0.1912, 0.2578, 0.2001, 0.6161, 0.5008, 0.3899, 0.3885, 0.3625, 0.3242,
+        0.2814, 0.5073, 0.5849, 0.1085, 0.4337, 0.2427, 0.1466, 0.7530, 0.4291,
+        0.6075, 0.7982, 0.7203, 0.5531, 0.4631, 0.6167, 0.6522, 0.6425, 0.5069,
+        0.5763, 0.6374, 0.5403, 0.6036, 0.2695, 0.5343, 0.6135, 0.3216, 0.4064,
+        0.5020, 0.0395, 0.3273, 0.2225, 0.2810, 0.1435, 0.4280, 0.2405, 0.4866,
+        0.4221, 0.3999, 0.3868, 0.4052, 0.8947, 0.0671, 0.2844, 0.2409, 0.5901,
+        0.3256, 0.4901, 0.6959, 0.2512, 0.4723, 0.5306, 0.5844, 0.6152, 0.7768,
+        0.4031, 0.7205, 0.7969, 0.3727, 0.6243, 0.7024, 0.6610, 0.4079, 0.1838,
+        0.6027, 0.5532, 0.2119, 0.1198, 0.0632, 0.0981, 0.0497, 0.0787, 0.1163,
+        0.2146, 0.1513, 0.0750, 0.1800, 0.2574, 0.0449, 0.0906, 0.0724, 0.0855,
+        0.1079, 0.0743, 0.0647, 0.0947, 0.0349, 0.0611, 0.0491, 0.1468, 0.2392,
+        0.2456, 0.2369, 0.1295, 0.1297, 0.0659, 0.1577, 0.1671, 0.0973, 0.1672,
+        0.1308, 0.2221, 0.1865, 0.1830, 0.1404, 0.1161, 0.1580])
+Intersection between train and val genes: set()
+Intersection between train and test genes: set()
+Intersection between val and test genes: set()
+Tr nodes: 7144, Te nodes: 1573, Val nodes: 1517
+Initialize model: GCN
+Effective training settings: {'SEED': 32, 'hidden_dim': 128, 'gnn_layers': 2, 'dropout': 0.16660200558536795, 'feature_dropout': 0.016347089730551434, 'embedding_dropout': 0.20886812329818388, 'weight_decay': 1.204322359779396e-05, 'learning_rate': 0.002471042611046456, 'lr_patience': 2, 'early_stopping_patience': 7, 'neighbors_spread': [10, 5]}
+: GCN(
+  (feature_dropout): Dropout(p=0.016347089730551434, inplace=False)
+  (embedding_dropout): Dropout(p=0.20886812329818388, inplace=False)
+  (encoder): Sequential(
+    (0): Linear(in_features=124, out_features=128, bias=True)
+    (1): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+    (2): GELU(approximate='none')
+  )
+  (convs): ModuleList(
+    (0-1): 2 x GCNConv(128, 128)
+  )
+  (norms): ModuleList(
+    (0-1): 2 x LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+  )
+  (classifier): Sequential(
+    (0): Linear(in_features=508, out_features=256, bias=True)
+    (1): LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+    (2): GELU(approximate='none')
+    (3): Dropout(p=0.16660200558536795, inplace=False)
+    (4): Linear(in_features=256, out_features=5, bias=True)
+  )
+)
+feature_dropout: Dropout(p=0.016347089730551434, inplace=False)
+embedding_dropout: Dropout(p=0.20886812329818388, inplace=False)
+encoder: Sequential(
+  (0): Linear(in_features=124, out_features=128, bias=True)
+  (1): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+  (2): GELU(approximate='none')
+)
+encoder.0: Linear(in_features=124, out_features=128, bias=True)
+encoder.1: LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+encoder.2: GELU(approximate='none')
+convs: ModuleList(
+  (0-1): 2 x GCNConv(128, 128)
+)
+convs.0: GCNConv(128, 128)
+convs.0.aggr_module: SumAggregation()
+convs.0.lin: Linear(128, 128, bias=False)
+convs.1: GCNConv(128, 128)
+convs.1.aggr_module: SumAggregation()
+convs.1.lin: Linear(128, 128, bias=False)
+norms: ModuleList(
+  (0-1): 2 x LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+)
+norms.0: LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+norms.1: LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+classifier: Sequential(
+  (0): Linear(in_features=508, out_features=256, bias=True)
+  (1): LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+  (2): GELU(approximate='none')
+  (3): Dropout(p=0.16660200558536795, inplace=False)
+  (4): Linear(in_features=256, out_features=5, bias=True)
+)
+classifier.0: Linear(in_features=508, out_features=256, bias=True)
+classifier.1: LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+classifier.2: GELU(approximate='none')
+classifier.3: Dropout(p=0.16660200558536795, inplace=False)
+classifier.4: Linear(in_features=256, out_features=5, bias=True)
+Tr masks: 7144, Te masks: 1573, Val masks: 1517
+Plotting UMAP using raw features ...
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/umap/umap_.py:1945: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+Creating neighbor loaders ...
+Intersection between train and val genes: set()
+Intersection between train and test genes: set()
+Intersection between val and test genes: set()
+Tr nodes: 7144, Te nodes: 1573, Val nodes: 1517
+Start training ...
+[Epoch 001 / 100] train_loss=0.8928 train_acc=0.5594 | val_loss=0.8167 val_acc=0.5794
+-------------------
+Saving the model state, best epoch was 1 with val acc 0.58
+Learning rate: 0.00247104
+[Epoch 002 / 100] train_loss=0.5916 train_acc=0.6830 | val_loss=0.5879 val_acc=0.7152
+-------------------
+Saving the model state, best epoch was 2 with val acc 0.72
+Learning rate: 0.00247104
+[Epoch 003 / 100] train_loss=0.5162 train_acc=0.7230 | val_loss=0.5606 val_acc=0.7185
+-------------------
+Learning rate: 0.00247104
+[Epoch 004 / 100] train_loss=0.4866 train_acc=0.7392 | val_loss=0.5749 val_acc=0.7297
+-------------------
+Saving the model state, best epoch was 4 with val acc 0.73
+Learning rate: 0.00247104
+[Epoch 005 / 100] train_loss=0.4531 train_acc=0.7585 | val_loss=0.5940 val_acc=0.7245
+-------------------
+Learning rate: 0.00247104
+[Epoch 006 / 100] train_loss=0.4372 train_acc=0.7650 | val_loss=0.5286 val_acc=0.7324
+-------------------
+Learning rate: 0.00247104
+[Epoch 007 / 100] train_loss=0.4220 train_acc=0.7744 | val_loss=0.4912 val_acc=0.7660
+-------------------
+Saving the model state, best epoch was 7 with val acc 0.77
+Learning rate: 0.00247104
+[Epoch 008 / 100] train_loss=0.4082 train_acc=0.7791 | val_loss=0.5306 val_acc=0.7469
+-------------------
+Learning rate: 0.00247104
+[Epoch 009 / 100] train_loss=0.4085 train_acc=0.7819 | val_loss=0.5964 val_acc=0.7225
+-------------------
+Learning rate: 0.00247104
+[Epoch 010 / 100] train_loss=0.3878 train_acc=0.7900 | val_loss=0.5305 val_acc=0.7594
+-------------------
+Learning rate: 0.00123552
+[Epoch 011 / 100] train_loss=0.3632 train_acc=0.8060 | val_loss=0.5027 val_acc=0.7574
+-------------------
+Learning rate: 0.00123552
+[Epoch 012 / 100] train_loss=0.3521 train_acc=0.8098 | val_loss=0.5033 val_acc=0.7666
+-------------------
+Saving the model state, best epoch was 12 with val acc 0.77
+Learning rate: 0.00123552
+[Epoch 013 / 100] train_loss=0.3453 train_acc=0.8225 | val_loss=0.4940 val_acc=0.7746
+-------------------
+Saving the model state, best epoch was 13 with val acc 0.77
+Learning rate: 0.00123552
+[Epoch 014 / 100] train_loss=0.3464 train_acc=0.8214 | val_loss=0.5601 val_acc=0.7528
+-------------------
+Learning rate: 0.00123552
+[Epoch 015 / 100] train_loss=0.3352 train_acc=0.8225 | val_loss=0.5347 val_acc=0.7462
+-------------------
+Learning rate: 0.00123552
+[Epoch 016 / 100] train_loss=0.3316 train_acc=0.8301 | val_loss=0.6465 val_acc=0.7238
+-------------------
+Learning rate: 0.000617761
+[Epoch 017 / 100] train_loss=0.3035 train_acc=0.8463 | val_loss=0.5047 val_acc=0.7904
+-------------------
+Saving the model state, best epoch was 17 with val acc 0.79
+Learning rate: 0.000617761
+[Epoch 018 / 100] train_loss=0.2965 train_acc=0.8441 | val_loss=0.4761 val_acc=0.7976
+-------------------
+Saving the model state, best epoch was 18 with val acc 0.80
+Learning rate: 0.000617761
+[Epoch 019 / 100] train_loss=0.2932 train_acc=0.8459 | val_loss=0.4810 val_acc=0.7930
+-------------------
+Learning rate: 0.000617761
+[Epoch 020 / 100] train_loss=0.2938 train_acc=0.8476 | val_loss=0.4856 val_acc=0.7811
+-------------------
+Learning rate: 0.000617761
+[Epoch 021 / 100] train_loss=0.2831 train_acc=0.8506 | val_loss=0.4896 val_acc=0.8022
+-------------------
+Saving the model state, best epoch was 21 with val acc 0.80
+Learning rate: 0.000617761
+[Epoch 022 / 100] train_loss=0.2794 train_acc=0.8568 | val_loss=0.4795 val_acc=0.8036
+-------------------
+Saving the model state, best epoch was 22 with val acc 0.80
+Learning rate: 0.000617761
+[Epoch 023 / 100] train_loss=0.2832 train_acc=0.8532 | val_loss=0.5338 val_acc=0.7660
+-------------------
+Learning rate: 0.000617761
+[Epoch 024 / 100] train_loss=0.2840 train_acc=0.8502 | val_loss=0.5313 val_acc=0.7825
+-------------------
+Learning rate: 0.000617761
+[Epoch 025 / 100] train_loss=0.2803 train_acc=0.8550 | val_loss=0.5091 val_acc=0.7930
+-------------------
+Learning rate: 0.00030888
+[Epoch 026 / 100] train_loss=0.2666 train_acc=0.8628 | val_loss=0.5190 val_acc=0.7943
+-------------------
+Learning rate: 0.00030888
+[Epoch 027 / 100] train_loss=0.2670 train_acc=0.8648 | val_loss=0.5038 val_acc=0.8121
+-------------------
+Saving the model state, best epoch was 27 with val acc 0.81
+Learning rate: 0.00030888
+[Epoch 028 / 100] train_loss=0.2679 train_acc=0.8630 | val_loss=0.5259 val_acc=0.8022
+-------------------
+Learning rate: 0.00030888
+[Epoch 029 / 100] train_loss=0.2616 train_acc=0.8639 | val_loss=0.5253 val_acc=0.7956
+-------------------
+Learning rate: 0.00030888
+[Epoch 030 / 100] train_loss=0.2465 train_acc=0.8739 | val_loss=0.5186 val_acc=0.7917
+-------------------
+Learning rate: 0.00015444
+[Epoch 031 / 100] train_loss=0.2529 train_acc=0.8697 | val_loss=0.5095 val_acc=0.8016
+-------------------
+Learning rate: 0.00015444
+[Epoch 032 / 100] train_loss=0.2519 train_acc=0.8702 | val_loss=0.5249 val_acc=0.8003
+-------------------
+Learning rate: 0.00015444
+[Epoch 033 / 100] train_loss=0.2477 train_acc=0.8701 | val_loss=0.5107 val_acc=0.8055
+-------------------
+Learning rate: 7.72201e-05
+[Epoch 034 / 100] train_loss=0.2517 train_acc=0.8712 | val_loss=0.4925 val_acc=0.8154
+-------------------
+Saving the model state, best epoch was 34 with val acc 0.82
+Learning rate: 7.72201e-05
+[Epoch 035 / 100] train_loss=0.2494 train_acc=0.8744 | val_loss=0.4908 val_acc=0.8082
+-------------------
+Learning rate: 7.72201e-05
+[Epoch 036 / 100] train_loss=0.2346 train_acc=0.8774 | val_loss=0.5128 val_acc=0.8049
+-------------------
+Learning rate: 7.72201e-05
+[Epoch 037 / 100] train_loss=0.2396 train_acc=0.8792 | val_loss=0.4965 val_acc=0.8154
+-------------------
+Saving the model state, best epoch was 37 with val acc 0.82
+Learning rate: 7.72201e-05
+[Epoch 038 / 100] train_loss=0.2496 train_acc=0.8744 | val_loss=0.5038 val_acc=0.8141
+-------------------
+Learning rate: 7.72201e-05
+[Epoch 039 / 100] train_loss=0.2438 train_acc=0.8749 | val_loss=0.5029 val_acc=0.8095
+-------------------
+Learning rate: 7.72201e-05
+[Epoch 040 / 100] train_loss=0.2475 train_acc=0.8707 | val_loss=0.4990 val_acc=0.8187
+-------------------
+Saving the model state, best epoch was 40 with val acc 0.82
+Learning rate: 7.72201e-05
+[Epoch 041 / 100] train_loss=0.2362 train_acc=0.8819 | val_loss=0.5032 val_acc=0.8128
+-------------------
+Learning rate: 7.72201e-05
+[Epoch 042 / 100] train_loss=0.2439 train_acc=0.8728 | val_loss=0.5054 val_acc=0.8154
+-------------------
+Learning rate: 7.72201e-05
+[Epoch 043 / 100] train_loss=0.2496 train_acc=0.8736 | val_loss=0.5198 val_acc=0.8036
+-------------------
+Learning rate: 3.861e-05
+[Epoch 044 / 100] train_loss=0.2334 train_acc=0.8800 | val_loss=0.5096 val_acc=0.8102
+-------------------
+Learning rate: 3.861e-05
+[Epoch 045 / 100] train_loss=0.2253 train_acc=0.8844 | val_loss=0.5040 val_acc=0.8187
+-------------------
+Learning rate: 3.861e-05
+[Epoch 046 / 100] train_loss=0.2358 train_acc=0.8785 | val_loss=0.5165 val_acc=0.8062
+-------------------
+Learning rate: 1.9305e-05
+[Epoch 047 / 100] train_loss=0.2343 train_acc=0.8778 | val_loss=0.5121 val_acc=0.8154
+-------------------
+Learning rate: 1.9305e-05
+Early stopping: no validation macro_f1 improvement for 7 epochs
+Plot and report all completed training epochs
+Mean training loss over 47 epochs: 0.32
+Selected checkpoint: epoch 40, validation accuracy=0.8187, macro_f1=0.8540 (selected by validation macro_f1)
+[Restore] Loaded best model from epoch 40 (val acc 0.82).
+Test acc using the best model (stored at 40): acc 0.69, loss  1.32
+All metrics: {'best_epoch': 40, 'best_val_acc': 0.8187211601845749, 'best_val_macro_f1': 0.8539838134364682, 'val_macro_f1': [0.617645616544037, 0.7725802399842079, 0.7699450619018684, 0.7856232784927004, 0.7789457242392884, 0.7826753687757615, 0.8102485827022514, 0.7940489198470588, 0.7738231500678608, 0.8091588719355836, 0.8016654835410645, 0.8120213680048842, 0.8180988659089576, 0.7984473858238165, 0.7956876537555695, 0.7713289166626435, 0.8295771857400769, 0.8362368006699329, 0.8332004925686981, 0.8216454528481754, 0.8396028038240134, 0.841456836412352, 0.812311724937549, 0.8252635717233737, 0.8312345851859024, 0.8330915479225316, 0.8487611865258924, 0.8393418349812874, 0.8331593995541369, 0.8317837786355252, 0.8406427799416877, 0.8386876689467876, 0.8428259660609069, 0.8507493951486117, 0.8452322136492348, 0.8437878032630145, 0.851472708736402, 0.8504627262627583, 0.8460337611809529, 0.8539838134364682, 0.8490517514120564, 0.8510735856223987, 0.8425388112277412, 0.846718372747867, 0.8537753129732751, 0.8440652958653427, 0.8513110724321983], 'completed_epochs': 47, 'te_f1_macro': 0.7531940941254528, 'te_f1_weighted': 0.6904174127487596, 'te_f1_micro': 0.6923076923076923, 'te_precision': 0.6894952881803104, 'te_recall': 0.6923076923076923, 'tr_loss': [0.8927719490925916, 0.5915999927486044, 0.5161744257704275, 0.48660374118259214, 0.4530635470772644, 0.437183472303901, 0.42196749863272154, 0.40817857676364006, 0.40845179574486923, 0.38782648209895426, 0.3632094060787295, 0.35212126637893454, 0.34531219028278537, 0.34644777463772, 0.3351789455598039, 0.3316092113364584, 0.3035373288266202, 0.29645805938580266, 0.2932041045799768, 0.293785062041822, 0.28307592201339704, 0.27936103833215636, 0.2832102678290674, 0.2839778753504374, 0.28030947695120184, 0.266649774581294, 0.2670073558275003, 0.26792155978794463, 0.26162544047211744, 0.2464719476451532, 0.2529033435151932, 0.25194540067522686, 0.24768636905466188, 0.25172480249992274, 0.24940882533087844, 0.23461869003591185, 0.23962637598543926, 0.24959092492953128, 0.24383107063017392, 0.24750486400066005, 0.23618817691506624, 0.2439293105151058, 0.249629710115751, 0.233438723673679, 0.22527905365854736, 0.23581538356899015, 0.2343107115848601], 'te_loss': [1.318106023674074], 'val_loss': [0.8167157455537181, 0.5878914623222288, 0.5606296053948219, 0.5748555938625461, 0.5940184290603726, 0.528636839408007, 0.49118900291874007, 0.530600591067175, 0.5963549397100706, 0.530539976775796, 0.50270523441332, 0.5033463077101404, 0.4939580969334041, 0.5601090192483233, 0.5346741675751752, 0.6464707339761503, 0.5047396948772128, 0.47608426566363765, 0.480966787905026, 0.48563200961917474, 0.48959116498441957, 0.4795050940586874, 0.5338224621415292, 0.5313442029607551, 0.5091083600942876, 0.5190086854797715, 0.5037925542312874, 0.5258743495177272, 0.5253394216436695, 0.5186228204840305, 0.5095093581503156, 0.5249250442437345, 0.5106685485507839, 0.49250597990376277, 0.4907726564362403, 0.5127764146841446, 0.4965462584850894, 0.5038125715099585, 0.5028712870175981, 0.4990456516005797, 0.5032213403953782, 0.5054477530540036, 0.5197587029443275, 0.5095729963700734, 0.5040283863902913, 0.5164854026623309, 0.5120840705801784], 'tr_acc': [0.5593505039193729, 0.6829507278835386, 0.7229843225083986, 0.7392217245240762, 0.758538633818589, 0.7649776035834267, 0.7743561030235162, 0.7791153415453528, 0.7819148936170213, 0.79003359462486, 0.8059910414333706, 0.8097704367301232, 0.8225083986562151, 0.8213885778275476, 0.8225083986562151, 0.83006718924972, 0.8463045912653976, 0.8440649496080627, 0.8458846584546472, 0.8475643896976484, 0.8506438969764838, 0.8568029115341546, 0.8531634938409854, 0.8502239641657335, 0.85498320268757, 0.8628219484882419, 0.8647816349384099, 0.8629619260918253, 0.8639417693169092, 0.8738801791713325, 0.8696808510638298, 0.8702407614781635, 0.8701007838745801, 0.8712206047032475, 0.8744400895856663, 0.8773796192609182, 0.8791993281075028, 0.8744400895856663, 0.8748600223964166, 0.8706606942889138, 0.8818589025755879, 0.8727603583426652, 0.8736002239641657, 0.8800391937290034, 0.8843784994400896, 0.8784994400895857, 0.8777995520716685], 'te_acc': [0.6923076923076923], 'val_acc': [0.5794330916282135, 0.7152274225444957, 0.7185234014502307, 0.7297297297297297, 0.7244561634805537, 0.7323665128543178, 0.7659854976928148, 0.7468688200395518, 0.7224785761371127, 0.7593935398813447, 0.7574159525379037, 0.7666446934739618, 0.7745550428477258, 0.7528015820698748, 0.7462096242584048, 0.7237969676994067, 0.7903757415952538, 0.7976268951878708, 0.7930125247198417, 0.7811470006591957, 0.8022412656558998, 0.8035596572181938, 0.7659854976928148, 0.7824653922214898, 0.7930125247198417, 0.7943309162821358, 0.8121292023731048, 0.8022412656558998, 0.7956493078444298, 0.7916941331575478, 0.8015820698747528, 0.8002636783124588, 0.8055372445616348, 0.8154251812788398, 0.8081740276862228, 0.8048780487804879, 0.8154251812788398, 0.8141067897165458, 0.8094924192485168, 0.8187211601845749, 0.8127883981542519, 0.8154251812788398, 0.8035596572181938, 0.8101516150296638, 0.8187211601845749, 0.8061964403427818, 0.8154251812788398]}
+Plotting metrics and UMAP plots for final embeddings
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/umap/umap_.py:1945: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/umap/umap_.py:1945: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+Finished.
+
+=== Training GraphSAGE ===
+Reading Nedbit and signals features...
+Original Nedbit features
+                          name  class  degree  ...    NetShort  HeatDiff  InfoDiff
+0            cg17840719_ZNF454      1    2422  ...  2239.32600  0.760199  0.030478
+1             cg23121156_SFRP2      0    2245  ...  1615.18000  0.013492  0.030770
+2             cg17387577_NCOR2      1    2420  ...  2275.14000  0.784935  0.030579
+3            cg11823511_BARHL2      0    2165  ...  1619.13100  0.013911  0.030784
+4              cg25390440_GYPC      0    2063  ...  1619.40800  0.014054  0.030811
+...                        ...    ...     ...  ...         ...       ...       ...
+10229  cg19411214_LOC100133991      0       7  ...    16.98936  0.000020  0.000727
+10230        cg23105863_BEGAIN      0       9  ...    15.69293  0.000010  0.000153
+10231          cg26149167_TPM4      0      14  ...    17.07723  0.000029  0.000931
+10232        cg04998420_S100A6      0       4  ...    16.97753  0.000011  0.000171
+10233         cg20100002_AP3M2      0       5  ...    17.00893  0.000009  0.000353
+
+[10234 rows x 8 columns]
+['name', 'ring', 'NetRank', 'HeatDiff', 'InfoDiff']
+Selected Nedbit features
+                          name  ring   NetRank  HeatDiff  InfoDiff
+0            cg17840719_ZNF454     1  0.496395  0.760199  0.030478
+1             cg23121156_SFRP2     2  1.970398  0.013492  0.030770
+2             cg17387577_NCOR2     1  0.480615  0.784935  0.030579
+3            cg11823511_BARHL2     2  1.968373  0.013911  0.030784
+4              cg25390440_GYPC     2  1.966568  0.014054  0.030811
+...                        ...   ...       ...       ...       ...
+10229  cg19411214_LOC100133991     3  2.976071  0.000020  0.000727
+10230        cg23105863_BEGAIN     3  2.994767  0.000010  0.000153
+10231          cg26149167_TPM4     3  2.983077  0.000029  0.000931
+10232        cg04998420_S100A6     3  2.978175  0.000011  0.000171
+10233         cg20100002_AP3M2     3  2.985425  0.000009  0.000353
+
+[10234 rows x 5 columns]
+DNA Meth features: (10234, 120)
+Nebit features: (10234, 5)
+Combined features: (10234, 125)
+Assigning labels...
+nebit_dnam_features_embeddings: (10234, 124)
+       ring   NetRank  HeatDiff  ...       117       118       119
+0         1  0.496395  0.760199  ...  0.140402  0.116123  0.158046
+1         2  1.970398  0.013492  ...  0.079006  0.118983  0.174259
+2         1  0.480615  0.784935  ...  0.195656  0.221003  0.146460
+3         2  1.968373  0.013911  ...  0.122112  0.142932  0.205938
+4         2  1.966568  0.014054  ...  0.136418  0.166767  0.149552
+...     ...       ...       ...  ...       ...       ...       ...
+10229     3  2.976071  0.000020  ...  0.021017  0.012278  0.008215
+10230     3  2.994767  0.000010  ...  0.873342  0.974101  0.957298
+10231     3  2.983077  0.000029  ...  0.051924  0.110538  0.034678
+10232     3  2.978175  0.000011  ...  0.050026  0.081533  0.030393
+10233     3  2.985425  0.000009  ...  0.876350  0.930007  0.913913
+
+[10234 rows x 124 columns]
+Reading out links and genes...
+Number of links: 7292384
+feature_ids: [0, 1, 2, 3, 4]
+last feature_ids: [10224, 10225, 10226, 10227, 10228, 10229, 10230, 10231, 10232, 10233]
+feature_names: ['cg00235260_ADAMTS17', 'cg16859924_CYTSB', 'cg10227187_NOXO1', 'cg26828131_SH3BP5L', 'cg12219311_BTBD2', 'cg19411214_LOC100133991', 'cg23105863_BEGAIN', 'cg26149167_TPM4', 'cg04998420_S100A6', 'cg20100002_AP3M2']
+labels: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+ Num features and labels (10234, 10234, 10234, (10234, 124))
+Creating data ojbect for GNN...
+Final features before normalisation
+       ring   NetRank  HeatDiff  ...       117       118       119
+0         1  0.496395  0.760199  ...  0.140402  0.116123  0.158046
+1         2  1.970398  0.013492  ...  0.079006  0.118983  0.174259
+2         1  0.480615  0.784935  ...  0.195656  0.221003  0.146460
+3         2  1.968373  0.013911  ...  0.122112  0.142932  0.205938
+4         2  1.966568  0.014054  ...  0.136418  0.166767  0.149552
+...     ...       ...       ...  ...       ...       ...       ...
+10229     3  2.976071  0.000020  ...  0.021017  0.012278  0.008215
+10230     3  2.994767  0.000010  ...  0.873342  0.974101  0.957298
+10231     3  2.983077  0.000029  ...  0.051924  0.110538  0.034678
+10232     3  2.978175  0.000011  ...  0.050026  0.081533  0.030393
+10233     3  2.985425  0.000009  ...  0.876350  0.930007  0.913913
+
+[10234 rows x 124 columns]
+Number of nodes: 10234
+Is Graph undirected: True
+edge_index.shape: torch.Size([2, 14584768])
+Split masks: train=7144, val=1517, test=1573
+Used device: cuda
+Mean degree: 1425.1287841796875
+Max degree: 3000.0
+Std dev: 984.2855224609375
+Median degree: 1417.0
+Max / Mean ratio: 2.1050729122173424
+tr_node_ids: [7134, 7135, 7136, 7137, 7138, 7139, 7140, 7141, 7142, 7143]
+Example training label: 0
+Example training features: tensor([0.0000, 0.0634, 0.7471, 0.8717, 0.3278, 0.4079, 0.0146, 0.2518, 0.2635,
+        0.1912, 0.2578, 0.2001, 0.6161, 0.5008, 0.3899, 0.3885, 0.3625, 0.3242,
+        0.2814, 0.5073, 0.5849, 0.1085, 0.4337, 0.2427, 0.1466, 0.7530, 0.4291,
+        0.6075, 0.7982, 0.7203, 0.5531, 0.4631, 0.6167, 0.6522, 0.6425, 0.5069,
+        0.5763, 0.6374, 0.5403, 0.6036, 0.2695, 0.5343, 0.6135, 0.3216, 0.4064,
+        0.5020, 0.0395, 0.3273, 0.2225, 0.2810, 0.1435, 0.4280, 0.2405, 0.4866,
+        0.4221, 0.3999, 0.3868, 0.4052, 0.8947, 0.0671, 0.2844, 0.2409, 0.5901,
+        0.3256, 0.4901, 0.6959, 0.2512, 0.4723, 0.5306, 0.5844, 0.6152, 0.7768,
+        0.4031, 0.7205, 0.7969, 0.3727, 0.6243, 0.7024, 0.6610, 0.4079, 0.1838,
+        0.6027, 0.5532, 0.2119, 0.1198, 0.0632, 0.0981, 0.0497, 0.0787, 0.1163,
+        0.2146, 0.1513, 0.0750, 0.1800, 0.2574, 0.0449, 0.0906, 0.0724, 0.0855,
+        0.1079, 0.0743, 0.0647, 0.0947, 0.0349, 0.0611, 0.0491, 0.1468, 0.2392,
+        0.2456, 0.2369, 0.1295, 0.1297, 0.0659, 0.1577, 0.1671, 0.0973, 0.1672,
+        0.1308, 0.2221, 0.1865, 0.1830, 0.1404, 0.1161, 0.1580])
+Intersection between train and val genes: set()
+Intersection between train and test genes: set()
+Intersection between val and test genes: set()
+Tr nodes: 7144, Te nodes: 1573, Val nodes: 1517
+Initialize model: GraphSAGE
+Effective training settings: {'SEED': 32, 'hidden_dim': 256, 'gnn_layers': 3, 'dropout': 0.6054109322663688, 'feature_dropout': 0.037388178406166483, 'embedding_dropout': 0.2368036912550667, 'weight_decay': 0.03996395748143744, 'learning_rate': 0.001612787106519001, 'lr_patience': 2, 'early_stopping_patience': 7, 'neighbors_spread': [80, 20, 20]}
+: GraphSAGE(
+  (feature_dropout): Dropout(p=0.037388178406166483, inplace=False)
+  (embedding_dropout): Dropout(p=0.2368036912550667, inplace=False)
+  (encoder): Sequential(
+    (0): Linear(in_features=124, out_features=256, bias=True)
+    (1): LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+    (2): GELU(approximate='none')
+  )
+  (convs): ModuleList(
+    (0-2): 3 x SAGEConv(256, 256, aggr=mean)
+  )
+  (norms): ModuleList(
+    (0-2): 3 x LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+  )
+  (classifier): Sequential(
+    (0): Linear(in_features=1148, out_features=512, bias=True)
+    (1): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+    (2): GELU(approximate='none')
+    (3): Dropout(p=0.6054109322663688, inplace=False)
+    (4): Linear(in_features=512, out_features=5, bias=True)
+  )
+)
+feature_dropout: Dropout(p=0.037388178406166483, inplace=False)
+embedding_dropout: Dropout(p=0.2368036912550667, inplace=False)
+encoder: Sequential(
+  (0): Linear(in_features=124, out_features=256, bias=True)
+  (1): LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+  (2): GELU(approximate='none')
+)
+encoder.0: Linear(in_features=124, out_features=256, bias=True)
+encoder.1: LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+encoder.2: GELU(approximate='none')
+convs: ModuleList(
+  (0-2): 3 x SAGEConv(256, 256, aggr=mean)
+)
+convs.0: SAGEConv(256, 256, aggr=mean)
+convs.0.aggr_module: MeanAggregation()
+convs.0.lin_l: Linear(256, 256, bias=True)
+convs.0.lin_r: Linear(256, 256, bias=False)
+convs.1: SAGEConv(256, 256, aggr=mean)
+convs.1.aggr_module: MeanAggregation()
+convs.1.lin_l: Linear(256, 256, bias=True)
+convs.1.lin_r: Linear(256, 256, bias=False)
+convs.2: SAGEConv(256, 256, aggr=mean)
+convs.2.aggr_module: MeanAggregation()
+convs.2.lin_l: Linear(256, 256, bias=True)
+convs.2.lin_r: Linear(256, 256, bias=False)
+norms: ModuleList(
+  (0-2): 3 x LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+)
+norms.0: LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+norms.1: LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+norms.2: LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+classifier: Sequential(
+  (0): Linear(in_features=1148, out_features=512, bias=True)
+  (1): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+  (2): GELU(approximate='none')
+  (3): Dropout(p=0.6054109322663688, inplace=False)
+  (4): Linear(in_features=512, out_features=5, bias=True)
+)
+classifier.0: Linear(in_features=1148, out_features=512, bias=True)
+classifier.1: LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+classifier.2: GELU(approximate='none')
+classifier.3: Dropout(p=0.6054109322663688, inplace=False)
+classifier.4: Linear(in_features=512, out_features=5, bias=True)
+Tr masks: 7144, Te masks: 1573, Val masks: 1517
+Plotting UMAP using raw features ...
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/umap/umap_.py:1945: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+Creating neighbor loaders ...
+Intersection between train and val genes: set()
+Intersection between train and test genes: set()
+Intersection between val and test genes: set()
+Tr nodes: 7144, Te nodes: 1573, Val nodes: 1517
+Start training ...
+[Epoch 001 / 100] train_loss=1.3642 train_acc=0.4085 | val_loss=1.0131 val_acc=0.5293
+-------------------
+Saving the model state, best epoch was 1 with val acc 0.53
+Learning rate: 0.00161279
+[Epoch 002 / 100] train_loss=0.8807 train_acc=0.5468 | val_loss=0.6454 val_acc=0.6486
+-------------------
+Saving the model state, best epoch was 2 with val acc 0.65
+Learning rate: 0.00161279
+[Epoch 003 / 100] train_loss=0.6551 train_acc=0.6386 | val_loss=0.5579 val_acc=0.6908
+-------------------
+Saving the model state, best epoch was 3 with val acc 0.69
+Learning rate: 0.00161279
+[Epoch 004 / 100] train_loss=0.5947 train_acc=0.6719 | val_loss=0.5724 val_acc=0.6724
+-------------------
+Learning rate: 0.00161279
+[Epoch 005 / 100] train_loss=0.5454 train_acc=0.7044 | val_loss=0.5097 val_acc=0.7383
+-------------------
+Saving the model state, best epoch was 5 with val acc 0.74
+Learning rate: 0.00161279
+[Epoch 006 / 100] train_loss=0.4877 train_acc=0.7331 | val_loss=0.4593 val_acc=0.7376
+-------------------
+Learning rate: 0.00161279
+[Epoch 007 / 100] train_loss=0.4576 train_acc=0.7476 | val_loss=0.4101 val_acc=0.7666
+-------------------
+Saving the model state, best epoch was 7 with val acc 0.77
+Learning rate: 0.00161279
+[Epoch 008 / 100] train_loss=0.4474 train_acc=0.7580 | val_loss=0.4236 val_acc=0.7370
+-------------------
+Learning rate: 0.00161279
+[Epoch 009 / 100] train_loss=0.4342 train_acc=0.7675 | val_loss=0.4879 val_acc=0.7192
+-------------------
+Learning rate: 0.00161279
+[Epoch 010 / 100] train_loss=0.4505 train_acc=0.7612 | val_loss=0.4140 val_acc=0.7825
+-------------------
+Saving the model state, best epoch was 10 with val acc 0.78
+Learning rate: 0.00161279
+[Epoch 011 / 100] train_loss=0.4144 train_acc=0.7763 | val_loss=0.4184 val_acc=0.7627
+-------------------
+Learning rate: 0.00161279
+[Epoch 012 / 100] train_loss=0.4108 train_acc=0.7863 | val_loss=0.4194 val_acc=0.7633
+-------------------
+Learning rate: 0.00161279
+[Epoch 013 / 100] train_loss=0.4084 train_acc=0.7816 | val_loss=0.3946 val_acc=0.7680
+-------------------
+Learning rate: 0.000806394
+[Epoch 014 / 100] train_loss=0.3791 train_acc=0.7984 | val_loss=0.3825 val_acc=0.7956
+-------------------
+Saving the model state, best epoch was 14 with val acc 0.80
+Learning rate: 0.000806394
+[Epoch 015 / 100] train_loss=0.3541 train_acc=0.8077 | val_loss=0.3606 val_acc=0.7956
+-------------------
+Learning rate: 0.000806394
+[Epoch 016 / 100] train_loss=0.3495 train_acc=0.8120 | val_loss=0.3605 val_acc=0.8141
+-------------------
+Saving the model state, best epoch was 16 with val acc 0.81
+Learning rate: 0.000806394
+[Epoch 017 / 100] train_loss=0.3644 train_acc=0.8089 | val_loss=0.3551 val_acc=0.8167
+-------------------
+Saving the model state, best epoch was 17 with val acc 0.82
+Learning rate: 0.000806394
+[Epoch 018 / 100] train_loss=0.3383 train_acc=0.8189 | val_loss=0.3551 val_acc=0.8036
+-------------------
+Learning rate: 0.000806394
+[Epoch 019 / 100] train_loss=0.3326 train_acc=0.8259 | val_loss=0.3353 val_acc=0.8062
+-------------------
+Learning rate: 0.000806394
+[Epoch 020 / 100] train_loss=0.3408 train_acc=0.8226 | val_loss=0.3539 val_acc=0.8075
+-------------------
+Learning rate: 0.000403197
+[Epoch 021 / 100] train_loss=0.3236 train_acc=0.8298 | val_loss=0.3407 val_acc=0.8227
+-------------------
+Saving the model state, best epoch was 21 with val acc 0.82
+Learning rate: 0.000403197
+[Epoch 022 / 100] train_loss=0.3222 train_acc=0.8341 | val_loss=0.3328 val_acc=0.8187
+-------------------
+Learning rate: 0.000403197
+[Epoch 023 / 100] train_loss=0.3123 train_acc=0.8329 | val_loss=0.3333 val_acc=0.8220
+-------------------
+Learning rate: 0.000403197
+[Epoch 024 / 100] train_loss=0.3124 train_acc=0.8331 | val_loss=0.3302 val_acc=0.8273
+-------------------
+Saving the model state, best epoch was 24 with val acc 0.83
+Learning rate: 0.000403197
+[Epoch 025 / 100] train_loss=0.3058 train_acc=0.8378 | val_loss=0.3377 val_acc=0.8260
+-------------------
+Learning rate: 0.000403197
+[Epoch 026 / 100] train_loss=0.2939 train_acc=0.8393 | val_loss=0.3446 val_acc=0.8029
+-------------------
+Learning rate: 0.000403197
+[Epoch 027 / 100] train_loss=0.2986 train_acc=0.8366 | val_loss=0.3195 val_acc=0.8240
+-------------------
+Learning rate: 0.000201598
+[Epoch 028 / 100] train_loss=0.2936 train_acc=0.8446 | val_loss=0.3367 val_acc=0.8220
+-------------------
+Learning rate: 0.000201598
+[Epoch 029 / 100] train_loss=0.2918 train_acc=0.8490 | val_loss=0.3336 val_acc=0.8194
+-------------------
+Learning rate: 0.000201598
+[Epoch 030 / 100] train_loss=0.2850 train_acc=0.8481 | val_loss=0.3345 val_acc=0.8253
+-------------------
+Learning rate: 0.000100799
+[Epoch 031 / 100] train_loss=0.2898 train_acc=0.8424 | val_loss=0.3361 val_acc=0.8233
+-------------------
+Learning rate: 0.000100799
+Early stopping: no validation macro_f1 improvement for 7 epochs
+Plot and report all completed training epochs
+Mean training loss over 31 epochs: 0.43
+Selected checkpoint: epoch 24, validation accuracy=0.8273, macro_f1=0.8614 (selected by validation macro_f1)
+[Restore] Loaded best model from epoch 24 (val acc 0.83).
+Test acc using the best model (stored at 24): acc 0.72, loss  0.90
+All metrics: {'best_epoch': 24, 'best_val_acc': 0.8272907053394858, 'best_val_macro_f1': 0.861352347342302, 'val_macro_f1': [0.505620364237733, 0.6916647969104411, 0.7423906580017936, 0.7351068105048943, 0.7862260515853372, 0.7801696527838186, 0.8068643876987714, 0.7781386915474432, 0.7597289257553159, 0.8257156366535833, 0.8094183528626834, 0.8061431242159542, 0.8105602455807934, 0.836340213719866, 0.8347928520212008, 0.8502980925413969, 0.8526396535643194, 0.8431545865935945, 0.8443787161414458, 0.8456265198720155, 0.8571121298528868, 0.8531942291193115, 0.8567654118250971, 0.861352347342302, 0.8605025515112554, 0.8421778492683908, 0.8580603042404953, 0.8558697144468843, 0.8530813036953212, 0.8577865716812646, 0.8578155245363792], 'completed_epochs': 31, 'te_f1_macro': 0.7790976367292538, 'te_f1_weighted': 0.7234020545654246, 'te_f1_micro': 0.7221869040050858, 'te_precision': 0.7250411707989082, 'te_recall': 0.7221869040050858, 'tr_loss': [1.364206837513145, 0.8807130524719683, 0.6551198554199194, 0.5946773136449688, 0.5453675144330118, 0.4877432358825594, 0.4575658666526884, 0.44740228703681456, 0.43422806189548796, 0.45046136043506935, 0.4144477351315211, 0.41075382717913234, 0.4084490399144398, 0.37912820701769995, 0.3540513005862711, 0.3495386177454924, 0.36438485753095695, 0.3382733894088634, 0.33256956511088476, 0.34080357046970994, 0.32362834062982115, 0.32220132930948914, 0.3123252253983616, 0.312392649665258, 0.30583932491859955, 0.29392842733179203, 0.29862668506242124, 0.2935739735606536, 0.29178838073072616, 0.28501252497964585, 0.289784891474554], 'te_loss': [0.9028435824656514], 'val_loss': [1.0130503351309619, 0.6453733742433547, 0.5578797750356721, 0.5724335792195113, 0.5097159533297929, 0.4592806795512522, 0.4101338544682444, 0.4235759846419194, 0.48794866865531505, 0.4139534898234891, 0.41838632124226266, 0.41944751477430114, 0.3945636904074632, 0.38253658958855, 0.3606017833095518, 0.36052924657858115, 0.35510520712670796, 0.35511104205602395, 0.3353362173411747, 0.35391395115192265, 0.3406926813531095, 0.3327895308806068, 0.3333209750875487, 0.3301972455505328, 0.3377349023451205, 0.34458938144741674, 0.3194505497862339, 0.33670987502162836, 0.33355207871903536, 0.334463737949228, 0.33612827458661404], 'tr_acc': [0.408454647256439, 0.5467525195968646, 0.6385778275475924, 0.671892497200448, 0.7043673012318029, 0.7330627099664053, 0.7476203807390818, 0.7579787234042553, 0.7674972004479284, 0.7611982082866742, 0.7763157894736842, 0.7862541993281075, 0.7816349384098544, 0.7984322508398656, 0.8076707726763718, 0.812010078387458, 0.8089305711086227, 0.818868980963046, 0.8258678611422172, 0.8226483762597985, 0.8297872340425532, 0.8341265397536394, 0.8328667413213886, 0.8331466965285554, 0.8377659574468085, 0.8393057110862262, 0.8366461366181411, 0.8446248600223965, 0.8489641657334827, 0.848124300111982, 0.8423852183650616], 'te_acc': [0.7221869040050858], 'val_acc': [0.5293342122610415, 0.6486486486486487, 0.6908371786420567, 0.6723796967699407, 0.7382992748846408, 0.7376400791034937, 0.7666446934739618, 0.7369808833223468, 0.7191825972313777, 0.7824653922214898, 0.7626895187870798, 0.7633487145682267, 0.7679630850362558, 0.7956493078444298, 0.7956493078444298, 0.8141067897165458, 0.8167435728411339, 0.8035596572181938, 0.8061964403427818, 0.8075148319050758, 0.8226763348714569, 0.8187211601845749, 0.8220171390903098, 0.8272907053394858, 0.8259723137771918, 0.8029004614370469, 0.8239947264337508, 0.8220171390903098, 0.8193803559657218, 0.8253131179960448, 0.8233355306526038]}
+Plotting metrics and UMAP plots for final embeddings
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/umap/umap_.py:1945: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/umap/umap_.py:1945: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+Finished.
+
+=== Training GATv2 ===
+Reading Nedbit and signals features...
+Original Nedbit features
+                          name  class  degree  ...    NetShort  HeatDiff  InfoDiff
+0            cg17840719_ZNF454      1    2422  ...  2239.32600  0.760199  0.030478
+1             cg23121156_SFRP2      0    2245  ...  1615.18000  0.013492  0.030770
+2             cg17387577_NCOR2      1    2420  ...  2275.14000  0.784935  0.030579
+3            cg11823511_BARHL2      0    2165  ...  1619.13100  0.013911  0.030784
+4              cg25390440_GYPC      0    2063  ...  1619.40800  0.014054  0.030811
+...                        ...    ...     ...  ...         ...       ...       ...
+10229  cg19411214_LOC100133991      0       7  ...    16.98936  0.000020  0.000727
+10230        cg23105863_BEGAIN      0       9  ...    15.69293  0.000010  0.000153
+10231          cg26149167_TPM4      0      14  ...    17.07723  0.000029  0.000931
+10232        cg04998420_S100A6      0       4  ...    16.97753  0.000011  0.000171
+10233         cg20100002_AP3M2      0       5  ...    17.00893  0.000009  0.000353
+
+[10234 rows x 8 columns]
+['name', 'ring', 'NetRank', 'HeatDiff', 'InfoDiff']
+Selected Nedbit features
+                          name  ring   NetRank  HeatDiff  InfoDiff
+0            cg17840719_ZNF454     1  0.496395  0.760199  0.030478
+1             cg23121156_SFRP2     2  1.970398  0.013492  0.030770
+2             cg17387577_NCOR2     1  0.480615  0.784935  0.030579
+3            cg11823511_BARHL2     2  1.968373  0.013911  0.030784
+4              cg25390440_GYPC     2  1.966568  0.014054  0.030811
+...                        ...   ...       ...       ...       ...
+10229  cg19411214_LOC100133991     3  2.976071  0.000020  0.000727
+10230        cg23105863_BEGAIN     3  2.994767  0.000010  0.000153
+10231          cg26149167_TPM4     3  2.983077  0.000029  0.000931
+10232        cg04998420_S100A6     3  2.978175  0.000011  0.000171
+10233         cg20100002_AP3M2     3  2.985425  0.000009  0.000353
+
+[10234 rows x 5 columns]
+DNA Meth features: (10234, 120)
+Nebit features: (10234, 5)
+Combined features: (10234, 125)
+Assigning labels...
+nebit_dnam_features_embeddings: (10234, 124)
+       ring   NetRank  HeatDiff  ...       117       118       119
+0         1  0.496395  0.760199  ...  0.140402  0.116123  0.158046
+1         2  1.970398  0.013492  ...  0.079006  0.118983  0.174259
+2         1  0.480615  0.784935  ...  0.195656  0.221003  0.146460
+3         2  1.968373  0.013911  ...  0.122112  0.142932  0.205938
+4         2  1.966568  0.014054  ...  0.136418  0.166767  0.149552
+...     ...       ...       ...  ...       ...       ...       ...
+10229     3  2.976071  0.000020  ...  0.021017  0.012278  0.008215
+10230     3  2.994767  0.000010  ...  0.873342  0.974101  0.957298
+10231     3  2.983077  0.000029  ...  0.051924  0.110538  0.034678
+10232     3  2.978175  0.000011  ...  0.050026  0.081533  0.030393
+10233     3  2.985425  0.000009  ...  0.876350  0.930007  0.913913
+
+[10234 rows x 124 columns]
+Reading out links and genes...
+Number of links: 7292384
+feature_ids: [0, 1, 2, 3, 4]
+last feature_ids: [10224, 10225, 10226, 10227, 10228, 10229, 10230, 10231, 10232, 10233]
+feature_names: ['cg00235260_ADAMTS17', 'cg16859924_CYTSB', 'cg10227187_NOXO1', 'cg26828131_SH3BP5L', 'cg12219311_BTBD2', 'cg19411214_LOC100133991', 'cg23105863_BEGAIN', 'cg26149167_TPM4', 'cg04998420_S100A6', 'cg20100002_AP3M2']
+labels: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+ Num features and labels (10234, 10234, 10234, (10234, 124))
+Creating data ojbect for GNN...
+Final features before normalisation
+       ring   NetRank  HeatDiff  ...       117       118       119
+0         1  0.496395  0.760199  ...  0.140402  0.116123  0.158046
+1         2  1.970398  0.013492  ...  0.079006  0.118983  0.174259
+2         1  0.480615  0.784935  ...  0.195656  0.221003  0.146460
+3         2  1.968373  0.013911  ...  0.122112  0.142932  0.205938
+4         2  1.966568  0.014054  ...  0.136418  0.166767  0.149552
+...     ...       ...       ...  ...       ...       ...       ...
+10229     3  2.976071  0.000020  ...  0.021017  0.012278  0.008215
+10230     3  2.994767  0.000010  ...  0.873342  0.974101  0.957298
+10231     3  2.983077  0.000029  ...  0.051924  0.110538  0.034678
+10232     3  2.978175  0.000011  ...  0.050026  0.081533  0.030393
+10233     3  2.985425  0.000009  ...  0.876350  0.930007  0.913913
+
+[10234 rows x 124 columns]
+Number of nodes: 10234
+Is Graph undirected: True
+edge_index.shape: torch.Size([2, 14584768])
+Split masks: train=7144, val=1517, test=1573
+Used device: cuda
+Mean degree: 1425.1287841796875
+Max degree: 3000.0
+Std dev: 984.2855224609375
+Median degree: 1417.0
+Max / Mean ratio: 2.1050729122173424
+tr_node_ids: [7134, 7135, 7136, 7137, 7138, 7139, 7140, 7141, 7142, 7143]
+Example training label: 0
+Example training features: tensor([0.0000, 0.0634, 0.7471, 0.8717, 0.3278, 0.4079, 0.0146, 0.2518, 0.2635,
+        0.1912, 0.2578, 0.2001, 0.6161, 0.5008, 0.3899, 0.3885, 0.3625, 0.3242,
+        0.2814, 0.5073, 0.5849, 0.1085, 0.4337, 0.2427, 0.1466, 0.7530, 0.4291,
+        0.6075, 0.7982, 0.7203, 0.5531, 0.4631, 0.6167, 0.6522, 0.6425, 0.5069,
+        0.5763, 0.6374, 0.5403, 0.6036, 0.2695, 0.5343, 0.6135, 0.3216, 0.4064,
+        0.5020, 0.0395, 0.3273, 0.2225, 0.2810, 0.1435, 0.4280, 0.2405, 0.4866,
+        0.4221, 0.3999, 0.3868, 0.4052, 0.8947, 0.0671, 0.2844, 0.2409, 0.5901,
+        0.3256, 0.4901, 0.6959, 0.2512, 0.4723, 0.5306, 0.5844, 0.6152, 0.7768,
+        0.4031, 0.7205, 0.7969, 0.3727, 0.6243, 0.7024, 0.6610, 0.4079, 0.1838,
+        0.6027, 0.5532, 0.2119, 0.1198, 0.0632, 0.0981, 0.0497, 0.0787, 0.1163,
+        0.2146, 0.1513, 0.0750, 0.1800, 0.2574, 0.0449, 0.0906, 0.0724, 0.0855,
+        0.1079, 0.0743, 0.0647, 0.0947, 0.0349, 0.0611, 0.0491, 0.1468, 0.2392,
+        0.2456, 0.2369, 0.1295, 0.1297, 0.0659, 0.1577, 0.1671, 0.0973, 0.1672,
+        0.1308, 0.2221, 0.1865, 0.1830, 0.1404, 0.1161, 0.1580])
+Intersection between train and val genes: set()
+Intersection between train and test genes: set()
+Intersection between val and test genes: set()
+Tr nodes: 7144, Te nodes: 1573, Val nodes: 1517
+Initialize model: GATv2
+Effective training settings: {'SEED': 32, 'hidden_dim': 128, 'gnn_layers': 2, 'dropout': 0.22437105814848246, 'feature_dropout': 0.18050427802244318, 'embedding_dropout': 0.02322748670949712, 'weight_decay': 2.6995470198824158e-06, 'learning_rate': 0.0008695863640741725, 'lr_patience': 2, 'early_stopping_patience': 7, 'neighbors_spread': [80, 20]}
+: GATv2(
+  (feature_dropout): Dropout(p=0.18050427802244318, inplace=False)
+  (embedding_dropout): Dropout(p=0.02322748670949712, inplace=False)
+  (encoder): Sequential(
+    (0): Linear(in_features=124, out_features=128, bias=True)
+    (1): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+    (2): GELU(approximate='none')
+  )
+  (convs): ModuleList(
+    (0-1): 2 x GATv2Conv(128, 32, heads=4)
+  )
+  (norms): ModuleList(
+    (0-1): 2 x LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+  )
+  (classifier): Sequential(
+    (0): Linear(in_features=508, out_features=256, bias=True)
+    (1): LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+    (2): GELU(approximate='none')
+    (3): Dropout(p=0.22437105814848246, inplace=False)
+    (4): Linear(in_features=256, out_features=5, bias=True)
+  )
+)
+feature_dropout: Dropout(p=0.18050427802244318, inplace=False)
+embedding_dropout: Dropout(p=0.02322748670949712, inplace=False)
+encoder: Sequential(
+  (0): Linear(in_features=124, out_features=128, bias=True)
+  (1): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+  (2): GELU(approximate='none')
+)
+encoder.0: Linear(in_features=124, out_features=128, bias=True)
+encoder.1: LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+encoder.2: GELU(approximate='none')
+convs: ModuleList(
+  (0-1): 2 x GATv2Conv(128, 32, heads=4)
+)
+convs.0: GATv2Conv(128, 32, heads=4)
+convs.0.aggr_module: SumAggregation()
+convs.0.lin_l: Linear(128, 128, bias=True)
+convs.0.lin_r: Linear(128, 128, bias=True)
+convs.1: GATv2Conv(128, 32, heads=4)
+convs.1.aggr_module: SumAggregation()
+convs.1.lin_l: Linear(128, 128, bias=True)
+convs.1.lin_r: Linear(128, 128, bias=True)
+norms: ModuleList(
+  (0-1): 2 x LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+)
+norms.0: LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+norms.1: LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+classifier: Sequential(
+  (0): Linear(in_features=508, out_features=256, bias=True)
+  (1): LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+  (2): GELU(approximate='none')
+  (3): Dropout(p=0.22437105814848246, inplace=False)
+  (4): Linear(in_features=256, out_features=5, bias=True)
+)
+classifier.0: Linear(in_features=508, out_features=256, bias=True)
+classifier.1: LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+classifier.2: GELU(approximate='none')
+classifier.3: Dropout(p=0.22437105814848246, inplace=False)
+classifier.4: Linear(in_features=256, out_features=5, bias=True)
+Tr masks: 7144, Te masks: 1573, Val masks: 1517
+Plotting UMAP using raw features ...
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/umap/umap_.py:1945: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+Creating neighbor loaders ...
+Intersection between train and val genes: set()
+Intersection between train and test genes: set()
+Intersection between val and test genes: set()
+Tr nodes: 7144, Te nodes: 1573, Val nodes: 1517
+Start training ...
+[Epoch 001 / 100] train_loss=1.2463 train_acc=0.4444 | val_loss=1.0369 val_acc=0.4871
+-------------------
+Saving the model state, best epoch was 1 with val acc 0.49
+Learning rate: 0.000869586
+[Epoch 002 / 100] train_loss=0.9373 train_acc=0.5370 | val_loss=0.7595 val_acc=0.5695
+-------------------
+Saving the model state, best epoch was 2 with val acc 0.57
+Learning rate: 0.000869586
+[Epoch 003 / 100] train_loss=0.7698 train_acc=0.5988 | val_loss=0.6115 val_acc=0.6493
+-------------------
+Saving the model state, best epoch was 3 with val acc 0.65
+Learning rate: 0.000869586
+[Epoch 004 / 100] train_loss=0.7029 train_acc=0.6296 | val_loss=0.6300 val_acc=0.6361
+-------------------
+Learning rate: 0.000869586
+[Epoch 005 / 100] train_loss=0.6828 train_acc=0.6425 | val_loss=0.5369 val_acc=0.6737
+-------------------
+Saving the model state, best epoch was 5 with val acc 0.67
+Learning rate: 0.000869586
+[Epoch 006 / 100] train_loss=0.6204 train_acc=0.6669 | val_loss=0.5032 val_acc=0.7172
+-------------------
+Saving the model state, best epoch was 6 with val acc 0.72
+Learning rate: 0.000869586
+[Epoch 007 / 100] train_loss=0.6077 train_acc=0.6778 | val_loss=0.4974 val_acc=0.7258
+-------------------
+Saving the model state, best epoch was 7 with val acc 0.73
+Learning rate: 0.000869586
+[Epoch 008 / 100] train_loss=0.5808 train_acc=0.6908 | val_loss=0.4834 val_acc=0.7284
+-------------------
+Learning rate: 0.000869586
+[Epoch 009 / 100] train_loss=0.5737 train_acc=0.6915 | val_loss=0.4701 val_acc=0.7462
+-------------------
+Saving the model state, best epoch was 9 with val acc 0.75
+Learning rate: 0.000869586
+[Epoch 010 / 100] train_loss=0.5655 train_acc=0.6953 | val_loss=0.4758 val_acc=0.7390
+-------------------
+Learning rate: 0.000869586
+[Epoch 011 / 100] train_loss=0.5347 train_acc=0.7126 | val_loss=0.4813 val_acc=0.7416
+-------------------
+Learning rate: 0.000869586
+[Epoch 012 / 100] train_loss=0.5495 train_acc=0.7081 | val_loss=0.4533 val_acc=0.7561
+-------------------
+Saving the model state, best epoch was 12 with val acc 0.76
+Learning rate: 0.000869586
+[Epoch 013 / 100] train_loss=0.5366 train_acc=0.7129 | val_loss=0.4388 val_acc=0.7508
+-------------------
+Learning rate: 0.000869586
+[Epoch 014 / 100] train_loss=0.5125 train_acc=0.7261 | val_loss=0.4308 val_acc=0.7594
+-------------------
+Saving the model state, best epoch was 14 with val acc 0.76
+Learning rate: 0.000869586
+[Epoch 015 / 100] train_loss=0.5128 train_acc=0.7356 | val_loss=0.4387 val_acc=0.7488
+-------------------
+Learning rate: 0.000869586
+[Epoch 016 / 100] train_loss=0.5063 train_acc=0.7399 | val_loss=0.4293 val_acc=0.7693
+-------------------
+Saving the model state, best epoch was 16 with val acc 0.77
+Learning rate: 0.000869586
+[Epoch 017 / 100] train_loss=0.4975 train_acc=0.7427 | val_loss=0.4221 val_acc=0.7699
+-------------------
+Learning rate: 0.000869586
+[Epoch 018 / 100] train_loss=0.4799 train_acc=0.7499 | val_loss=0.4169 val_acc=0.7726
+-------------------
+Saving the model state, best epoch was 18 with val acc 0.77
+Learning rate: 0.000869586
+[Epoch 019 / 100] train_loss=0.4812 train_acc=0.7466 | val_loss=0.4239 val_acc=0.7680
+-------------------
+Learning rate: 0.000869586
+[Epoch 020 / 100] train_loss=0.4712 train_acc=0.7513 | val_loss=0.4253 val_acc=0.7666
+-------------------
+Learning rate: 0.000869586
+[Epoch 021 / 100] train_loss=0.4667 train_acc=0.7555 | val_loss=0.4365 val_acc=0.7673
+-------------------
+Learning rate: 0.000434793
+[Epoch 022 / 100] train_loss=0.4585 train_acc=0.7590 | val_loss=0.4044 val_acc=0.7746
+-------------------
+Saving the model state, best epoch was 22 with val acc 0.77
+Learning rate: 0.000434793
+[Epoch 023 / 100] train_loss=0.4427 train_acc=0.7640 | val_loss=0.4135 val_acc=0.7746
+-------------------
+Saving the model state, best epoch was 23 with val acc 0.77
+Learning rate: 0.000434793
+[Epoch 024 / 100] train_loss=0.4351 train_acc=0.7699 | val_loss=0.3982 val_acc=0.7752
+-------------------
+Learning rate: 0.000434793
+[Epoch 025 / 100] train_loss=0.4321 train_acc=0.7749 | val_loss=0.4047 val_acc=0.7805
+-------------------
+Saving the model state, best epoch was 25 with val acc 0.78
+Learning rate: 0.000434793
+[Epoch 026 / 100] train_loss=0.4321 train_acc=0.7765 | val_loss=0.4032 val_acc=0.7785
+-------------------
+Learning rate: 0.000434793
+[Epoch 027 / 100] train_loss=0.4327 train_acc=0.7735 | val_loss=0.4042 val_acc=0.7844
+-------------------
+Saving the model state, best epoch was 27 with val acc 0.78
+Learning rate: 0.000434793
+[Epoch 028 / 100] train_loss=0.4202 train_acc=0.7826 | val_loss=0.3908 val_acc=0.7844
+-------------------
+Learning rate: 0.000434793
+[Epoch 029 / 100] train_loss=0.4241 train_acc=0.7777 | val_loss=0.3926 val_acc=0.7950
+-------------------
+Saving the model state, best epoch was 29 with val acc 0.79
+Learning rate: 0.000434793
+[Epoch 030 / 100] train_loss=0.4197 train_acc=0.7738 | val_loss=0.4046 val_acc=0.7858
+-------------------
+Learning rate: 0.000434793
+[Epoch 031 / 100] train_loss=0.4194 train_acc=0.7829 | val_loss=0.3876 val_acc=0.7924
+-------------------
+Learning rate: 0.000434793
+[Epoch 032 / 100] train_loss=0.4108 train_acc=0.7833 | val_loss=0.3846 val_acc=0.7970
+-------------------
+Learning rate: 0.000217397
+[Epoch 033 / 100] train_loss=0.4075 train_acc=0.7871 | val_loss=0.3843 val_acc=0.7924
+-------------------
+Learning rate: 0.000217397
+[Epoch 034 / 100] train_loss=0.4107 train_acc=0.7895 | val_loss=0.3929 val_acc=0.7937
+-------------------
+Learning rate: 0.000217397
+[Epoch 035 / 100] train_loss=0.4081 train_acc=0.7867 | val_loss=0.3905 val_acc=0.7871
+-------------------
+Learning rate: 0.000108698
+[Epoch 036 / 100] train_loss=0.3973 train_acc=0.7898 | val_loss=0.3909 val_acc=0.7950
+-------------------
+Learning rate: 0.000108698
+Early stopping: no validation macro_f1 improvement for 7 epochs
+Plot and report all completed training epochs
+Mean training loss over 36 epochs: 0.53
+Selected checkpoint: epoch 29, validation accuracy=0.7950, macro_f1=0.8359 (selected by validation macro_f1)
+[Restore] Loaded best model from epoch 29 (val acc 0.79).
+Test acc using the best model (stored at 29): acc 0.72, loss  0.80
+All metrics: {'best_epoch': 29, 'best_val_acc': 0.7949901120632828, 'best_val_macro_f1': 0.8358861148941796, 'val_macro_f1': [0.45270800121636656, 0.6223081720335732, 0.7108931539300521, 0.6622035930150107, 0.7191332223674316, 0.7664348262131689, 0.7746940544874343, 0.7711170049725942, 0.7944565760278702, 0.7865310597221876, 0.789955988332479, 0.8003262353886663, 0.7980194575542797, 0.802939503179131, 0.7961257382782156, 0.8129474302946788, 0.8118171271829191, 0.8160453174303857, 0.8103504076911958, 0.8128794450704593, 0.8137055074225064, 0.8181533750192465, 0.8191011841216087, 0.8173221409178026, 0.8224420442275868, 0.819787561357883, 0.8259063132100385, 0.8257886500825953, 0.8358861148941796, 0.8275552455828823, 0.8334872359861436, 0.8357666452439071, 0.8314969999132747, 0.8328275031105594, 0.8275263225734708, 0.8351217689171451], 'completed_epochs': 36, 'te_f1_macro': 0.7774045669310718, 'te_f1_weighted': 0.7204818445086414, 'te_f1_micro': 0.7171010807374444, 'te_precision': 0.7280899799816846, 'te_recall': 0.7171010807374444, 'tr_loss': [1.24630224904982, 0.9372697680821478, 0.7697604486149343, 0.7029384197740245, 0.6828475992329844, 0.6204291523370604, 0.6076904737535543, 0.5807893385678897, 0.5737187446565404, 0.5654979758006328, 0.5346837216969433, 0.5494505743029937, 0.5366080194411326, 0.5124652794867854, 0.5128263374592396, 0.5063057717390583, 0.49753433626149296, 0.47993138048710243, 0.4811629253832784, 0.4711959778194598, 0.4666546633235551, 0.4584804294758121, 0.44265985702480476, 0.4351193403276591, 0.4320723945055937, 0.4320958167281156, 0.4326538418535423, 0.4202045332744701, 0.424071688701431, 0.41967012994366826, 0.4194202524550418, 0.4108444831072283, 0.4075477402260963, 0.41068761439499635, 0.408122369216511, 0.3973472541216907], 'te_loss': [0.8047205147890579], 'val_loss': [1.0368705222931989, 0.7594758109112829, 0.611496704459269, 0.6300443612436912, 0.5368999744137416, 0.503216282859317, 0.4973749356122102, 0.48340860062236446, 0.4700565842829335, 0.4757785572766786, 0.48126441373900514, 0.453298034543023, 0.4388298217450307, 0.43076321855924127, 0.43870981690831773, 0.42927345582428306, 0.4220657943304071, 0.4169337199994743, 0.42393123278432404, 0.42531296382943656, 0.4365358499806416, 0.4043945392143121, 0.413545292737693, 0.39820173868004555, 0.4047101036097238, 0.4032446580374799, 0.4041826250172793, 0.3908092287039395, 0.3925597129798517, 0.404643930666684, 0.38759790255823806, 0.3845727160995385, 0.3843158695677353, 0.39293041648484406, 0.3905332989612534, 0.39088006939397646], 'tr_acc': [0.4444288913773796, 0.5369540873460247, 0.5988241881298992, 0.629619260918253, 0.6424972004479284, 0.6668533034714446, 0.6777715565509519, 0.6907894736842105, 0.6914893617021277, 0.6952687569988801, 0.7126259798432251, 0.7081466965285554, 0.7129059350503919, 0.726063829787234, 0.7355823068309071, 0.7399216125419933, 0.7427211646136618, 0.7498600223964166, 0.7466405375139977, 0.7512597984322509, 0.7554591265397537, 0.7589585666293394, 0.7639977603583427, 0.7698768197088466, 0.77491601343785, 0.7764557670772676, 0.7735162374020157, 0.7826147816349384, 0.7777155655095185, 0.7737961926091825, 0.7828947368421053, 0.7833146696528556, 0.7870940649496081, 0.7894736842105263, 0.7866741321388577, 0.7897536394176932], 'te_acc': [0.7171010807374444], 'val_acc': [0.4871456822676335, 0.5695451549110085, 0.6493078444297956, 0.6361239288068556, 0.6736980883322347, 0.7172050098879367, 0.7257745550428477, 0.7284113381674358, 0.7462096242584048, 0.7389584706657878, 0.7415952537903757, 0.7560975609756098, 0.7508239947264338, 0.7593935398813447, 0.7488464073829928, 0.7692814765985497, 0.7699406723796968, 0.7725774555042848, 0.7679630850362558, 0.7666446934739618, 0.7673038892551087, 0.7745550428477258, 0.7745550428477258, 0.7752142386288727, 0.7804878048780488, 0.7785102175346078, 0.7844429795649308, 0.7844429795649308, 0.7949901120632828, 0.7857613711272248, 0.7923533289386948, 0.7969676994067239, 0.7923533289386948, 0.7936717205009888, 0.7870797626895187, 0.7949901120632828]}
+Plotting metrics and UMAP plots for final embeddings
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/umap/umap_.py:1945: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/umap/umap_.py:1945: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+Finished.
+
+=== Training GraphTransformer ===
+Reading Nedbit and signals features...
+Original Nedbit features
+                          name  class  degree  ...    NetShort  HeatDiff  InfoDiff
+0            cg17840719_ZNF454      1    2422  ...  2239.32600  0.760199  0.030478
+1             cg23121156_SFRP2      0    2245  ...  1615.18000  0.013492  0.030770
+2             cg17387577_NCOR2      1    2420  ...  2275.14000  0.784935  0.030579
+3            cg11823511_BARHL2      0    2165  ...  1619.13100  0.013911  0.030784
+4              cg25390440_GYPC      0    2063  ...  1619.40800  0.014054  0.030811
+...                        ...    ...     ...  ...         ...       ...       ...
+10229  cg19411214_LOC100133991      0       7  ...    16.98936  0.000020  0.000727
+10230        cg23105863_BEGAIN      0       9  ...    15.69293  0.000010  0.000153
+10231          cg26149167_TPM4      0      14  ...    17.07723  0.000029  0.000931
+10232        cg04998420_S100A6      0       4  ...    16.97753  0.000011  0.000171
+10233         cg20100002_AP3M2      0       5  ...    17.00893  0.000009  0.000353
+
+[10234 rows x 8 columns]
+['name', 'ring', 'NetRank', 'HeatDiff', 'InfoDiff']
+Selected Nedbit features
+                          name  ring   NetRank  HeatDiff  InfoDiff
+0            cg17840719_ZNF454     1  0.496395  0.760199  0.030478
+1             cg23121156_SFRP2     2  1.970398  0.013492  0.030770
+2             cg17387577_NCOR2     1  0.480615  0.784935  0.030579
+3            cg11823511_BARHL2     2  1.968373  0.013911  0.030784
+4              cg25390440_GYPC     2  1.966568  0.014054  0.030811
+...                        ...   ...       ...       ...       ...
+10229  cg19411214_LOC100133991     3  2.976071  0.000020  0.000727
+10230        cg23105863_BEGAIN     3  2.994767  0.000010  0.000153
+10231          cg26149167_TPM4     3  2.983077  0.000029  0.000931
+10232        cg04998420_S100A6     3  2.978175  0.000011  0.000171
+10233         cg20100002_AP3M2     3  2.985425  0.000009  0.000353
+
+[10234 rows x 5 columns]
+DNA Meth features: (10234, 120)
+Nebit features: (10234, 5)
+Combined features: (10234, 125)
+Assigning labels...
+nebit_dnam_features_embeddings: (10234, 124)
+       ring   NetRank  HeatDiff  ...       117       118       119
+0         1  0.496395  0.760199  ...  0.140402  0.116123  0.158046
+1         2  1.970398  0.013492  ...  0.079006  0.118983  0.174259
+2         1  0.480615  0.784935  ...  0.195656  0.221003  0.146460
+3         2  1.968373  0.013911  ...  0.122112  0.142932  0.205938
+4         2  1.966568  0.014054  ...  0.136418  0.166767  0.149552
+...     ...       ...       ...  ...       ...       ...       ...
+10229     3  2.976071  0.000020  ...  0.021017  0.012278  0.008215
+10230     3  2.994767  0.000010  ...  0.873342  0.974101  0.957298
+10231     3  2.983077  0.000029  ...  0.051924  0.110538  0.034678
+10232     3  2.978175  0.000011  ...  0.050026  0.081533  0.030393
+10233     3  2.985425  0.000009  ...  0.876350  0.930007  0.913913
+
+[10234 rows x 124 columns]
+Reading out links and genes...
+Number of links: 7292384
+feature_ids: [0, 1, 2, 3, 4]
+last feature_ids: [10224, 10225, 10226, 10227, 10228, 10229, 10230, 10231, 10232, 10233]
+feature_names: ['cg00235260_ADAMTS17', 'cg16859924_CYTSB', 'cg10227187_NOXO1', 'cg26828131_SH3BP5L', 'cg12219311_BTBD2', 'cg19411214_LOC100133991', 'cg23105863_BEGAIN', 'cg26149167_TPM4', 'cg04998420_S100A6', 'cg20100002_AP3M2']
+labels: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+ Num features and labels (10234, 10234, 10234, (10234, 124))
+Creating data ojbect for GNN...
+Final features before normalisation
+       ring   NetRank  HeatDiff  ...       117       118       119
+0         1  0.496395  0.760199  ...  0.140402  0.116123  0.158046
+1         2  1.970398  0.013492  ...  0.079006  0.118983  0.174259
+2         1  0.480615  0.784935  ...  0.195656  0.221003  0.146460
+3         2  1.968373  0.013911  ...  0.122112  0.142932  0.205938
+4         2  1.966568  0.014054  ...  0.136418  0.166767  0.149552
+...     ...       ...       ...  ...       ...       ...       ...
+10229     3  2.976071  0.000020  ...  0.021017  0.012278  0.008215
+10230     3  2.994767  0.000010  ...  0.873342  0.974101  0.957298
+10231     3  2.983077  0.000029  ...  0.051924  0.110538  0.034678
+10232     3  2.978175  0.000011  ...  0.050026  0.081533  0.030393
+10233     3  2.985425  0.000009  ...  0.876350  0.930007  0.913913
+
+[10234 rows x 124 columns]
+Number of nodes: 10234
+Is Graph undirected: True
+edge_index.shape: torch.Size([2, 14584768])
+Split masks: train=7144, val=1517, test=1573
+Used device: cuda
+Mean degree: 1425.1287841796875
+Max degree: 3000.0
+Std dev: 984.2855224609375
+Median degree: 1417.0
+Max / Mean ratio: 2.1050729122173424
+tr_node_ids: [7134, 7135, 7136, 7137, 7138, 7139, 7140, 7141, 7142, 7143]
+Example training label: 0
+Example training features: tensor([0.0000, 0.0634, 0.7471, 0.8717, 0.3278, 0.4079, 0.0146, 0.2518, 0.2635,
+        0.1912, 0.2578, 0.2001, 0.6161, 0.5008, 0.3899, 0.3885, 0.3625, 0.3242,
+        0.2814, 0.5073, 0.5849, 0.1085, 0.4337, 0.2427, 0.1466, 0.7530, 0.4291,
+        0.6075, 0.7982, 0.7203, 0.5531, 0.4631, 0.6167, 0.6522, 0.6425, 0.5069,
+        0.5763, 0.6374, 0.5403, 0.6036, 0.2695, 0.5343, 0.6135, 0.3216, 0.4064,
+        0.5020, 0.0395, 0.3273, 0.2225, 0.2810, 0.1435, 0.4280, 0.2405, 0.4866,
+        0.4221, 0.3999, 0.3868, 0.4052, 0.8947, 0.0671, 0.2844, 0.2409, 0.5901,
+        0.3256, 0.4901, 0.6959, 0.2512, 0.4723, 0.5306, 0.5844, 0.6152, 0.7768,
+        0.4031, 0.7205, 0.7969, 0.3727, 0.6243, 0.7024, 0.6610, 0.4079, 0.1838,
+        0.6027, 0.5532, 0.2119, 0.1198, 0.0632, 0.0981, 0.0497, 0.0787, 0.1163,
+        0.2146, 0.1513, 0.0750, 0.1800, 0.2574, 0.0449, 0.0906, 0.0724, 0.0855,
+        0.1079, 0.0743, 0.0647, 0.0947, 0.0349, 0.0611, 0.0491, 0.1468, 0.2392,
+        0.2456, 0.2369, 0.1295, 0.1297, 0.0659, 0.1577, 0.1671, 0.0973, 0.1672,
+        0.1308, 0.2221, 0.1865, 0.1830, 0.1404, 0.1161, 0.1580])
+Intersection between train and val genes: set()
+Intersection between train and test genes: set()
+Intersection between val and test genes: set()
+Tr nodes: 7144, Te nodes: 1573, Val nodes: 1517
+Initialize model: GraphTransformer
+Effective training settings: {'SEED': 32, 'hidden_dim': 256, 'gnn_layers': 3, 'dropout': 0.01615135520165512, 'feature_dropout': 0.08520311530156427, 'embedding_dropout': 0.028485264358142425, 'weight_decay': 0.0016831586958728822, 'learning_rate': 0.00045977229176135526, 'lr_patience': 2, 'early_stopping_patience': 7, 'neighbors_spread': [10, 5, 5]}
+: GraphTransformer(
+  (feature_dropout): Dropout(p=0.08520311530156427, inplace=False)
+  (embedding_dropout): Dropout(p=0.028485264358142425, inplace=False)
+  (encoder): Sequential(
+    (0): Linear(in_features=124, out_features=256, bias=True)
+    (1): LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+    (2): GELU(approximate='none')
+  )
+  (convs): ModuleList(
+    (0-2): 3 x TransformerConv(256, 32, heads=8)
+  )
+  (norms): ModuleList(
+    (0-2): 3 x LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+  )
+  (classifier): Sequential(
+    (0): Linear(in_features=1148, out_features=512, bias=True)
+    (1): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+    (2): GELU(approximate='none')
+    (3): Dropout(p=0.01615135520165512, inplace=False)
+    (4): Linear(in_features=512, out_features=5, bias=True)
+  )
+)
+feature_dropout: Dropout(p=0.08520311530156427, inplace=False)
+embedding_dropout: Dropout(p=0.028485264358142425, inplace=False)
+encoder: Sequential(
+  (0): Linear(in_features=124, out_features=256, bias=True)
+  (1): LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+  (2): GELU(approximate='none')
+)
+encoder.0: Linear(in_features=124, out_features=256, bias=True)
+encoder.1: LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+encoder.2: GELU(approximate='none')
+convs: ModuleList(
+  (0-2): 3 x TransformerConv(256, 32, heads=8)
+)
+convs.0: TransformerConv(256, 32, heads=8)
+convs.0.aggr_module: SumAggregation()
+convs.0.lin_key: Linear(256, 256, bias=True)
+convs.0.lin_query: Linear(256, 256, bias=True)
+convs.0.lin_value: Linear(256, 256, bias=True)
+convs.0.lin_skip: Linear(256, 256, bias=True)
+convs.1: TransformerConv(256, 32, heads=8)
+convs.1.aggr_module: SumAggregation()
+convs.1.lin_key: Linear(256, 256, bias=True)
+convs.1.lin_query: Linear(256, 256, bias=True)
+convs.1.lin_value: Linear(256, 256, bias=True)
+convs.1.lin_skip: Linear(256, 256, bias=True)
+convs.2: TransformerConv(256, 32, heads=8)
+convs.2.aggr_module: SumAggregation()
+convs.2.lin_key: Linear(256, 256, bias=True)
+convs.2.lin_query: Linear(256, 256, bias=True)
+convs.2.lin_value: Linear(256, 256, bias=True)
+convs.2.lin_skip: Linear(256, 256, bias=True)
+norms: ModuleList(
+  (0-2): 3 x LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+)
+norms.0: LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+norms.1: LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+norms.2: LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+classifier: Sequential(
+  (0): Linear(in_features=1148, out_features=512, bias=True)
+  (1): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+  (2): GELU(approximate='none')
+  (3): Dropout(p=0.01615135520165512, inplace=False)
+  (4): Linear(in_features=512, out_features=5, bias=True)
+)
+classifier.0: Linear(in_features=1148, out_features=512, bias=True)
+classifier.1: LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+classifier.2: GELU(approximate='none')
+classifier.3: Dropout(p=0.01615135520165512, inplace=False)
+classifier.4: Linear(in_features=512, out_features=5, bias=True)
+Tr masks: 7144, Te masks: 1573, Val masks: 1517
+Plotting UMAP using raw features ...
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/umap/umap_.py:1945: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+Creating neighbor loaders ...
+Intersection between train and val genes: set()
+Intersection between train and test genes: set()
+Intersection between val and test genes: set()
+Tr nodes: 7144, Te nodes: 1573, Val nodes: 1517
+Start training ...
+[Epoch 001 / 100] train_loss=0.9839 train_acc=0.5308 | val_loss=0.7483 val_acc=0.5847
+-------------------
+Saving the model state, best epoch was 1 with val acc 0.58
+Learning rate: 0.000459772
+[Epoch 002 / 100] train_loss=0.6194 train_acc=0.6711 | val_loss=0.5739 val_acc=0.6955
+-------------------
+Saving the model state, best epoch was 2 with val acc 0.70
+Learning rate: 0.000459772
+[Epoch 003 / 100] train_loss=0.5390 train_acc=0.7147 | val_loss=0.6286 val_acc=0.7165
+-------------------
+Learning rate: 0.000459772
+[Epoch 004 / 100] train_loss=0.5145 train_acc=0.7279 | val_loss=0.4999 val_acc=0.7587
+-------------------
+Saving the model state, best epoch was 4 with val acc 0.76
+Learning rate: 0.000459772
+[Epoch 005 / 100] train_loss=0.4952 train_acc=0.7387 | val_loss=0.5350 val_acc=0.7436
+-------------------
+Learning rate: 0.000459772
+[Epoch 006 / 100] train_loss=0.4606 train_acc=0.7515 | val_loss=0.4819 val_acc=0.7502
+-------------------
+Learning rate: 0.000459772
+[Epoch 007 / 100] train_loss=0.4467 train_acc=0.7604 | val_loss=0.4656 val_acc=0.7891
+-------------------
+Saving the model state, best epoch was 7 with val acc 0.79
+Learning rate: 0.000459772
+[Epoch 008 / 100] train_loss=0.4326 train_acc=0.7704 | val_loss=0.4723 val_acc=0.7673
+-------------------
+Learning rate: 0.000459772
+[Epoch 009 / 100] train_loss=0.4152 train_acc=0.7770 | val_loss=0.5080 val_acc=0.7633
+-------------------
+Learning rate: 0.000459772
+[Epoch 010 / 100] train_loss=0.4113 train_acc=0.7795 | val_loss=0.4742 val_acc=0.7930
+-------------------
+Learning rate: 0.000229886
+[Epoch 011 / 100] train_loss=0.3927 train_acc=0.7864 | val_loss=0.4404 val_acc=0.7772
+-------------------
+Learning rate: 0.000229886
+[Epoch 012 / 100] train_loss=0.3746 train_acc=0.8053 | val_loss=0.4318 val_acc=0.7963
+-------------------
+Saving the model state, best epoch was 12 with val acc 0.80
+Learning rate: 0.000229886
+[Epoch 013 / 100] train_loss=0.3733 train_acc=0.7976 | val_loss=0.4363 val_acc=0.7963
+-------------------
+Learning rate: 0.000229886
+[Epoch 014 / 100] train_loss=0.3568 train_acc=0.8110 | val_loss=0.4289 val_acc=0.7891
+-------------------
+Learning rate: 0.000229886
+[Epoch 015 / 100] train_loss=0.3620 train_acc=0.8091 | val_loss=0.4293 val_acc=0.8042
+-------------------
+Saving the model state, best epoch was 15 with val acc 0.80
+Learning rate: 0.000229886
+[Epoch 016 / 100] train_loss=0.3699 train_acc=0.8036 | val_loss=0.4197 val_acc=0.8022
+-------------------
+Learning rate: 0.000229886
+[Epoch 017 / 100] train_loss=0.3449 train_acc=0.8113 | val_loss=0.4368 val_acc=0.8029
+-------------------
+Learning rate: 0.000229886
+[Epoch 018 / 100] train_loss=0.3500 train_acc=0.8131 | val_loss=0.4700 val_acc=0.7970
+-------------------
+Learning rate: 0.000114943
+[Epoch 019 / 100] train_loss=0.3511 train_acc=0.8102 | val_loss=0.4193 val_acc=0.8022
+-------------------
+Learning rate: 0.000114943
+[Epoch 020 / 100] train_loss=0.3384 train_acc=0.8194 | val_loss=0.4093 val_acc=0.8148
+-------------------
+Saving the model state, best epoch was 20 with val acc 0.81
+Learning rate: 0.000114943
+[Epoch 021 / 100] train_loss=0.3358 train_acc=0.8243 | val_loss=0.4156 val_acc=0.8121
+-------------------
+Learning rate: 0.000114943
+[Epoch 022 / 100] train_loss=0.3274 train_acc=0.8299 | val_loss=0.4250 val_acc=0.8082
+-------------------
+Learning rate: 0.000114943
+[Epoch 023 / 100] train_loss=0.3284 train_acc=0.8226 | val_loss=0.4283 val_acc=0.8069
+-------------------
+Learning rate: 5.74715e-05
+[Epoch 024 / 100] train_loss=0.3196 train_acc=0.8366 | val_loss=0.4329 val_acc=0.8009
+-------------------
+Learning rate: 5.74715e-05
+[Epoch 025 / 100] train_loss=0.3291 train_acc=0.8225 | val_loss=0.4051 val_acc=0.8194
+-------------------
+Saving the model state, best epoch was 25 with val acc 0.82
+Learning rate: 5.74715e-05
+[Epoch 026 / 100] train_loss=0.3271 train_acc=0.8245 | val_loss=0.4089 val_acc=0.8148
+-------------------
+Learning rate: 5.74715e-05
+[Epoch 027 / 100] train_loss=0.3348 train_acc=0.8242 | val_loss=0.3972 val_acc=0.8187
+-------------------
+Learning rate: 5.74715e-05
+[Epoch 028 / 100] train_loss=0.3235 train_acc=0.8261 | val_loss=0.4082 val_acc=0.8148
+-------------------
+Learning rate: 2.87358e-05
+[Epoch 029 / 100] train_loss=0.3263 train_acc=0.8274 | val_loss=0.4100 val_acc=0.8154
+-------------------
+Learning rate: 2.87358e-05
+[Epoch 030 / 100] train_loss=0.3224 train_acc=0.8330 | val_loss=0.4115 val_acc=0.8187
+-------------------
+Learning rate: 2.87358e-05
+[Epoch 031 / 100] train_loss=0.3119 train_acc=0.8337 | val_loss=0.4051 val_acc=0.8200
+-------------------
+Saving the model state, best epoch was 31 with val acc 0.82
+Learning rate: 2.87358e-05
+[Epoch 032 / 100] train_loss=0.3109 train_acc=0.8361 | val_loss=0.4039 val_acc=0.8233
+-------------------
+Saving the model state, best epoch was 32 with val acc 0.82
+Learning rate: 2.87358e-05
+[Epoch 033 / 100] train_loss=0.3172 train_acc=0.8327 | val_loss=0.4105 val_acc=0.8194
+-------------------
+Learning rate: 2.87358e-05
+[Epoch 034 / 100] train_loss=0.3151 train_acc=0.8382 | val_loss=0.4108 val_acc=0.8220
+-------------------
+Learning rate: 2.87358e-05
+[Epoch 035 / 100] train_loss=0.3121 train_acc=0.8352 | val_loss=0.4120 val_acc=0.8167
+-------------------
+Learning rate: 1.43679e-05
+[Epoch 036 / 100] train_loss=0.3096 train_acc=0.8396 | val_loss=0.4087 val_acc=0.8233
+-------------------
+Saving the model state, best epoch was 36 with val acc 0.82
+Learning rate: 1.43679e-05
+[Epoch 037 / 100] train_loss=0.3145 train_acc=0.8350 | val_loss=0.4100 val_acc=0.8187
+-------------------
+Learning rate: 1.43679e-05
+[Epoch 038 / 100] train_loss=0.3099 train_acc=0.8344 | val_loss=0.4116 val_acc=0.8181
+-------------------
+Learning rate: 1.43679e-05
+[Epoch 039 / 100] train_loss=0.3077 train_acc=0.8386 | val_loss=0.4136 val_acc=0.8174
+-------------------
+Learning rate: 7.18394e-06
+[Epoch 040 / 100] train_loss=0.3073 train_acc=0.8375 | val_loss=0.4063 val_acc=0.8174
+-------------------
+Learning rate: 7.18394e-06
+[Epoch 041 / 100] train_loss=0.3198 train_acc=0.8341 | val_loss=0.4041 val_acc=0.8227
+-------------------
+Learning rate: 7.18394e-06
+[Epoch 042 / 100] train_loss=0.3123 train_acc=0.8329 | val_loss=0.4065 val_acc=0.8233
+-------------------
+Learning rate: 3.59197e-06
+[Epoch 043 / 100] train_loss=0.3118 train_acc=0.8341 | val_loss=0.4067 val_acc=0.8200
+-------------------
+Learning rate: 3.59197e-06
+Early stopping: no validation macro_f1 improvement for 7 epochs
+Plot and report all completed training epochs
+Mean training loss over 43 epochs: 0.38
+Selected checkpoint: epoch 36, validation accuracy=0.8233, macro_f1=0.8579 (selected by validation macro_f1)
+[Restore] Loaded best model from epoch 36 (val acc 0.82).
+Test acc using the best model (stored at 36): acc 0.73, loss  0.92
+All metrics: {'best_epoch': 36, 'best_val_acc': 0.8233355306526038, 'best_val_macro_f1': 0.8578524835244025, 'val_macro_f1': [0.6238266336355498, 0.7521251154905224, 0.747813408410557, 0.8056710219160621, 0.7911912111005236, 0.7912898099767762, 0.83044514927312, 0.8108022467304365, 0.8097243644958635, 0.8186705881382135, 0.8188506170155705, 0.8365801950030727, 0.8350813028218218, 0.8267025287416156, 0.8435177474447716, 0.8398996144743835, 0.8404023921439034, 0.8381503418628888, 0.839523501710401, 0.8507478838817985, 0.8478531076684781, 0.8444061195147524, 0.8450093829460863, 0.8396796008558463, 0.8540572200330832, 0.850274981615702, 0.8540308645014776, 0.850942833051438, 0.8521931593575733, 0.8540203030055981, 0.8550664315855105, 0.8575285447077594, 0.8539122515820659, 0.8573227233629422, 0.8518019548981943, 0.8578524835244025, 0.8538506982615995, 0.8535335353683452, 0.8529513964083218, 0.8528618083094553, 0.8569076054428788, 0.8578130664054381, 0.8548759959292116], 'completed_epochs': 43, 'te_f1_macro': 0.7867120369965722, 'te_f1_weighted': 0.7318577957651645, 'te_f1_micro': 0.729815638906548, 'te_precision': 0.7349843810587902, 'te_recall': 0.729815638906548, 'tr_loss': [0.9839073332132978, 0.6194127404275961, 0.5389842571897175, 0.5144665093397908, 0.4951641900008096, 0.46062522799544214, 0.44665348236130975, 0.4325648885958673, 0.4151797561269057, 0.41129241695195806, 0.39269873246233516, 0.3745724687317317, 0.373341488911617, 0.35679521976499784, 0.36195793654456787, 0.36993504087842194, 0.3448534164022892, 0.35002562076620936, 0.3510523371373419, 0.33836769119889576, 0.3357613301957975, 0.32735025932780837, 0.3283503175716251, 0.31955756265398905, 0.329109188924311, 0.32709096430530743, 0.33477185137594934, 0.32352105190211955, 0.32633236774805546, 0.32243666893824485, 0.3118715766162381, 0.31089224850744307, 0.3171843091090609, 0.31510030949636375, 0.3121334910392761, 0.30956871865978436, 0.31451399559269827, 0.3098762208243367, 0.307676918128837, 0.30728939132220534, 0.3198276194853318, 0.31230573564734465, 0.31182166793845667], 'te_loss': [0.9150543352025067], 'val_loss': [0.7483153438481674, 0.5739122614038564, 0.6285804531923155, 0.49988623492876477, 0.5349586199362496, 0.4819402318489575, 0.46562497613456744, 0.4722929963094275, 0.5080127654180923, 0.47422611007151355, 0.44037843337951715, 0.4318101571513071, 0.43627639568669274, 0.4288984579951966, 0.4292516943433211, 0.41968448452243856, 0.43684780592775374, 0.46999085650840083, 0.4192875594529339, 0.4092750072616767, 0.4156137205557204, 0.42502472167079514, 0.42831970783700735, 0.43288748455464093, 0.4051303240269835, 0.40890211824649403, 0.3971700429641344, 0.4081510250102397, 0.4099579632734105, 0.4115476071559526, 0.40510985468395777, 0.4039057190078768, 0.41053498437629377, 0.4107943984164796, 0.41196505811824247, 0.4086659885918379, 0.41003614756411916, 0.41164940394259786, 0.41355808791394444, 0.40625829014364795, 0.4040760729528212, 0.40648563672778004, 0.40665489952856565], 'tr_acc': [0.5307950727883539, 0.6710526315789473, 0.7147256438969765, 0.7278835386338186, 0.7386618141097424, 0.7515397536394177, 0.7603583426651735, 0.7704367301231803, 0.7770156774916014, 0.779535274356103, 0.7863941769316909, 0.8052911534154535, 0.7975923852183651, 0.811030235162374, 0.8090705487122061, 0.8036114221724524, 0.8113101903695409, 0.8131298992161254, 0.8101903695408734, 0.8194288913773796, 0.8243281075027995, 0.8299272116461366, 0.8226483762597985, 0.8366461366181411, 0.8225083986562151, 0.824468085106383, 0.8241881298992161, 0.8261478163493841, 0.8274076147816349, 0.833006718924972, 0.8337066069428891, 0.8360862262038073, 0.8327267637178052, 0.8381858902575587, 0.8352463605823068, 0.839585666293393, 0.83496640537514, 0.8344064949608063, 0.8386058230683091, 0.8374860022396416, 0.8341265397536394, 0.8328667413213886, 0.8341265397536394], 'te_acc': [0.729815638906548], 'val_acc': [0.5847066578773896, 0.6954515491100857, 0.7165458141067897, 0.7587343441001978, 0.7435728411338167, 0.7501647989452868, 0.7890573500329597, 0.7673038892551087, 0.7633487145682267, 0.7930125247198417, 0.7771918259723137, 0.7963085036255768, 0.7963085036255768, 0.7890573500329597, 0.8042188529993408, 0.8022412656558998, 0.8029004614370469, 0.7969676994067239, 0.8022412656558998, 0.8147659854976929, 0.8121292023731048, 0.8081740276862228, 0.8068556361239289, 0.8009228740936059, 0.8193803559657218, 0.8147659854976929, 0.8187211601845749, 0.8147659854976929, 0.8154251812788398, 0.8187211601845749, 0.8200395517468688, 0.8233355306526038, 0.8193803559657218, 0.8220171390903098, 0.8167435728411339, 0.8233355306526038, 0.8187211601845749, 0.8180619644034278, 0.8174027686222808, 0.8174027686222808, 0.8226763348714569, 0.8233355306526038, 0.8200395517468688]}
+Plotting metrics and UMAP plots for final embeddings
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/umap/umap_.py:1945: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/umap/umap_.py:1945: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+Finished.
+
+=== Training TabPFN ===
+Reading Nedbit and signals features...
+Original Nedbit features
+                          name  class  degree  ...    NetShort  HeatDiff  InfoDiff
+0            cg17840719_ZNF454      1    2422  ...  2239.32600  0.760199  0.030478
+1             cg23121156_SFRP2      0    2245  ...  1615.18000  0.013492  0.030770
+2             cg17387577_NCOR2      1    2420  ...  2275.14000  0.784935  0.030579
+3            cg11823511_BARHL2      0    2165  ...  1619.13100  0.013911  0.030784
+4              cg25390440_GYPC      0    2063  ...  1619.40800  0.014054  0.030811
+...                        ...    ...     ...  ...         ...       ...       ...
+10229  cg19411214_LOC100133991      0       7  ...    16.98936  0.000020  0.000727
+10230        cg23105863_BEGAIN      0       9  ...    15.69293  0.000010  0.000153
+10231          cg26149167_TPM4      0      14  ...    17.07723  0.000029  0.000931
+10232        cg04998420_S100A6      0       4  ...    16.97753  0.000011  0.000171
+10233         cg20100002_AP3M2      0       5  ...    17.00893  0.000009  0.000353
+
+[10234 rows x 8 columns]
+['name', 'ring', 'NetRank', 'HeatDiff', 'InfoDiff']
+Selected Nedbit features
+                          name  ring   NetRank  HeatDiff  InfoDiff
+0            cg17840719_ZNF454     1  0.496395  0.760199  0.030478
+1             cg23121156_SFRP2     2  1.970398  0.013492  0.030770
+2             cg17387577_NCOR2     1  0.480615  0.784935  0.030579
+3            cg11823511_BARHL2     2  1.968373  0.013911  0.030784
+4              cg25390440_GYPC     2  1.966568  0.014054  0.030811
+...                        ...   ...       ...       ...       ...
+10229  cg19411214_LOC100133991     3  2.976071  0.000020  0.000727
+10230        cg23105863_BEGAIN     3  2.994767  0.000010  0.000153
+10231          cg26149167_TPM4     3  2.983077  0.000029  0.000931
+10232        cg04998420_S100A6     3  2.978175  0.000011  0.000171
+10233         cg20100002_AP3M2     3  2.985425  0.000009  0.000353
+
+[10234 rows x 5 columns]
+DNA Meth features: (10234, 120)
+Nebit features: (10234, 5)
+Combined features: (10234, 125)
+Assigning labels...
+nebit_dnam_features_embeddings: (10234, 124)
+       ring   NetRank  HeatDiff  ...       117       118       119
+0         1  0.496395  0.760199  ...  0.140402  0.116123  0.158046
+1         2  1.970398  0.013492  ...  0.079006  0.118983  0.174259
+2         1  0.480615  0.784935  ...  0.195656  0.221003  0.146460
+3         2  1.968373  0.013911  ...  0.122112  0.142932  0.205938
+4         2  1.966568  0.014054  ...  0.136418  0.166767  0.149552
+...     ...       ...       ...  ...       ...       ...       ...
+10229     3  2.976071  0.000020  ...  0.021017  0.012278  0.008215
+10230     3  2.994767  0.000010  ...  0.873342  0.974101  0.957298
+10231     3  2.983077  0.000029  ...  0.051924  0.110538  0.034678
+10232     3  2.978175  0.000011  ...  0.050026  0.081533  0.030393
+10233     3  2.985425  0.000009  ...  0.876350  0.930007  0.913913
+
+[10234 rows x 124 columns]
+Initialize model: TabPFN; preprocessing=original
+Train=7144, validation=1517, test=1573
+Pretrained checkpoint: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/model/tabpfn-v3-classifier-v3_default.ckpt
+Fitting on training nodes only ...
+Validation accuracy: 0.5550
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/sklearn/metrics/_classification.py:2922: UserWarning: The y_pred values do not sum to one. Starting from 1.5 thiswill result in an error.
+  warnings.warn(
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/sklearn/metrics/_classification.py:2922: UserWarning: The y_pred values do not sum to one. Starting from 1.5 thiswill result in an error.
+  warnings.warn(
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/umap/umap_.py:1945: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+Test accuracy: 0.5302; macro F1: 0.6006
+Saved fitted model: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/models/best_model_bc_TabPFN.joblib
+
+=== Training TabICL ===
+Reading Nedbit and signals features...
+Original Nedbit features
+                          name  class  degree  ...    NetShort  HeatDiff  InfoDiff
+0            cg17840719_ZNF454      1    2422  ...  2239.32600  0.760199  0.030478
+1             cg23121156_SFRP2      0    2245  ...  1615.18000  0.013492  0.030770
+2             cg17387577_NCOR2      1    2420  ...  2275.14000  0.784935  0.030579
+3            cg11823511_BARHL2      0    2165  ...  1619.13100  0.013911  0.030784
+4              cg25390440_GYPC      0    2063  ...  1619.40800  0.014054  0.030811
+...                        ...    ...     ...  ...         ...       ...       ...
+10229  cg19411214_LOC100133991      0       7  ...    16.98936  0.000020  0.000727
+10230        cg23105863_BEGAIN      0       9  ...    15.69293  0.000010  0.000153
+10231          cg26149167_TPM4      0      14  ...    17.07723  0.000029  0.000931
+10232        cg04998420_S100A6      0       4  ...    16.97753  0.000011  0.000171
+10233         cg20100002_AP3M2      0       5  ...    17.00893  0.000009  0.000353
+
+[10234 rows x 8 columns]
+['name', 'ring', 'NetRank', 'HeatDiff', 'InfoDiff']
+Selected Nedbit features
+                          name  ring   NetRank  HeatDiff  InfoDiff
+0            cg17840719_ZNF454     1  0.496395  0.760199  0.030478
+1             cg23121156_SFRP2     2  1.970398  0.013492  0.030770
+2             cg17387577_NCOR2     1  0.480615  0.784935  0.030579
+3            cg11823511_BARHL2     2  1.968373  0.013911  0.030784
+4              cg25390440_GYPC     2  1.966568  0.014054  0.030811
+...                        ...   ...       ...       ...       ...
+10229  cg19411214_LOC100133991     3  2.976071  0.000020  0.000727
+10230        cg23105863_BEGAIN     3  2.994767  0.000010  0.000153
+10231          cg26149167_TPM4     3  2.983077  0.000029  0.000931
+10232        cg04998420_S100A6     3  2.978175  0.000011  0.000171
+10233         cg20100002_AP3M2     3  2.985425  0.000009  0.000353
+
+[10234 rows x 5 columns]
+DNA Meth features: (10234, 120)
+Nebit features: (10234, 5)
+Combined features: (10234, 125)
+Assigning labels...
+nebit_dnam_features_embeddings: (10234, 124)
+       ring   NetRank  HeatDiff  ...       117       118       119
+0         1  0.496395  0.760199  ...  0.140402  0.116123  0.158046
+1         2  1.970398  0.013492  ...  0.079006  0.118983  0.174259
+2         1  0.480615  0.784935  ...  0.195656  0.221003  0.146460
+3         2  1.968373  0.013911  ...  0.122112  0.142932  0.205938
+4         2  1.966568  0.014054  ...  0.136418  0.166767  0.149552
+...     ...       ...       ...  ...       ...       ...       ...
+10229     3  2.976071  0.000020  ...  0.021017  0.012278  0.008215
+10230     3  2.994767  0.000010  ...  0.873342  0.974101  0.957298
+10231     3  2.983077  0.000029  ...  0.051924  0.110538  0.034678
+10232     3  2.978175  0.000011  ...  0.050026  0.081533  0.030393
+10233     3  2.985425  0.000009  ...  0.876350  0.930007  0.913913
+
+[10234 rows x 124 columns]
+Initialize model: TabICL; preprocessing=original
+Train=7144, validation=1517, test=1573
+Pretrained checkpoint: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/model/tabicl-classifier-v2-20260212.ckpt
+Fitting on training nodes only ...
+Validation accuracy: 0.5821
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/sklearn/metrics/_classification.py:2922: UserWarning: The y_pred values do not sum to one. Starting from 1.5 thiswill result in an error.
+  warnings.warn(
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/sklearn/metrics/_classification.py:2922: UserWarning: The y_pred values do not sum to one. Starting from 1.5 thiswill result in an error.
+  warnings.warn(
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/umap/umap_.py:1945: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+Test accuracy: 0.5652; macro F1: 0.6295
+Saved fitted model: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/models/best_model_bc_TabICL.joblib
+
+=== Training XGBoost ===
+Reading Nedbit and signals features...
+Original Nedbit features
+                          name  class  degree  ...    NetShort  HeatDiff  InfoDiff
+0            cg17840719_ZNF454      1    2422  ...  2239.32600  0.760199  0.030478
+1             cg23121156_SFRP2      0    2245  ...  1615.18000  0.013492  0.030770
+2             cg17387577_NCOR2      1    2420  ...  2275.14000  0.784935  0.030579
+3            cg11823511_BARHL2      0    2165  ...  1619.13100  0.013911  0.030784
+4              cg25390440_GYPC      0    2063  ...  1619.40800  0.014054  0.030811
+...                        ...    ...     ...  ...         ...       ...       ...
+10229  cg19411214_LOC100133991      0       7  ...    16.98936  0.000020  0.000727
+10230        cg23105863_BEGAIN      0       9  ...    15.69293  0.000010  0.000153
+10231          cg26149167_TPM4      0      14  ...    17.07723  0.000029  0.000931
+10232        cg04998420_S100A6      0       4  ...    16.97753  0.000011  0.000171
+10233         cg20100002_AP3M2      0       5  ...    17.00893  0.000009  0.000353
+
+[10234 rows x 8 columns]
+['name', 'ring', 'NetRank', 'HeatDiff', 'InfoDiff']
+Selected Nedbit features
+                          name  ring   NetRank  HeatDiff  InfoDiff
+0            cg17840719_ZNF454     1  0.496395  0.760199  0.030478
+1             cg23121156_SFRP2     2  1.970398  0.013492  0.030770
+2             cg17387577_NCOR2     1  0.480615  0.784935  0.030579
+3            cg11823511_BARHL2     2  1.968373  0.013911  0.030784
+4              cg25390440_GYPC     2  1.966568  0.014054  0.030811
+...                        ...   ...       ...       ...       ...
+10229  cg19411214_LOC100133991     3  2.976071  0.000020  0.000727
+10230        cg23105863_BEGAIN     3  2.994767  0.000010  0.000153
+10231          cg26149167_TPM4     3  2.983077  0.000029  0.000931
+10232        cg04998420_S100A6     3  2.978175  0.000011  0.000171
+10233         cg20100002_AP3M2     3  2.985425  0.000009  0.000353
+
+[10234 rows x 5 columns]
+DNA Meth features: (10234, 120)
+Nebit features: (10234, 5)
+Combined features: (10234, 125)
+Assigning labels...
+nebit_dnam_features_embeddings: (10234, 124)
+       ring   NetRank  HeatDiff  ...       117       118       119
+0         1  0.496395  0.760199  ...  0.140402  0.116123  0.158046
+1         2  1.970398  0.013492  ...  0.079006  0.118983  0.174259
+2         1  0.480615  0.784935  ...  0.195656  0.221003  0.146460
+3         2  1.968373  0.013911  ...  0.122112  0.142932  0.205938
+4         2  1.966568  0.014054  ...  0.136418  0.166767  0.149552
+...     ...       ...       ...  ...       ...       ...       ...
+10229     3  2.976071  0.000020  ...  0.021017  0.012278  0.008215
+10230     3  2.994767  0.000010  ...  0.873342  0.974101  0.957298
+10231     3  2.983077  0.000029  ...  0.051924  0.110538  0.034678
+10232     3  2.978175  0.000011  ...  0.050026  0.081533  0.030393
+10233     3  2.985425  0.000009  ...  0.876350  0.930007  0.913913
+
+[10234 rows x 124 columns]
+Initialize model: XGBoost; preprocessing=original
+Train=7144, validation=1517, test=1573
+Fitting on training nodes only ...
+Validation accuracy: 0.5399
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/sklearn/metrics/_classification.py:2922: UserWarning: The y_pred values do not sum to one. Starting from 1.5 thiswill result in an error.
+  warnings.warn(
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/sklearn/metrics/_classification.py:2922: UserWarning: The y_pred values do not sum to one. Starting from 1.5 thiswill result in an error.
+  warnings.warn(
+/home/ubuntu/data/miniconda3/envs/nanodiag_biomarker_gnn/lib/python3.11/site-packages/umap/umap_.py:1945: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+Test accuracy: 0.4851; macro F1: 0.5624
+Saved fitted model: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/models/best_model_bc_XGBoost.joblib
+Saved heatmap -> /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/plots/Heatmap_avg_edges_9913451_epochs_100.pdf

@@ -108,7 +108,8 @@ def render(out, disease, run_name, embeddings, truth, pred, metrics, model='PNA'
 
 def run(root, config, run_name='run1', *, model='PNA', output=None, source=None):
     root = Path(root).resolve();base = Path(config.p_base).resolve()
-    archive = base/'runs'/run_name
+    archive_root = base/'generated'/'runs'
+    archive = (archive_root if archive_root.is_dir() else base/'runs')/run_name
     source = Path(source) if source is not None else archive/'generated'
     key = 'bc' if root.name == 'breast_cancer_analysis' else 'aml'
     disease = 'Breast cancer' if key == 'bc' else 'AML'

@@ -15,12 +15,14 @@ COHORTS = [('original_patient_CV', 'Original cohort', '#0072B2'),
 MODELS = [('Random Forest', 'Random Forest'),
           ('XGBoost', 'XGBoost'), ('TabPFN3', 'TabPFN'), ('TabICLv2', 'TabICL')]
 
-def cohort_confusion_figure(predictions, disease, title, *, external_control_label='Healthy'):
-    # Original layout: cohort panels A/B in rows, four models in columns.
-    fig, axes = plt.subplots(2, len(MODELS), figsize=(17, 10.5))
-    fig.subplots_adjust(left=.085, right=.90, bottom=.12, top=.83,
-                        wspace=.90, hspace=.95)
-    for row, (cohort, cohort_label, color) in enumerate(COHORTS):
+def cohort_confusion_figure(predictions, disease, title, *, external_control_label='Healthy', external_only=False,
+                            external_cohort='external_transfer_selected_cohort'):
+    cohorts = [(external_cohort, 'External cohort', '#7B2CBF')] if external_only else COHORTS
+    fig, axes = plt.subplots(len(cohorts), len(MODELS), squeeze=False,
+                             figsize=(17, 5 if external_only else 10.5))
+    fig.subplots_adjust(left=.085, right=.90, bottom=.24 if external_only else .12,
+                        top=.73 if external_only else .83, wspace=.90, hspace=.95)
+    for row, (cohort, cohort_label, color) in enumerate(cohorts):
         cmap = LinearSegmentedColormap.from_list(cohort, ['#ffffff', color])
         for col, (model, label) in enumerate(MODELS):
             frame = predictions.loc[predictions.model.eq(model) & predictions.cohort.eq(cohort)]
@@ -33,19 +35,20 @@ def cohort_confusion_figure(predictions, disease, title, *, external_control_lab
                     ax.text(j,i,f'{matrix[i,j]:,}\n({fractions[i,j]:.1%})',
                             ha='center',va='center',fontsize=15.5,
                             color='white' if fractions[i,j]>.6 else '#202020')
-            labels = ['Healthy' if row == 0 else external_control_label, 'Breast cancer' if disease=='BC' else 'AML']
+            labels = ['Healthy' if cohort == 'original_patient_CV' else external_control_label, 'Breast cancer' if disease=='BC' else 'AML']
             ax.set_xticks([0,1],labels); ax.set_yticks([0,1],labels)
             ax.set_xlabel('Predicted class', fontsize=17, labelpad=8)
-            ax.set_ylabel('Ground truth', fontsize=17, labelpad=8)
+            ax.set_ylabel('Ground truth' if not external_only or col == 0 else '', fontsize=17, labelpad=8)
             ax.set_title(label, fontsize=20, pad=13)
             ax.tick_params(length=0,labelsize=14,pad=6)
             ax.tick_params(axis='x', labelrotation=25)
             for spine in ax.spines.values(): spine.set_visible(False)
         fig.canvas.draw()
         box = axes[row,-1].get_position()
-        heading = ('A  Original cohort: five-fold cross-validation' if row == 0 else
-                   'B  Train on original cohort, predict on external cohort')
-        fig.text(.50, box.y1+.075, heading,ha='center',fontsize=20)
+        if not external_only:
+            heading = ('A  Original cohort: five-fold cross-validation' if row == 0 else
+                       'B  Train on original cohort, predict on external cohort')
+            fig.text(.50, box.y1+.075, heading,ha='center',fontsize=20)
         color_axis = fig.add_axes([.935, box.y0, .012, box.height])
         colorbar = fig.colorbar(image, cax=color_axis, ticks=[0,.5,1])
         colorbar.ax.set_yticklabels(['0%', '50%', '100%'])
@@ -54,6 +57,17 @@ def cohort_confusion_figure(predictions, disease, title, *, external_control_lab
         colorbar.outline.set_visible(False)
     fig.suptitle(title, fontsize=25,y=.995)
     return fig
+
+
+def bc_external_confusion_figure(predictions, n_features):
+    external = predictions.loc[predictions.cohort.eq('external_transfer_selected_cohort')]
+    for model, _ in MODELS:
+        if set(external.loc[external.model.eq(model), 'label']) != {0, 1}:
+            raise ValueError(f'Missing external classes for {model}')
+    cohort = ', '.join(sorted(external.series.unique()))
+    title = f'Breast cancer: {cohort} external classification with {n_features} prioritised CpGs'
+    return cohort_confusion_figure(external, 'BC', title, external_only=True,
+                                   external_control_label='Normal breast' if cohort == 'TCGA-BRCA' else 'Healthy')
 
 
 def render_independent_cv(group, accession, disease, n_features):
@@ -85,7 +99,7 @@ def render_independent_cv(group, accession, disease, n_features):
             ax.set_xticks([0, 1], labels, rotation=25)
             ax.set_yticks([0, 1], labels)
             ax.set_xlabel('Predicted class', fontsize=17, labelpad=8)
-            ax.set_ylabel('Ground truth', fontsize=17, labelpad=8)
+            ax.set_ylabel('Ground truth' if not external_only or col == 0 else '', fontsize=17, labelpad=8)
             ax.set_title(label, fontsize=20, pad=13)
             ax.tick_params(length=0, labelsize=14, pad=6)
             for spine in ax.spines.values():

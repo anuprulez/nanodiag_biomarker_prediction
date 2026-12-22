@@ -39,7 +39,7 @@ def plot_distribution(group, selected, beta, meta, disease):
     publication.save_publication(fig, group, 'external_methylation_cohort_distribution')
 
 
-def classify(group, config, cache, matrices, features, *, root, disease):
+def classify(group, config, cache, matrices, features, *, root, disease, render_plot=True):
     import joblib
     from sklearn.model_selection import StratifiedKFold
     from post_evaluation_support import candidate_comparison, classifiers, foundations
@@ -89,9 +89,14 @@ def classify(group, config, cache, matrices, features, *, root, disease):
                features=features, foundation=settings, threshold=0.5,
                limitation='Five-run panel selected using external information; external transfer is exploratory.',
                external_cohorts=sorted(emeta.series.unique().tolist())))
+    if not render_plot:
+        return settings
     with plt.rc_context(publication.STYLE):
-        fig = candidate_comparison.cohort_confusion_figure(
-            predictions, disease, f'{disease_name(disease)}: original and external classification with {len(features)} prioritised CpGs')
+        if disease == 'BC':
+            fig = candidate_comparison.bc_external_confusion_figure(predictions, len(features))
+        else:
+            fig = candidate_comparison.cohort_confusion_figure(
+                predictions, disease, f'{disease_name(disease)}: original and external classification with {len(features)} prioritised CpGs')
         publication.save_publication(fig, group, 'candidate_cohort_confusion_matrices')
     return settings
 

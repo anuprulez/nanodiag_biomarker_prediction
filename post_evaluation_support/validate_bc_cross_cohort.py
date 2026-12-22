@@ -46,7 +46,11 @@ def main(out, expected=None):
     labels=pd.read_csv(base/'cross_cohort_comparison/data/displayed_CpG_gene_labels.tsv',sep='\t')
     assert labels.CpG_ID.is_unique
     opposite = plotted.TCGA_BRCA_log2FC.mul(plotted.GSE66695_delta_beta).lt(0)
-    assert set(labels.CpG_ID) == set(plotted.loc[opposite, 'CpG_ID'])
+    # The scatter labels the ten largest absolute methylation changes per inverse quadrant.
+    inverse = plotted.loc[opposite]
+    ranked = inverse.sort_values('GSE66695_delta_beta', key=abs, ascending=False, kind='stable')
+    displayed = ranked.groupby(ranked.GSE66695_delta_beta.gt(0)).head(10)
+    assert set(labels.CpG_ID) == set(displayed.CpG_ID), 'Unexpected top CpG labels by quadrant'
     result=dict(status='passed',fixed_CpGs=len(plotted),labels=len(labels),expression_samples=n,blocked_genes=len(blocked),
                 checks=['Genome-wide patient-blocked GLS matches independent numpy calculation','Genome-wide BH FDR matches scipy',
                         'Coefficient intervals contain point estimates','Selected CpGs and original sample-level methylation contrasts match','Only opposite-direction candidates labeled'])

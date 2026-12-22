@@ -1,0 +1,786 @@
+2026-12-22T07:10:45.652851+00:00 START
+2026-12-22T07:10:45.784701+00:00 Tuning config: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/preprocessing_config.yaml; search space: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/config/optuna.yaml
+2026-12-22T07:10:49.039177+00:00 [I 2026-12-22 07:10:49,038] A new study created in RDB with name: PNA
+2026-12-22T07:10:51.467883+00:00 Reading Nedbit and signals features...
+2026-12-22T07:10:51.477874+00:00 Original Nedbit features
+2026-12-22T07:10:51.484324+00:00                    name  class  degree  ...    NetShort      HeatDiff      InfoDiff
+2026-12-22T07:10:51.484335+00:00 0      cg04890607_HMGA2      1     110  ...  383.233300  6.791008e-01  6.147069e-01
+2026-12-22T07:10:51.484341+00:00 1         cg27628340_TG      0     108  ...  323.805700  6.675796e-02  1.280961e-01
+2026-12-22T07:10:51.484347+00:00 2      cg16767590_PCGF3      1      98  ...  396.538200  8.239713e-01  7.637869e-01
+2026-12-22T07:10:51.484350+00:00 3       cg12126990_AFF3      1     119  ...  405.117700  7.897477e-01  6.859261e-01
+2026-12-22T07:10:51.484354+00:00 4       cg24881255_RAX2      0     120  ...  331.411000  9.419130e-02  1.726362e-01
+2026-12-22T07:10:51.484357+00:00 ...                 ...    ...     ...  ...         ...           ...           ...
+2026-12-22T07:10:51.484360+00:00 9821  cg05460130_EIF5A2      0       1  ...    5.267013  2.962073e-09  2.632212e-09
+2026-12-22T07:10:51.484363+00:00 9822     cg04770020_TPO      0       1  ...    3.893009  3.501809e-07  6.829457e-10
+2026-12-22T07:10:51.484366+00:00 9823   cg11782515_KDM4B      0       1  ...    3.845147  3.821185e-07  7.814376e-11
+2026-12-22T07:10:51.484370+00:00 9824   cg10307230_NAT15      0       1  ...    9.182768  9.067592e-05  3.658308e-05
+2026-12-22T07:10:51.484373+00:00 9825   cg01993818_NPAS3      0       1  ...    9.185427  2.667431e-04  4.262448e-05
+2026-12-22T07:10:51.484376+00:00 
+2026-12-22T07:10:51.484380+00:00 [9826 rows x 8 columns]
+2026-12-22T07:10:51.484386+00:00 ['name', 'ring', 'NetRank', 'HeatDiff', 'InfoDiff']
+2026-12-22T07:10:51.495861+00:00 Selected Nedbit features
+2026-12-22T07:10:51.499059+00:00                    name  ring   NetRank      HeatDiff      InfoDiff
+2026-12-22T07:10:51.499070+00:00 0      cg04890607_HMGA2     1  0.261768  6.791008e-01  6.147069e-01
+2026-12-22T07:10:51.499074+00:00 1         cg27628340_TG     2  1.714674  6.675796e-02  1.280961e-01
+2026-12-22T07:10:51.499078+00:00 2      cg16767590_PCGF3     1  0.100137  8.239713e-01  7.637869e-01
+2026-12-22T07:10:51.499081+00:00 3       cg12126990_AFF3     1  0.166382  7.897477e-01  6.859261e-01
+2026-12-22T07:10:51.499084+00:00 4       cg24881255_RAX2     2  1.635015  9.419130e-02  1.726362e-01
+2026-12-22T07:10:51.499088+00:00 ...                 ...   ...       ...           ...           ...
+2026-12-22T07:10:51.499091+00:00 9821  cg05460130_EIF5A2     5  4.999126  2.962073e-09  2.632212e-09
+2026-12-22T07:10:51.499094+00:00 9822     cg04770020_TPO     5  4.936110  3.501809e-07  6.829457e-10
+2026-12-22T07:10:51.499097+00:00 9823   cg11782515_KDM4B     5  4.961234  3.821185e-07  7.814376e-11
+2026-12-22T07:10:51.499101+00:00 9824   cg10307230_NAT15     3  2.865427  9.067592e-05  3.658308e-05
+2026-12-22T07:10:51.499104+00:00 9825   cg01993818_NPAS3     3  2.689219  2.667431e-04  4.262448e-05
+2026-12-22T07:10:51.499108+00:00 
+2026-12-22T07:10:51.499111+00:00 [9826 rows x 5 columns]
+2026-12-22T07:10:52.152455+00:00 DNA Meth features: (9826, 72)
+2026-12-22T07:10:52.152518+00:00 Nebit features: (9826, 5)
+2026-12-22T07:10:52.154062+00:00 Combined features: (9826, 77)
+2026-12-22T07:10:52.155357+00:00 Assigning labels...
+2026-12-22T07:10:52.583483+00:00 nebit_dnam_features_embeddings: (9826, 76)
+2026-12-22T07:10:52.606094+00:00       ring   NetRank      HeatDiff  ...        69        70        71
+2026-12-22T07:10:52.606125+00:00 0        1  0.261768  6.791008e-01  ...  0.433740  0.396249  0.236765
+2026-12-22T07:10:52.606131+00:00 1        2  1.714674  6.675796e-02  ...  0.438647  0.582444  0.329474
+2026-12-22T07:10:52.606155+00:00 2        1  0.100137  8.239713e-01  ...  0.257782  0.136749  0.457380
+2026-12-22T07:10:52.606159+00:00 3        1  0.166382  7.897477e-01  ...  0.118809  0.118410  0.430396
+2026-12-22T07:10:52.606162+00:00 4        2  1.635015  9.419130e-02  ...  0.656686  0.282344  0.399183
+2026-12-22T07:10:52.606166+00:00 ...    ...       ...           ...  ...       ...       ...       ...
+2026-12-22T07:10:52.606169+00:00 9821     5  4.999126  2.962073e-09  ...  0.032150  0.039316  0.053640
+2026-12-22T07:10:52.606172+00:00 9822     5  4.936110  3.501809e-07  ...  0.948540  1.000000  0.959719
+2026-12-22T07:10:52.606175+00:00 9823     5  4.961234  3.821185e-07  ...  0.938494  0.911281  0.965190
+2026-12-22T07:10:52.606178+00:00 9824     3  2.865427  9.067592e-05  ...  0.862511  0.946488  0.908583
+2026-12-22T07:10:52.606182+00:00 9825     3  2.689219  2.667431e-04  ...  0.719681  0.973635  0.855352
+2026-12-22T07:10:52.606185+00:00 
+2026-12-22T07:10:52.606189+00:00 [9826 rows x 76 columns]
+2026-12-22T07:10:52.606962+00:00 Reading out links and genes...
+2026-12-22T07:10:52.705829+00:00 Number of links: 1504612
+2026-12-22T07:10:52.820346+00:00 feature_ids: [0, 1, 2, 3, 4]
+2026-12-22T07:10:52.820407+00:00 last feature_ids: [9816, 9817, 9818, 9819, 9820, 9821, 9822, 9823, 9824, 9825]
+2026-12-22T07:10:52.820413+00:00 feature_names: ['cg07332880_LRTOMT', 'cg15903955_C8orf45', 'cg23369601_NSUN2', 'cg03663746_C7orf13', 'cg03663746_RNF32', 'cg05460130_EIF5A2', 'cg04770020_TPO', 'cg11782515_KDM4B', 'cg10307230_NAT15', 'cg01993818_NPAS3']
+2026-12-22T07:10:52.820418+00:00 labels: [4, 5, 4, 5, 5, 5, 5, 5, 3, 2]
+2026-12-22T07:10:52.820422+00:00  Num features and labels (9826, 9826, 9826, (9826, 76))
+2026-12-22T07:10:52.820426+00:00 Creating data ojbect for GNN...
+2026-12-22T07:10:52.824041+00:00 Final features before normalisation
+2026-12-22T07:10:52.847453+00:00       ring   NetRank      HeatDiff  ...        69        70        71
+2026-12-22T07:10:52.847485+00:00 0        1  0.261768  6.791008e-01  ...  0.433740  0.396249  0.236765
+2026-12-22T07:10:52.847490+00:00 1        2  1.714674  6.675796e-02  ...  0.438647  0.582444  0.329474
+2026-12-22T07:10:52.847494+00:00 2        1  0.100137  8.239713e-01  ...  0.257782  0.136749  0.457380
+2026-12-22T07:10:52.847497+00:00 3        1  0.166382  7.897477e-01  ...  0.118809  0.118410  0.430396
+2026-12-22T07:10:52.847501+00:00 4        2  1.635015  9.419130e-02  ...  0.656686  0.282344  0.399183
+2026-12-22T07:10:52.847504+00:00 ...    ...       ...           ...  ...       ...       ...       ...
+2026-12-22T07:10:52.847507+00:00 9821     5  4.999126  2.962073e-09  ...  0.032150  0.039316  0.053640
+2026-12-22T07:10:52.847511+00:00 9822     5  4.936110  3.501809e-07  ...  0.948540  1.000000  0.959719
+2026-12-22T07:10:52.847514+00:00 9823     5  4.961234  3.821185e-07  ...  0.938494  0.911281  0.965190
+2026-12-22T07:10:52.847517+00:00 9824     3  2.865427  9.067592e-05  ...  0.862511  0.946488  0.908583
+2026-12-22T07:10:52.847520+00:00 9825     3  2.689219  2.667431e-04  ...  0.719681  0.973635  0.855352
+2026-12-22T07:10:52.847523+00:00 
+2026-12-22T07:10:52.847527+00:00 [9826 rows x 76 columns]
+2026-12-22T07:10:52.850274+00:00 Number of nodes: 9826
+2026-12-22T07:10:53.219333+00:00 Is Graph undirected: True
+2026-12-22T07:10:53.219394+00:00 edge_index.shape: torch.Size([2, 3009224])
+2026-12-22T07:10:54.129646+00:00 Split masks: train=6980, val=1431, test=1415
+2026-12-22T07:10:54.677697+00:00 PNA: requesting 25 additional trials; previous finished trials=0; timeout=None; results: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/generated/optuna/PNA
+2026-12-22T07:15:28.951314+00:00 [I 2026-12-22 07:15:28,950] Trial 0 finished with value: 0.6185613527792218 and parameters: {'batch_size': 64, 'grad_clip_norm': 1.7951418939164596, 'hidden_dim': 64, 'learning_rate': 2.0102944836256622e-05, 'weight_decay': 0.04389755706183212, 'dropout': 0.34364366759652376, 'gnn_layers': 2, 'neighbors_spread': '[50,25,10]', 'embedding_dropout': 0.11029755727879212, 'feature_dropout': 0.1407424982854167, 'early_stopping_patience': 20, 'class_weight_power': 1.0, 'pna_aggregation': 'full', 'pna_scaling': 'full'}. Best is trial 0 with value: 0.6185613527792218.
+2026-12-22T07:16:12.985312+00:00 [I 2026-12-22 07:16:12,984] Trial 1 finished with value: 0.6429396228619042 and parameters: {'batch_size': 64, 'grad_clip_norm': 2.5605932041652455, 'hidden_dim': 128, 'learning_rate': 0.00040240205158373826, 'weight_decay': 6.79987008129102e-06, 'dropout': 0.22336415198709392, 'gnn_layers': 1, 'neighbors_spread': '[50,25,10]', 'embedding_dropout': 0.06579088988083011, 'feature_dropout': 0.09880637326038355, 'early_stopping_patience': 20, 'class_weight_power': 1.0, 'pna_aggregation': 'full', 'pna_scaling': 'sampled'}. Best is trial 1 with value: 0.6429396228619042.
+2026-12-22T07:17:19.320562+00:00 [I 2026-12-22 07:17:19,320] Trial 2 finished with value: 0.6637819293187717 and parameters: {'batch_size': 128, 'grad_clip_norm': 1.4324836502441298, 'hidden_dim': 128, 'learning_rate': 0.0006493164163663775, 'weight_decay': 4.198596923868439e-05, 'dropout': 0.4925004322483355, 'gnn_layers': 2, 'neighbors_spread': '[25,10,5]', 'embedding_dropout': 0.019285981327713066, 'feature_dropout': 0.15684695733185658, 'early_stopping_patience': 20, 'class_weight_power': 1.0, 'pna_aggregation': 'full', 'pna_scaling': 'full'}. Best is trial 2 with value: 0.6637819293187717.
+2026-12-22T07:19:42.484526+00:00 [I 2026-12-22 07:19:42,484] Trial 3 finished with value: 0.6661576961213349 and parameters: {'batch_size': 64, 'grad_clip_norm': 1.7858813193790062, 'hidden_dim': 128, 'learning_rate': 0.002134166846584642, 'weight_decay': 2.74882902300086e-05, 'dropout': 0.18412581804748634, 'gnn_layers': 2, 'neighbors_spread': '[50,25,10]', 'embedding_dropout': 0.045277370863439616, 'feature_dropout': 0.12514642419686173, 'early_stopping_patience': 20, 'class_weight_power': 1.0, 'pna_aggregation': 'mean_std', 'pna_scaling': 'full'}. Best is trial 3 with value: 0.6661576961213349.
+2026-12-22T07:20:11.025455+00:00 [I 2026-12-22 07:20:11,025] Trial 4 finished with value: 0.6775479451889895 and parameters: {'batch_size': 128, 'grad_clip_norm': 0.670309678033274, 'hidden_dim': 128, 'learning_rate': 0.0007861313595078065, 'weight_decay': 0.061349640340482715, 'dropout': 0.13770134601439246, 'gnn_layers': 1, 'neighbors_spread': '[100,50,10]', 'embedding_dropout': 0.12084310574557096, 'feature_dropout': 0.037077896676125356, 'early_stopping_patience': 20, 'class_weight_power': 0.75, 'pna_aggregation': 'full', 'pna_scaling': 'sampled'}. Best is trial 4 with value: 0.6775479451889895.
+2026-12-22T07:21:54.544270+00:00 [I 2026-12-22 07:21:54,544] Trial 5 finished with value: 0.6846471758334782 and parameters: {'batch_size': 64, 'grad_clip_norm': 4.942060509079626, 'hidden_dim': 256, 'learning_rate': 0.001115692705065885, 'weight_decay': 0.005221733377138511, 'dropout': 0.1182834896495339, 'gnn_layers': 2, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.0843819202351845, 'feature_dropout': 0.09005509270070933, 'early_stopping_patience': 15, 'class_weight_power': 0.75, 'pna_aggregation': 'full', 'pna_scaling': 'full'}. Best is trial 5 with value: 0.6846471758334782.
+2026-12-22T07:36:18.070318+00:00 [I 2026-12-22 07:36:18,066] Trial 6 finished with value: 0.6752150695893464 and parameters: {'batch_size': 64, 'grad_clip_norm': 4.791373133944806, 'hidden_dim': 256, 'learning_rate': 0.00025232489930224894, 'weight_decay': 0.010978985868674898, 'dropout': 0.34047822835629443, 'gnn_layers': 2, 'neighbors_spread': '[100,50,10]', 'embedding_dropout': 0.017127836380762897, 'feature_dropout': 0.010333784937768554, 'early_stopping_patience': 20, 'class_weight_power': 0.75, 'pna_aggregation': 'mean_std', 'pna_scaling': 'sampled'}. Best is trial 5 with value: 0.6846471758334782.
+2026-12-22T07:36:55.558185+00:00 [I 2026-12-22 07:36:55,558] Trial 7 finished with value: 0.6529720674489488 and parameters: {'batch_size': 128, 'grad_clip_norm': 1.8458333974616854, 'hidden_dim': 64, 'learning_rate': 0.0034189116745472073, 'weight_decay': 0.0005774674638318329, 'dropout': 0.44981397976314164, 'gnn_layers': 1, 'neighbors_spread': '[50,25,10]', 'embedding_dropout': 0.07043910715028259, 'feature_dropout': 0.08562699663637174, 'early_stopping_patience': 25, 'class_weight_power': 1.0, 'pna_aggregation': 'full', 'pna_scaling': 'sampled'}. Best is trial 5 with value: 0.6846471758334782.
+2026-12-22T07:37:37.787313+00:00 [I 2026-12-22 07:37:37,784] Trial 8 finished with value: 0.7431766931234749 and parameters: {'batch_size': 128, 'grad_clip_norm': 0.5599097988928079, 'hidden_dim': 64, 'learning_rate': 0.0016813562050026988, 'weight_decay': 0.0009850040195405673, 'dropout': 0.4384272016987635, 'gnn_layers': 3, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.05289904255615452, 'feature_dropout': 0.06062964269927758, 'early_stopping_patience': 15, 'class_weight_power': 0.75, 'pna_aggregation': 'mean_std', 'pna_scaling': 'identity'}. Best is trial 8 with value: 0.7431766931234749.
+2026-12-22T07:42:21.237848+00:00 [I 2026-12-22 07:42:21,237] Trial 9 finished with value: 0.7003331202079857 and parameters: {'batch_size': 64, 'grad_clip_norm': 4.426296759009838, 'hidden_dim': 64, 'learning_rate': 0.0005929903572554787, 'weight_decay': 0.0003018543259727387, 'dropout': 0.49456711909158413, 'gnn_layers': 3, 'neighbors_spread': '[50,25,10]', 'embedding_dropout': 0.04773867656474926, 'feature_dropout': 0.17488487780065248, 'early_stopping_patience': 25, 'class_weight_power': 1.0, 'pna_aggregation': 'mean_std', 'pna_scaling': 'identity'}. Best is trial 8 with value: 0.7431766931234749.
+2026-12-22T07:43:17.620460+00:00 [I 2026-12-22 07:43:17,620] Trial 10 finished with value: 0.6820108747530778 and parameters: {'batch_size': 64, 'grad_clip_norm': 1.5349799692749433, 'hidden_dim': 64, 'learning_rate': 0.008195717551412207, 'weight_decay': 1.0991555993578299e-06, 'dropout': 0.2966639824772903, 'gnn_layers': 1, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.002954081578906509, 'feature_dropout': 0.007390946289029254, 'early_stopping_patience': 15, 'class_weight_power': 0.5, 'pna_aggregation': 'mean_std', 'pna_scaling': 'sampled'}. Best is trial 8 with value: 0.7431766931234749.
+2026-12-22T07:45:54.579419+00:00 [I 2026-12-22 07:45:54,579] Trial 11 finished with value: 0.6672920285683184 and parameters: {'batch_size': 64, 'grad_clip_norm': 0.9475174546312009, 'hidden_dim': 256, 'learning_rate': 0.0008635462532948159, 'weight_decay': 9.120974083639769e-06, 'dropout': 0.45845496019034526, 'gnn_layers': 3, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.13786168009338937, 'feature_dropout': 0.10294107118705881, 'early_stopping_patience': 25, 'class_weight_power': 0.75, 'pna_aggregation': 'mean_std', 'pna_scaling': 'full'}. Best is trial 8 with value: 0.7431766931234749.
+2026-12-22T07:47:58.015356+00:00 [I 2026-12-22 07:47:58,015] Trial 12 finished with value: 0.6937559184914427 and parameters: {'batch_size': 128, 'grad_clip_norm': 0.920049655017837, 'hidden_dim': 256, 'learning_rate': 0.00027017796624394084, 'weight_decay': 5.252377525015611e-06, 'dropout': 0.4416196049374388, 'gnn_layers': 2, 'neighbors_spread': '[25,10,5]', 'embedding_dropout': 0.0929759993021073, 'feature_dropout': 0.018953908281365586, 'early_stopping_patience': 20, 'class_weight_power': 0.5, 'pna_aggregation': 'mean_std', 'pna_scaling': 'sampled'}. Best is trial 8 with value: 0.7431766931234749.
+2026-12-22T07:56:40.509985+00:00 [I 2026-12-22 07:56:40,509] Trial 13 finished with value: 0.5764357373011286 and parameters: {'batch_size': 64, 'grad_clip_norm': 1.147740515572251, 'hidden_dim': 128, 'learning_rate': 1.2001689695877672e-05, 'weight_decay': 0.009179037407041145, 'dropout': 0.2308223246328851, 'gnn_layers': 2, 'neighbors_spread': '[100,50,10]', 'embedding_dropout': 0.15918738899672963, 'feature_dropout': 0.1913015447234504, 'early_stopping_patience': 20, 'class_weight_power': 0.75, 'pna_aggregation': 'mean_std', 'pna_scaling': 'full'}. Best is trial 8 with value: 0.7431766931234749.
+2026-12-22T07:57:51.771316+00:00 [I 2026-12-22 07:57:51,768] Trial 14 finished with value: 0.6207842815541278 and parameters: {'batch_size': 128, 'grad_clip_norm': 2.6558472421266037, 'hidden_dim': 128, 'learning_rate': 0.00011013979208419118, 'weight_decay': 2.246953960854427e-05, 'dropout': 0.4546569682232068, 'gnn_layers': 3, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.1763266648048073, 'feature_dropout': 0.17645286760084747, 'early_stopping_patience': 25, 'class_weight_power': 0.75, 'pna_aggregation': 'mean_std', 'pna_scaling': 'sampled'}. Best is trial 8 with value: 0.7431766931234749.
+2026-12-22T07:59:20.234177+00:00 [I 2026-12-22 07:59:20,234] Trial 15 finished with value: 0.5951251492105997 and parameters: {'batch_size': 128, 'grad_clip_norm': 0.5037375111195118, 'hidden_dim': 64, 'learning_rate': 0.00013037506789793368, 'weight_decay': 0.09205359672609705, 'dropout': 0.3631841978624739, 'gnn_layers': 1, 'neighbors_spread': '[50,25,10]', 'embedding_dropout': 0.009398014182032101, 'feature_dropout': 0.18711184050021923, 'early_stopping_patience': 20, 'class_weight_power': 0.75, 'pna_aggregation': 'mean_std', 'pna_scaling': 'sampled'}. Best is trial 8 with value: 0.7431766931234749.
+2026-12-22T08:01:42.070332+00:00 [I 2026-12-22 08:01:42,070] Trial 16 finished with value: 0.7098942957758452 and parameters: {'batch_size': 64, 'grad_clip_norm': 2.4205375195473393, 'hidden_dim': 256, 'learning_rate': 0.00804864484584139, 'weight_decay': 0.051638896399542326, 'dropout': 0.3022439009443125, 'gnn_layers': 2, 'neighbors_spread': '[25,10,5]', 'embedding_dropout': 0.0962409723665335, 'feature_dropout': 0.14991869986743173, 'early_stopping_patience': 20, 'class_weight_power': 1.0, 'pna_aggregation': 'mean_std', 'pna_scaling': 'identity'}. Best is trial 8 with value: 0.7431766931234749.
+2026-12-22T08:05:28.622319+00:00 [I 2026-12-22 08:05:28,620] Trial 17 finished with value: 0.6745601983331241 and parameters: {'batch_size': 128, 'grad_clip_norm': 1.9689831293381856, 'hidden_dim': 256, 'learning_rate': 0.0005338297571600115, 'weight_decay': 0.005742650383339324, 'dropout': 0.45194008476466785, 'gnn_layers': 2, 'neighbors_spread': '[50,25,10]', 'embedding_dropout': 0.011729397125156193, 'feature_dropout': 0.11347648458016282, 'early_stopping_patience': 20, 'class_weight_power': 0.75, 'pna_aggregation': 'full', 'pna_scaling': 'sampled'}. Best is trial 8 with value: 0.7431766931234749.
+2026-12-22T08:06:56.290823+00:00 [I 2026-12-22 08:06:56,290] Trial 18 finished with value: 0.5722662759984136 and parameters: {'batch_size': 64, 'grad_clip_norm': 0.6093557449557164, 'hidden_dim': 64, 'learning_rate': 6.931947151736144e-05, 'weight_decay': 0.07488063076286743, 'dropout': 0.43098422839764583, 'gnn_layers': 3, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.09397769890767992, 'feature_dropout': 0.19802832637632015, 'early_stopping_patience': 20, 'class_weight_power': 0.5, 'pna_aggregation': 'mean_std', 'pna_scaling': 'identity'}. Best is trial 8 with value: 0.7431766931234749.
+2026-12-22T08:15:50.809643+00:00 [I 2026-12-22 08:15:50,809] Trial 19 finished with value: 0.6001720453160528 and parameters: {'batch_size': 128, 'grad_clip_norm': 1.0643019728204786, 'hidden_dim': 128, 'learning_rate': 4.522192389107822e-05, 'weight_decay': 1.7244849897497007e-05, 'dropout': 0.34772358849361695, 'gnn_layers': 3, 'neighbors_spread': '[100,50,10]', 'embedding_dropout': 0.1480821906406627, 'feature_dropout': 0.128553693119877, 'early_stopping_patience': 20, 'class_weight_power': 0.75, 'pna_aggregation': 'full', 'pna_scaling': 'identity'}. Best is trial 8 with value: 0.7431766931234749.
+2026-12-22T08:16:00.801289+00:00 [I 2026-12-22 08:16:00,801] Trial 20 pruned. 
+2026-12-22T08:16:41.481058+00:00 [I 2026-12-22 08:16:41,480] Trial 21 pruned. 
+2026-12-22T08:17:21.586312+00:00 [I 2026-12-22 08:17:21,583] Trial 22 pruned. 
+2026-12-22T08:18:28.102548+00:00 [I 2026-12-22 08:18:28,102] Trial 23 pruned. 
+2026-12-22T08:19:08.641628+00:00 [I 2026-12-22 08:19:08,641] Trial 24 pruned. 
+2026-12-22T08:19:08.826270+00:00 PNA: finished 25/25 requested additional trials (complete, pruned, or failed); total finished=25
+2026-12-22T08:19:09.291444+00:00 PNA: selected trial 8, validation macro_f1=0.7431766931234749, test macro_f1=0.6063207031772265; results: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/generated/optuna/PNA
+2026-12-22T08:19:09.310314+00:00 PNA: saved tuned settings to /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/config.yaml
+2026-12-22T08:19:10.606753+00:00 [I 2026-12-22 08:19:10,606] A new study created in RDB with name: GCN
+2026-12-22T08:19:10.632552+00:00 Reading Nedbit and signals features...
+2026-12-22T08:19:10.637889+00:00 Original Nedbit features
+2026-12-22T08:19:10.642467+00:00                    name  class  degree  ...    NetShort      HeatDiff      InfoDiff
+2026-12-22T08:19:10.642488+00:00 0      cg04890607_HMGA2      1     110  ...  383.233300  6.791008e-01  6.147069e-01
+2026-12-22T08:19:10.642493+00:00 1         cg27628340_TG      0     108  ...  323.805700  6.675796e-02  1.280961e-01
+2026-12-22T08:19:10.642497+00:00 2      cg16767590_PCGF3      1      98  ...  396.538200  8.239713e-01  7.637869e-01
+2026-12-22T08:19:10.642500+00:00 3       cg12126990_AFF3      1     119  ...  405.117700  7.897477e-01  6.859261e-01
+2026-12-22T08:19:10.642503+00:00 4       cg24881255_RAX2      0     120  ...  331.411000  9.419130e-02  1.726362e-01
+2026-12-22T08:19:10.642506+00:00 ...                 ...    ...     ...  ...         ...           ...           ...
+2026-12-22T08:19:10.642509+00:00 9821  cg05460130_EIF5A2      0       1  ...    5.267013  2.962073e-09  2.632212e-09
+2026-12-22T08:19:10.642512+00:00 9822     cg04770020_TPO      0       1  ...    3.893009  3.501809e-07  6.829457e-10
+2026-12-22T08:19:10.642515+00:00 9823   cg11782515_KDM4B      0       1  ...    3.845147  3.821185e-07  7.814376e-11
+2026-12-22T08:19:10.642518+00:00 9824   cg10307230_NAT15      0       1  ...    9.182768  9.067592e-05  3.658308e-05
+2026-12-22T08:19:10.642521+00:00 9825   cg01993818_NPAS3      0       1  ...    9.185427  2.667431e-04  4.262448e-05
+2026-12-22T08:19:10.642524+00:00 
+2026-12-22T08:19:10.642528+00:00 [9826 rows x 8 columns]
+2026-12-22T08:19:10.642532+00:00 ['name', 'ring', 'NetRank', 'HeatDiff', 'InfoDiff']
+2026-12-22T08:19:10.650658+00:00 Selected Nedbit features
+2026-12-22T08:19:10.653589+00:00                    name  ring   NetRank      HeatDiff      InfoDiff
+2026-12-22T08:19:10.653608+00:00 0      cg04890607_HMGA2     1  0.261768  6.791008e-01  6.147069e-01
+2026-12-22T08:19:10.653612+00:00 1         cg27628340_TG     2  1.714674  6.675796e-02  1.280961e-01
+2026-12-22T08:19:10.653616+00:00 2      cg16767590_PCGF3     1  0.100137  8.239713e-01  7.637869e-01
+2026-12-22T08:19:10.653619+00:00 3       cg12126990_AFF3     1  0.166382  7.897477e-01  6.859261e-01
+2026-12-22T08:19:10.653622+00:00 4       cg24881255_RAX2     2  1.635015  9.419130e-02  1.726362e-01
+2026-12-22T08:19:10.653625+00:00 ...                 ...   ...       ...           ...           ...
+2026-12-22T08:19:10.653628+00:00 9821  cg05460130_EIF5A2     5  4.999126  2.962073e-09  2.632212e-09
+2026-12-22T08:19:10.653631+00:00 9822     cg04770020_TPO     5  4.936110  3.501809e-07  6.829457e-10
+2026-12-22T08:19:10.653634+00:00 9823   cg11782515_KDM4B     5  4.961234  3.821185e-07  7.814376e-11
+2026-12-22T08:19:10.653637+00:00 9824   cg10307230_NAT15     3  2.865427  9.067592e-05  3.658308e-05
+2026-12-22T08:19:10.653640+00:00 9825   cg01993818_NPAS3     3  2.689219  2.667431e-04  4.262448e-05
+2026-12-22T08:19:10.653643+00:00 
+2026-12-22T08:19:10.653646+00:00 [9826 rows x 5 columns]
+2026-12-22T08:19:11.211319+00:00 DNA Meth features: (9826, 72)
+2026-12-22T08:19:11.211372+00:00 Nebit features: (9826, 5)
+2026-12-22T08:19:11.211822+00:00 Combined features: (9826, 77)
+2026-12-22T08:19:11.212370+00:00 Assigning labels...
+2026-12-22T08:19:11.627237+00:00 nebit_dnam_features_embeddings: (9826, 76)
+2026-12-22T08:19:11.648073+00:00       ring   NetRank      HeatDiff  ...        69        70        71
+2026-12-22T08:19:11.648125+00:00 0        1  0.261768  6.791008e-01  ...  0.433740  0.396249  0.236765
+2026-12-22T08:19:11.648129+00:00 1        2  1.714674  6.675796e-02  ...  0.438647  0.582444  0.329474
+2026-12-22T08:19:11.648133+00:00 2        1  0.100137  8.239713e-01  ...  0.257782  0.136749  0.457380
+2026-12-22T08:19:11.648136+00:00 3        1  0.166382  7.897477e-01  ...  0.118809  0.118410  0.430396
+2026-12-22T08:19:11.648139+00:00 4        2  1.635015  9.419130e-02  ...  0.656686  0.282344  0.399183
+2026-12-22T08:19:11.648142+00:00 ...    ...       ...           ...  ...       ...       ...       ...
+2026-12-22T08:19:11.648145+00:00 9821     5  4.999126  2.962073e-09  ...  0.032150  0.039316  0.053640
+2026-12-22T08:19:11.648148+00:00 9822     5  4.936110  3.501809e-07  ...  0.948540  1.000000  0.959719
+2026-12-22T08:19:11.648151+00:00 9823     5  4.961234  3.821185e-07  ...  0.938494  0.911281  0.965190
+2026-12-22T08:19:11.648154+00:00 9824     3  2.865427  9.067592e-05  ...  0.862511  0.946488  0.908583
+2026-12-22T08:19:11.648157+00:00 9825     3  2.689219  2.667431e-04  ...  0.719681  0.973635  0.855352
+2026-12-22T08:19:11.648160+00:00 
+2026-12-22T08:19:11.648164+00:00 [9826 rows x 76 columns]
+2026-12-22T08:19:11.648603+00:00 Reading out links and genes...
+2026-12-22T08:19:11.731137+00:00 Number of links: 1504612
+2026-12-22T08:19:11.825324+00:00 feature_ids: [0, 1, 2, 3, 4]
+2026-12-22T08:19:11.825379+00:00 last feature_ids: [9816, 9817, 9818, 9819, 9820, 9821, 9822, 9823, 9824, 9825]
+2026-12-22T08:19:11.825385+00:00 feature_names: ['cg07332880_LRTOMT', 'cg15903955_C8orf45', 'cg23369601_NSUN2', 'cg03663746_C7orf13', 'cg03663746_RNF32', 'cg05460130_EIF5A2', 'cg04770020_TPO', 'cg11782515_KDM4B', 'cg10307230_NAT15', 'cg01993818_NPAS3']
+2026-12-22T08:19:11.825390+00:00 labels: [4, 5, 4, 5, 5, 5, 5, 5, 3, 2]
+2026-12-22T08:19:11.825394+00:00  Num features and labels (9826, 9826, 9826, (9826, 76))
+2026-12-22T08:19:11.825397+00:00 Creating data ojbect for GNN...
+2026-12-22T08:19:11.827050+00:00 Final features before normalisation
+2026-12-22T08:19:11.847963+00:00       ring   NetRank      HeatDiff  ...        69        70        71
+2026-12-22T08:19:11.847993+00:00 0        1  0.261768  6.791008e-01  ...  0.433740  0.396249  0.236765
+2026-12-22T08:19:11.847998+00:00 1        2  1.714674  6.675796e-02  ...  0.438647  0.582444  0.329474
+2026-12-22T08:19:11.848001+00:00 2        1  0.100137  8.239713e-01  ...  0.257782  0.136749  0.457380
+2026-12-22T08:19:11.848004+00:00 3        1  0.166382  7.897477e-01  ...  0.118809  0.118410  0.430396
+2026-12-22T08:19:11.848007+00:00 4        2  1.635015  9.419130e-02  ...  0.656686  0.282344  0.399183
+2026-12-22T08:19:11.848010+00:00 ...    ...       ...           ...  ...       ...       ...       ...
+2026-12-22T08:19:11.848014+00:00 9821     5  4.999126  2.962073e-09  ...  0.032150  0.039316  0.053640
+2026-12-22T08:19:11.848017+00:00 9822     5  4.936110  3.501809e-07  ...  0.948540  1.000000  0.959719
+2026-12-22T08:19:11.848020+00:00 9823     5  4.961234  3.821185e-07  ...  0.938494  0.911281  0.965190
+2026-12-22T08:19:11.848023+00:00 9824     3  2.865427  9.067592e-05  ...  0.862511  0.946488  0.908583
+2026-12-22T08:19:11.848026+00:00 9825     3  2.689219  2.667431e-04  ...  0.719681  0.973635  0.855352
+2026-12-22T08:19:11.848029+00:00 
+2026-12-22T08:19:11.848032+00:00 [9826 rows x 76 columns]
+2026-12-22T08:19:11.853302+00:00 Number of nodes: 9826
+2026-12-22T08:19:12.199334+00:00 Is Graph undirected: True
+2026-12-22T08:19:12.199387+00:00 edge_index.shape: torch.Size([2, 3009224])
+2026-12-22T08:19:13.101213+00:00 Split masks: train=6980, val=1431, test=1415
+2026-12-22T08:19:13.568655+00:00 GCN: requesting 25 additional trials; previous finished trials=0; timeout=None; results: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/generated/optuna/GCN
+2026-12-22T08:19:31.302631+00:00 [I 2026-12-22 08:19:31,302] Trial 0 finished with value: 0.6735177067525961 and parameters: {'batch_size': 512, 'grad_clip_norm': 2.7267140901820817, 'hidden_dim': 128, 'learning_rate': 0.0006161129090006808, 'weight_decay': 2.8768728917867453e-06, 'dropout': 0.31066761897482187, 'gnn_layers': 2, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.1768203693904547, 'feature_dropout': 0.00998655188310933}. Best is trial 0 with value: 0.6735177067525961.
+2026-12-22T08:19:46.396865+00:00 [I 2026-12-22 08:19:46,396] Trial 1 finished with value: 0.6763842368188322 and parameters: {'batch_size': 256, 'grad_clip_norm': 3.994766455940514, 'hidden_dim': 128, 'learning_rate': 0.0013431105256948071, 'weight_decay': 6.355070693513692e-06, 'dropout': 0.7296990912806374, 'gnn_layers': 1, 'neighbors_spread': '[10]', 'embedding_dropout': 0.013518723867429227, 'feature_dropout': 0.04771522526478236}. Best is trial 1 with value: 0.6763842368188322.
+2026-12-22T08:20:20.949892+00:00 [I 2026-12-22 08:20:20,949] Trial 2 finished with value: 0.6667273324823119 and parameters: {'batch_size': 128, 'grad_clip_norm': 1.559559220306637, 'hidden_dim': 256, 'learning_rate': 0.0003187166581856164, 'weight_decay': 9.780526505927993e-05, 'dropout': 0.6551147851851575, 'gnn_layers': 3, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.13713590084405378, 'feature_dropout': 0.0013856960889734316}. Best is trial 1 with value: 0.6763842368188322.
+2026-12-22T08:22:52.012189+00:00 [I 2026-12-22 08:22:52,012] Trial 3 finished with value: 0.4128448980529966 and parameters: {'batch_size': 256, 'grad_clip_norm': 4.788738091012142, 'hidden_dim': 32, 'learning_rate': 1.1091746422084287e-05, 'weight_decay': 3.0349359719249664e-06, 'dropout': 0.7058113079933546, 'gnn_layers': 2, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.08121082437820444, 'feature_dropout': 0.02596355669363304}. Best is trial 1 with value: 0.6763842368188322.
+2026-12-22T08:23:46.407322+00:00 [I 2026-12-22 08:23:46,404] Trial 4 finished with value: 0.7021809181323386 and parameters: {'batch_size': 64, 'grad_clip_norm': 0.9798165079139514, 'hidden_dim': 128, 'learning_rate': 0.002134166846584642, 'weight_decay': 2.74882902300086e-05, 'dropout': 0.18928309060684426, 'gnn_layers': 2, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.012799062422073558, 'feature_dropout': 0.045277370863439616}. Best is trial 4 with value: 0.7021809181323386.
+2026-12-22T08:24:02.092567+00:00 [I 2026-12-22 08:24:02,092] Trial 5 finished with value: 0.5853852344500579 and parameters: {'batch_size': 512, 'grad_clip_norm': 3.2668981389799554, 'hidden_dim': 128, 'learning_rate': 0.0009279873582322641, 'weight_decay': 2.832573548049778e-05, 'dropout': 0.349530473758494, 'gnn_layers': 1, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.18954951210302615, 'feature_dropout': 0.1915124808415419}. Best is trial 4 with value: 0.7021809181323386.
+2026-12-22T08:24:44.115416+00:00 [I 2026-12-22 08:24:44,114] Trial 6 finished with value: 0.5153856273896545 and parameters: {'batch_size': 256, 'grad_clip_norm': 1.700452367982442, 'hidden_dim': 32, 'learning_rate': 7.085975504942367e-05, 'weight_decay': 0.0032852034481357104, 'dropout': 0.22841814686579545, 'gnn_layers': 3, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.15487177024212576, 'feature_dropout': 0.1482375760763972}. Best is trial 4 with value: 0.7021809181323386.
+2026-12-22T08:25:28.573141+00:00 [I 2026-12-22 08:25:28,572] Trial 7 finished with value: 0.7165537165473668 and parameters: {'batch_size': 128, 'grad_clip_norm': 1.578782854617234, 'hidden_dim': 64, 'learning_rate': 0.007181752327899752, 'weight_decay': 0.021601136441297318, 'dropout': 0.1853871783936921, 'gnn_layers': 2, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.002053750239012575, 'feature_dropout': 0.1016700756694917}. Best is trial 7 with value: 0.7165537165473668.
+2026-12-22T08:26:24.515333+00:00 [I 2026-12-22 08:26:24,514] Trial 8 finished with value: 0.5072877320351953 and parameters: {'batch_size': 512, 'grad_clip_norm': 0.5129404331805779, 'hidden_dim': 256, 'learning_rate': 1.0617737359449606e-05, 'weight_decay': 5.023479777734325e-06, 'dropout': 0.19225703566536298, 'gnn_layers': 2, 'neighbors_spread': '[10]', 'embedding_dropout': 0.11070620232677227, 'feature_dropout': 0.1377051479750536}. Best is trial 7 with value: 0.7165537165473668.
+2026-12-22T08:26:56.879163+00:00 [I 2026-12-22 08:26:56,878] Trial 9 finished with value: 0.6725013826584045 and parameters: {'batch_size': 128, 'grad_clip_norm': 1.2240537399172666, 'hidden_dim': 64, 'learning_rate': 0.005693168721704678, 'weight_decay': 8.8644717976673e-06, 'dropout': 0.21304086962342025, 'gnn_layers': 1, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.21511934317259845, 'feature_dropout': 0.033486855491933885}. Best is trial 7 with value: 0.7165537165473668.
+2026-12-22T08:27:10.188084+00:00 [I 2026-12-22 08:27:10,187] Trial 10 finished with value: 0.5411606262478582 and parameters: {'batch_size': 512, 'grad_clip_norm': 0.5533438453112753, 'hidden_dim': 128, 'learning_rate': 0.00011391649321487387, 'weight_decay': 0.0001382531120309927, 'dropout': 0.7500459657608421, 'gnn_layers': 1, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.05108412879510318, 'feature_dropout': 0.03964702253701633}. Best is trial 7 with value: 0.7165537165473668.
+2026-12-22T08:28:57.324336+00:00 [I 2026-12-22 08:28:57,323] Trial 11 finished with value: 0.6146657787516785 and parameters: {'batch_size': 64, 'grad_clip_norm': 0.5599097988928079, 'hidden_dim': 32, 'learning_rate': 0.0006252631031174439, 'weight_decay': 0.016995737752996662, 'dropout': 0.7720926633748493, 'gnn_layers': 3, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.07934856383423178, 'feature_dropout': 0.06062964269927758}. Best is trial 7 with value: 0.7165537165473668.
+2026-12-22T08:29:29.146533+00:00 [I 2026-12-22 08:29:29,146] Trial 12 finished with value: 0.5787926534360565 and parameters: {'batch_size': 256, 'grad_clip_norm': 0.8027105976968062, 'hidden_dim': 32, 'learning_rate': 0.001422820555763272, 'weight_decay': 0.0006666795488306623, 'dropout': 0.8523634709727982, 'gnn_layers': 3, 'neighbors_spread': '[10]', 'embedding_dropout': 0.1487878442549925, 'feature_dropout': 0.19728355954579208}. Best is trial 7 with value: 0.7165537165473668.
+2026-12-22T08:29:53.180317+00:00 [I 2026-12-22 08:29:53,175] Trial 13 finished with value: 0.6331477968602208 and parameters: {'batch_size': 512, 'grad_clip_norm': 0.8708276558221149, 'hidden_dim': 64, 'learning_rate': 0.0008188709803163982, 'weight_decay': 0.00827713360768527, 'dropout': 0.6880484813467876, 'gnn_layers': 3, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.15536640819362948, 'feature_dropout': 0.027095896072633255}. Best is trial 7 with value: 0.7165537165473668.
+2026-12-22T08:30:14.217024+00:00 [I 2026-12-22 08:30:14,216] Trial 14 finished with value: 0.676293472089782 and parameters: {'batch_size': 128, 'grad_clip_norm': 4.679135968535111, 'hidden_dim': 256, 'learning_rate': 0.000798537887277191, 'weight_decay': 0.0017440918732909482, 'dropout': 0.7608516855963207, 'gnn_layers': 1, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.22147842142277652, 'feature_dropout': 0.052170130528101134}. Best is trial 7 with value: 0.7165537165473668.
+2026-12-22T08:30:35.201442+00:00 [I 2026-12-22 08:30:35,200] Trial 15 finished with value: 0.5600065228234751 and parameters: {'batch_size': 512, 'grad_clip_norm': 0.6386970509799108, 'hidden_dim': 32, 'learning_rate': 0.00012251082454336717, 'weight_decay': 0.0010606799020281873, 'dropout': 0.5808856812668396, 'gnn_layers': 1, 'neighbors_spread': '[10]', 'embedding_dropout': 0.05408217726159152, 'feature_dropout': 0.036546935642806665}. Best is trial 7 with value: 0.7165537165473668.
+2026-12-22T08:30:53.674728+00:00 [I 2026-12-22 08:30:53,674] Trial 16 finished with value: 0.6063841656895181 and parameters: {'batch_size': 512, 'grad_clip_norm': 2.0223446387578243, 'hidden_dim': 32, 'learning_rate': 0.0022195435282188624, 'weight_decay': 6.219219692898609e-06, 'dropout': 0.5608731205629144, 'gnn_layers': 1, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.10684420144268815, 'feature_dropout': 0.16302454955167672}. Best is trial 7 with value: 0.7165537165473668.
+2026-12-22T08:32:05.603915+00:00 [I 2026-12-22 08:32:05,603] Trial 17 finished with value: 0.4716749249044231 and parameters: {'batch_size': 256, 'grad_clip_norm': 0.9734388805049273, 'hidden_dim': 32, 'learning_rate': 1.924458828068595e-05, 'weight_decay': 0.0005027939865436432, 'dropout': 0.4352956319884321, 'gnn_layers': 1, 'neighbors_spread': '[10]', 'embedding_dropout': 0.2269096743257645, 'feature_dropout': 0.15358674230181152}. Best is trial 7 with value: 0.7165537165473668.
+2026-12-22T08:34:48.820494+00:00 [I 2026-12-22 08:34:48,820] Trial 18 finished with value: 0.4524616363099211 and parameters: {'batch_size': 128, 'grad_clip_norm': 0.9725419802524468, 'hidden_dim': 32, 'learning_rate': 9.575631721046747e-05, 'weight_decay': 0.001029881215853857, 'dropout': 0.8166142079670026, 'gnn_layers': 3, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.28695231708517555, 'feature_dropout': 0.0673343748741888}. Best is trial 7 with value: 0.7165537165473668.
+2026-12-22T08:36:06.650051+00:00 [I 2026-12-22 08:36:06,649] Trial 19 finished with value: 0.5961067815837693 and parameters: {'batch_size': 128, 'grad_clip_norm': 0.9433200960018631, 'hidden_dim': 32, 'learning_rate': 0.0005031428329748304, 'weight_decay': 0.00422829653827267, 'dropout': 0.7577574227739106, 'gnn_layers': 3, 'neighbors_spread': '[10]', 'embedding_dropout': 0.2659927261674051, 'feature_dropout': 0.1874401366259167}. Best is trial 7 with value: 0.7165537165473668.
+2026-12-22T08:36:46.553724+00:00 [I 2026-12-22 08:36:46,553] Trial 20 finished with value: 0.6979171491326024 and parameters: {'batch_size': 128, 'grad_clip_norm': 2.2505976967332066, 'hidden_dim': 64, 'learning_rate': 0.0026267797727783327, 'weight_decay': 0.0012673073109655646, 'dropout': 0.20118918500454686, 'gnn_layers': 2, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.05952317405857439, 'feature_dropout': 0.11464995946146467}. Best is trial 7 with value: 0.7165537165473668.
+2026-12-22T08:37:57.163461+00:00 [I 2026-12-22 08:37:57,163] Trial 21 finished with value: 0.7162502303534801 and parameters: {'batch_size': 128, 'grad_clip_norm': 1.5238886950851789, 'hidden_dim': 64, 'learning_rate': 0.008946476569831286, 'weight_decay': 0.0005979795830117718, 'dropout': 0.36069424684351403, 'gnn_layers': 2, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.047740741197901955, 'feature_dropout': 0.12234049003699272}. Best is trial 7 with value: 0.7165537165473668.
+2026-12-22T08:38:31.823126+00:00 [I 2026-12-22 08:38:31,822] Trial 22 finished with value: 0.6886733515240386 and parameters: {'batch_size': 128, 'grad_clip_norm': 1.8028298041280277, 'hidden_dim': 64, 'learning_rate': 0.0035952545940069257, 'weight_decay': 0.004415686283909146, 'dropout': 0.42872467058635266, 'gnn_layers': 2, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.03837541795543903, 'feature_dropout': 0.16800963004744168}. Best is trial 7 with value: 0.7165537165473668.
+2026-12-22T08:40:08.922623+00:00 [I 2026-12-22 08:40:08,922] Trial 23 finished with value: 0.7153491750906993 and parameters: {'batch_size': 128, 'grad_clip_norm': 1.330534854213013, 'hidden_dim': 64, 'learning_rate': 0.0038924120603428336, 'weight_decay': 0.01426697795798271, 'dropout': 0.37484382188799886, 'gnn_layers': 3, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.062436760998525534, 'feature_dropout': 0.10104768990405698}. Best is trial 7 with value: 0.7165537165473668.
+2026-12-22T08:41:04.598316+00:00 [I 2026-12-22 08:41:04,596] Trial 24 finished with value: 0.7113041970143114 and parameters: {'batch_size': 128, 'grad_clip_norm': 0.9225198894096146, 'hidden_dim': 64, 'learning_rate': 0.008079756202369254, 'weight_decay': 0.0026088973046115103, 'dropout': 0.1220739085081414, 'gnn_layers': 3, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.0075997801759548345, 'feature_dropout': 0.12227291138699609}. Best is trial 7 with value: 0.7165537165473668.
+2026-12-22T08:41:04.761316+00:00 GCN: finished 25/25 requested additional trials (complete, pruned, or failed); total finished=25
+2026-12-22T08:41:05.182322+00:00 GCN: selected trial 7, validation macro_f1=0.7165537165473668, test macro_f1=0.6224615379157673; results: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/generated/optuna/GCN
+2026-12-22T08:41:05.199153+00:00 GCN: saved tuned settings to /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/config.yaml
+2026-12-22T08:41:06.772410+00:00 [I 2026-12-22 08:41:06,772] A new study created in RDB with name: GraphSAGE
+2026-12-22T08:41:06.912028+00:00 Reading Nedbit and signals features...
+2026-12-22T08:41:06.917691+00:00 Original Nedbit features
+2026-12-22T08:41:06.922092+00:00                    name  class  degree  ...    NetShort      HeatDiff      InfoDiff
+2026-12-22T08:41:06.922112+00:00 0      cg04890607_HMGA2      1     110  ...  383.233300  6.791008e-01  6.147069e-01
+2026-12-22T08:41:06.922116+00:00 1         cg27628340_TG      0     108  ...  323.805700  6.675796e-02  1.280961e-01
+2026-12-22T08:41:06.922120+00:00 2      cg16767590_PCGF3      1      98  ...  396.538200  8.239713e-01  7.637869e-01
+2026-12-22T08:41:06.922123+00:00 3       cg12126990_AFF3      1     119  ...  405.117700  7.897477e-01  6.859261e-01
+2026-12-22T08:41:06.922126+00:00 4       cg24881255_RAX2      0     120  ...  331.411000  9.419130e-02  1.726362e-01
+2026-12-22T08:41:06.922129+00:00 ...                 ...    ...     ...  ...         ...           ...           ...
+2026-12-22T08:41:06.922132+00:00 9821  cg05460130_EIF5A2      0       1  ...    5.267013  2.962073e-09  2.632212e-09
+2026-12-22T08:41:06.922135+00:00 9822     cg04770020_TPO      0       1  ...    3.893009  3.501809e-07  6.829457e-10
+2026-12-22T08:41:06.922138+00:00 9823   cg11782515_KDM4B      0       1  ...    3.845147  3.821185e-07  7.814376e-11
+2026-12-22T08:41:06.922141+00:00 9824   cg10307230_NAT15      0       1  ...    9.182768  9.067592e-05  3.658308e-05
+2026-12-22T08:41:06.922144+00:00 9825   cg01993818_NPAS3      0       1  ...    9.185427  2.667431e-04  4.262448e-05
+2026-12-22T08:41:06.922147+00:00 
+2026-12-22T08:41:06.922151+00:00 [9826 rows x 8 columns]
+2026-12-22T08:41:06.922156+00:00 ['name', 'ring', 'NetRank', 'HeatDiff', 'InfoDiff']
+2026-12-22T08:41:06.930457+00:00 Selected Nedbit features
+2026-12-22T08:41:06.933326+00:00                    name  ring   NetRank      HeatDiff      InfoDiff
+2026-12-22T08:41:06.933337+00:00 0      cg04890607_HMGA2     1  0.261768  6.791008e-01  6.147069e-01
+2026-12-22T08:41:06.933341+00:00 1         cg27628340_TG     2  1.714674  6.675796e-02  1.280961e-01
+2026-12-22T08:41:06.933344+00:00 2      cg16767590_PCGF3     1  0.100137  8.239713e-01  7.637869e-01
+2026-12-22T08:41:06.933348+00:00 3       cg12126990_AFF3     1  0.166382  7.897477e-01  6.859261e-01
+2026-12-22T08:41:06.933351+00:00 4       cg24881255_RAX2     2  1.635015  9.419130e-02  1.726362e-01
+2026-12-22T08:41:06.933354+00:00 ...                 ...   ...       ...           ...           ...
+2026-12-22T08:41:06.933357+00:00 9821  cg05460130_EIF5A2     5  4.999126  2.962073e-09  2.632212e-09
+2026-12-22T08:41:06.933360+00:00 9822     cg04770020_TPO     5  4.936110  3.501809e-07  6.829457e-10
+2026-12-22T08:41:06.933363+00:00 9823   cg11782515_KDM4B     5  4.961234  3.821185e-07  7.814376e-11
+2026-12-22T08:41:06.933366+00:00 9824   cg10307230_NAT15     3  2.865427  9.067592e-05  3.658308e-05
+2026-12-22T08:41:06.933369+00:00 9825   cg01993818_NPAS3     3  2.689219  2.667431e-04  4.262448e-05
+2026-12-22T08:41:06.933372+00:00 
+2026-12-22T08:41:06.933375+00:00 [9826 rows x 5 columns]
+2026-12-22T08:41:07.480319+00:00 DNA Meth features: (9826, 72)
+2026-12-22T08:41:07.480374+00:00 Nebit features: (9826, 5)
+2026-12-22T08:41:07.480379+00:00 Combined features: (9826, 77)
+2026-12-22T08:41:07.480384+00:00 Assigning labels...
+2026-12-22T08:41:07.900317+00:00 nebit_dnam_features_embeddings: (9826, 76)
+2026-12-22T08:41:07.920585+00:00       ring   NetRank      HeatDiff  ...        69        70        71
+2026-12-22T08:41:07.920634+00:00 0        1  0.261768  6.791008e-01  ...  0.433740  0.396249  0.236765
+2026-12-22T08:41:07.920639+00:00 1        2  1.714674  6.675796e-02  ...  0.438647  0.582444  0.329474
+2026-12-22T08:41:07.920643+00:00 2        1  0.100137  8.239713e-01  ...  0.257782  0.136749  0.457380
+2026-12-22T08:41:07.920646+00:00 3        1  0.166382  7.897477e-01  ...  0.118809  0.118410  0.430396
+2026-12-22T08:41:07.920649+00:00 4        2  1.635015  9.419130e-02  ...  0.656686  0.282344  0.399183
+2026-12-22T08:41:07.920652+00:00 ...    ...       ...           ...  ...       ...       ...       ...
+2026-12-22T08:41:07.920655+00:00 9821     5  4.999126  2.962073e-09  ...  0.032150  0.039316  0.053640
+2026-12-22T08:41:07.920658+00:00 9822     5  4.936110  3.501809e-07  ...  0.948540  1.000000  0.959719
+2026-12-22T08:41:07.920661+00:00 9823     5  4.961234  3.821185e-07  ...  0.938494  0.911281  0.965190
+2026-12-22T08:41:07.920664+00:00 9824     3  2.865427  9.067592e-05  ...  0.862511  0.946488  0.908583
+2026-12-22T08:41:07.920667+00:00 9825     3  2.689219  2.667431e-04  ...  0.719681  0.973635  0.855352
+2026-12-22T08:41:07.920670+00:00 
+2026-12-22T08:41:07.920674+00:00 [9826 rows x 76 columns]
+2026-12-22T08:41:07.921198+00:00 Reading out links and genes...
+2026-12-22T08:41:08.010332+00:00 Number of links: 1504612
+2026-12-22T08:41:08.106317+00:00 feature_ids: [0, 1, 2, 3, 4]
+2026-12-22T08:41:08.106373+00:00 last feature_ids: [9816, 9817, 9818, 9819, 9820, 9821, 9822, 9823, 9824, 9825]
+2026-12-22T08:41:08.106380+00:00 feature_names: ['cg07332880_LRTOMT', 'cg15903955_C8orf45', 'cg23369601_NSUN2', 'cg03663746_C7orf13', 'cg03663746_RNF32', 'cg05460130_EIF5A2', 'cg04770020_TPO', 'cg11782515_KDM4B', 'cg10307230_NAT15', 'cg01993818_NPAS3']
+2026-12-22T08:41:08.106384+00:00 labels: [4, 5, 4, 5, 5, 5, 5, 5, 3, 2]
+2026-12-22T08:41:08.106388+00:00  Num features and labels (9826, 9826, 9826, (9826, 76))
+2026-12-22T08:41:08.106391+00:00 Creating data ojbect for GNN...
+2026-12-22T08:41:08.108460+00:00 Final features before normalisation
+2026-12-22T08:41:08.129143+00:00       ring   NetRank      HeatDiff  ...        69        70        71
+2026-12-22T08:41:08.129163+00:00 0        1  0.261768  6.791008e-01  ...  0.433740  0.396249  0.236765
+2026-12-22T08:41:08.129166+00:00 1        2  1.714674  6.675796e-02  ...  0.438647  0.582444  0.329474
+2026-12-22T08:41:08.129170+00:00 2        1  0.100137  8.239713e-01  ...  0.257782  0.136749  0.457380
+2026-12-22T08:41:08.129173+00:00 3        1  0.166382  7.897477e-01  ...  0.118809  0.118410  0.430396
+2026-12-22T08:41:08.129176+00:00 4        2  1.635015  9.419130e-02  ...  0.656686  0.282344  0.399183
+2026-12-22T08:41:08.129179+00:00 ...    ...       ...           ...  ...       ...       ...       ...
+2026-12-22T08:41:08.129182+00:00 9821     5  4.999126  2.962073e-09  ...  0.032150  0.039316  0.053640
+2026-12-22T08:41:08.129185+00:00 9822     5  4.936110  3.501809e-07  ...  0.948540  1.000000  0.959719
+2026-12-22T08:41:08.129188+00:00 9823     5  4.961234  3.821185e-07  ...  0.938494  0.911281  0.965190
+2026-12-22T08:41:08.129191+00:00 9824     3  2.865427  9.067592e-05  ...  0.862511  0.946488  0.908583
+2026-12-22T08:41:08.129194+00:00 9825     3  2.689219  2.667431e-04  ...  0.719681  0.973635  0.855352
+2026-12-22T08:41:08.129197+00:00 
+2026-12-22T08:41:08.129200+00:00 [9826 rows x 76 columns]
+2026-12-22T08:41:08.131394+00:00 Number of nodes: 9826
+2026-12-22T08:41:08.445410+00:00 Is Graph undirected: True
+2026-12-22T08:41:08.445471+00:00 edge_index.shape: torch.Size([2, 3009224])
+2026-12-22T08:41:09.367319+00:00 Split masks: train=6980, val=1431, test=1415
+2026-12-22T08:41:09.856536+00:00 GraphSAGE: requesting 25 additional trials; previous finished trials=0; timeout=None; results: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/generated/optuna/GraphSAGE
+2026-12-22T08:41:23.697324+00:00 [I 2026-12-22 08:41:23,695] Trial 0 finished with value: 0.6964833995559429 and parameters: {'batch_size': 512, 'grad_clip_norm': 2.7267140901820817, 'hidden_dim': 128, 'learning_rate': 0.0006161129090006808, 'weight_decay': 2.8768728917867453e-06, 'dropout': 0.31066761897482187, 'gnn_layers': 2, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.1768203693904547, 'feature_dropout': 0.00998655188310933}. Best is trial 0 with value: 0.6964833995559429.
+2026-12-22T08:41:40.257379+00:00 [I 2026-12-22 08:41:40,257] Trial 1 finished with value: 0.6921128198923473 and parameters: {'batch_size': 256, 'grad_clip_norm': 3.994766455940514, 'hidden_dim': 128, 'learning_rate': 0.0013431105256948071, 'weight_decay': 6.355070693513692e-06, 'dropout': 0.7296990912806374, 'gnn_layers': 1, 'neighbors_spread': '[10]', 'embedding_dropout': 0.013518723867429227, 'feature_dropout': 0.04771522526478236}. Best is trial 0 with value: 0.6964833995559429.
+2026-12-22T08:42:11.008418+00:00 [I 2026-12-22 08:42:11,007] Trial 2 finished with value: 0.7055567362591477 and parameters: {'batch_size': 128, 'grad_clip_norm': 1.559559220306637, 'hidden_dim': 256, 'learning_rate': 0.0003187166581856164, 'weight_decay': 9.780526505927993e-05, 'dropout': 0.6551147851851575, 'gnn_layers': 3, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.13713590084405378, 'feature_dropout': 0.0013856960889734316}. Best is trial 2 with value: 0.7055567362591477.
+2026-12-22T08:42:18.646319+00:00 [I 2026-12-22 08:42:18,643] Trial 3 finished with value: 0.16756312189101458 and parameters: {'batch_size': 256, 'grad_clip_norm': 4.788738091012142, 'hidden_dim': 32, 'learning_rate': 1.1091746422084287e-05, 'weight_decay': 3.0349359719249664e-06, 'dropout': 0.7058113079933546, 'gnn_layers': 2, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.08121082437820444, 'feature_dropout': 0.02596355669363304}. Best is trial 2 with value: 0.7055567362591477.
+2026-12-22T08:42:48.874032+00:00 [I 2026-12-22 08:42:48,873] Trial 4 finished with value: 0.7204588628955934 and parameters: {'batch_size': 64, 'grad_clip_norm': 0.9798165079139514, 'hidden_dim': 128, 'learning_rate': 0.002134166846584642, 'weight_decay': 2.74882902300086e-05, 'dropout': 0.18928309060684426, 'gnn_layers': 2, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.012799062422073558, 'feature_dropout': 0.045277370863439616}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:42:55.346399+00:00 [I 2026-12-22 08:42:55,346] Trial 5 finished with value: 0.5759365604248321 and parameters: {'batch_size': 512, 'grad_clip_norm': 3.2668981389799554, 'hidden_dim': 128, 'learning_rate': 0.0009279873582322641, 'weight_decay': 2.832573548049778e-05, 'dropout': 0.349530473758494, 'gnn_layers': 1, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.18954951210302615, 'feature_dropout': 0.1915124808415419}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:43:23.046314+00:00 [I 2026-12-22 08:43:23,044] Trial 6 finished with value: 0.556899465504531 and parameters: {'batch_size': 256, 'grad_clip_norm': 1.700452367982442, 'hidden_dim': 32, 'learning_rate': 7.085975504942367e-05, 'weight_decay': 0.0032852034481357104, 'dropout': 0.22841814686579545, 'gnn_layers': 3, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.15487177024212576, 'feature_dropout': 0.1482375760763972}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:43:36.854316+00:00 [I 2026-12-22 08:43:36,852] Trial 7 finished with value: 0.6903005576366399 and parameters: {'batch_size': 128, 'grad_clip_norm': 1.578782854617234, 'hidden_dim': 64, 'learning_rate': 0.007181752327899752, 'weight_decay': 0.021601136441297318, 'dropout': 0.1853871783936921, 'gnn_layers': 2, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.002053750239012575, 'feature_dropout': 0.1016700756694917}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:44:05.218326+00:00 [I 2026-12-22 08:44:05,218] Trial 8 finished with value: 0.5320872392147229 and parameters: {'batch_size': 512, 'grad_clip_norm': 0.5129404331805779, 'hidden_dim': 256, 'learning_rate': 1.0617737359449606e-05, 'weight_decay': 5.023479777734325e-06, 'dropout': 0.19225703566536298, 'gnn_layers': 2, 'neighbors_spread': '[10]', 'embedding_dropout': 0.11070620232677227, 'feature_dropout': 0.1377051479750536}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:44:13.428386+00:00 [I 2026-12-22 08:44:13,428] Trial 9 finished with value: 0.6958332100577082 and parameters: {'batch_size': 128, 'grad_clip_norm': 1.2240537399172666, 'hidden_dim': 64, 'learning_rate': 0.005693168721704678, 'weight_decay': 8.8644717976673e-06, 'dropout': 0.21304086962342025, 'gnn_layers': 1, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.21511934317259845, 'feature_dropout': 0.033486855491933885}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:44:30.979313+00:00 [I 2026-12-22 08:44:30,977] Trial 10 finished with value: 0.5790422471545961 and parameters: {'batch_size': 512, 'grad_clip_norm': 0.5533438453112753, 'hidden_dim': 128, 'learning_rate': 0.00011391649321487387, 'weight_decay': 0.0001382531120309927, 'dropout': 0.7500459657608421, 'gnn_layers': 1, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.05108412879510318, 'feature_dropout': 0.03964702253701633}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:45:08.613255+00:00 [I 2026-12-22 08:45:08,613] Trial 11 finished with value: 0.6211126654164061 and parameters: {'batch_size': 64, 'grad_clip_norm': 0.5599097988928079, 'hidden_dim': 32, 'learning_rate': 0.0006252631031174439, 'weight_decay': 0.016995737752996662, 'dropout': 0.7720926633748493, 'gnn_layers': 3, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.07934856383423178, 'feature_dropout': 0.06062964269927758}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:45:33.010392+00:00 [I 2026-12-22 08:45:33,010] Trial 12 finished with value: 0.5992952703997637 and parameters: {'batch_size': 256, 'grad_clip_norm': 0.8027105976968062, 'hidden_dim': 32, 'learning_rate': 0.001422820555763272, 'weight_decay': 0.0006666795488306623, 'dropout': 0.8523634709727982, 'gnn_layers': 3, 'neighbors_spread': '[10]', 'embedding_dropout': 0.1487878442549925, 'feature_dropout': 0.19728355954579208}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:45:51.396312+00:00 [I 2026-12-22 08:45:51,394] Trial 13 finished with value: 0.6851579497056093 and parameters: {'batch_size': 512, 'grad_clip_norm': 0.8708276558221149, 'hidden_dim': 64, 'learning_rate': 0.0008188709803163982, 'weight_decay': 0.00827713360768527, 'dropout': 0.6880484813467876, 'gnn_layers': 3, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.15536640819362948, 'feature_dropout': 0.027095896072633255}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:46:22.287438+00:00 [I 2026-12-22 08:46:22,287] Trial 14 finished with value: 0.6891079982561799 and parameters: {'batch_size': 128, 'grad_clip_norm': 4.679135968535111, 'hidden_dim': 256, 'learning_rate': 0.000798537887277191, 'weight_decay': 0.0017440918732909482, 'dropout': 0.7608516855963207, 'gnn_layers': 1, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.22147842142277652, 'feature_dropout': 0.052170130528101134}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:46:42.176311+00:00 [I 2026-12-22 08:46:42,174] Trial 15 finished with value: 0.544001368216291 and parameters: {'batch_size': 512, 'grad_clip_norm': 0.6386970509799108, 'hidden_dim': 32, 'learning_rate': 0.00012251082454336717, 'weight_decay': 0.0010606799020281873, 'dropout': 0.5808856812668396, 'gnn_layers': 1, 'neighbors_spread': '[10]', 'embedding_dropout': 0.05408217726159152, 'feature_dropout': 0.036546935642806665}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:46:48.208091+00:00 [I 2026-12-22 08:46:48,207] Trial 16 finished with value: 0.5619597314029128 and parameters: {'batch_size': 512, 'grad_clip_norm': 2.0223446387578243, 'hidden_dim': 32, 'learning_rate': 0.0022195435282188624, 'weight_decay': 6.219219692898609e-06, 'dropout': 0.5608731205629144, 'gnn_layers': 1, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.10684420144268815, 'feature_dropout': 0.16302454955167672}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:46:53.783722+00:00 [I 2026-12-22 08:46:53,783] Trial 17 finished with value: 0.20469557291019685 and parameters: {'batch_size': 256, 'grad_clip_norm': 0.9734388805049273, 'hidden_dim': 32, 'learning_rate': 1.924458828068595e-05, 'weight_decay': 0.0005027939865436432, 'dropout': 0.4352956319884321, 'gnn_layers': 1, 'neighbors_spread': '[10]', 'embedding_dropout': 0.2269096743257645, 'feature_dropout': 0.15358674230181152}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:48:13.771561+00:00 [I 2026-12-22 08:48:13,771] Trial 18 finished with value: 0.5428637256496667 and parameters: {'batch_size': 128, 'grad_clip_norm': 0.9725419802524468, 'hidden_dim': 32, 'learning_rate': 9.575631721046747e-05, 'weight_decay': 0.001029881215853857, 'dropout': 0.8166142079670026, 'gnn_layers': 3, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.28695231708517555, 'feature_dropout': 0.0673343748741888}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:48:48.787431+00:00 [I 2026-12-22 08:48:48,787] Trial 19 finished with value: 0.5686916841362833 and parameters: {'batch_size': 128, 'grad_clip_norm': 0.9433200960018631, 'hidden_dim': 32, 'learning_rate': 0.0005031428329748304, 'weight_decay': 0.00422829653827267, 'dropout': 0.7577574227739106, 'gnn_layers': 3, 'neighbors_spread': '[10]', 'embedding_dropout': 0.2659927261674051, 'feature_dropout': 0.1874401366259167}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:49:18.657698+00:00 [I 2026-12-22 08:49:18,657] Trial 20 finished with value: 0.7012170862534223 and parameters: {'batch_size': 64, 'grad_clip_norm': 0.8125293648885337, 'hidden_dim': 128, 'learning_rate': 0.0018049224742683204, 'weight_decay': 1.4072420628408716e-05, 'dropout': 0.4215650123681096, 'gnn_layers': 1, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.0074818262484916504, 'feature_dropout': 0.02053939070727593}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:49:32.914372+00:00 [I 2026-12-22 08:49:32,914] Trial 21 finished with value: 0.7170049961531187 and parameters: {'batch_size': 64, 'grad_clip_norm': 0.6549203050817956, 'hidden_dim': 128, 'learning_rate': 0.0007451415612352374, 'weight_decay': 1.9679622158627974e-06, 'dropout': 0.4433692046195747, 'gnn_layers': 1, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.06782184473494833, 'feature_dropout': 0.0009504498083520614}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:49:49.230322+00:00 [I 2026-12-22 08:49:49,226] Trial 22 finished with value: 0.7004053646050258 and parameters: {'batch_size': 64, 'grad_clip_norm': 0.6227532898639953, 'hidden_dim': 128, 'learning_rate': 0.00034983015799311846, 'weight_decay': 9.566923999645527e-06, 'dropout': 0.30272992297245205, 'gnn_layers': 1, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.0833450332639988, 'feature_dropout': 0.009040352968273938}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:50:13.715562+00:00 [I 2026-12-22 08:50:13,715] Trial 23 finished with value: 0.7131658676141155 and parameters: {'batch_size': 64, 'grad_clip_norm': 0.9926623645839023, 'hidden_dim': 128, 'learning_rate': 0.0014110723438413024, 'weight_decay': 5.6890714851038844e-06, 'dropout': 0.5278801226810823, 'gnn_layers': 1, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.12617105788269575, 'feature_dropout': 0.06008708512094445}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:50:36.616871+00:00 [I 2026-12-22 08:50:36,616] Trial 24 finished with value: 0.7169765706929845 and parameters: {'batch_size': 64, 'grad_clip_norm': 1.5950147030704065, 'hidden_dim': 128, 'learning_rate': 0.0027627073088344004, 'weight_decay': 2.75998867577524e-06, 'dropout': 0.44680514801784427, 'gnn_layers': 1, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.07619421634570171, 'feature_dropout': 0.04671856292448508}. Best is trial 4 with value: 0.7204588628955934.
+2026-12-22T08:50:36.797679+00:00 GraphSAGE: finished 25/25 requested additional trials (complete, pruned, or failed); total finished=25
+2026-12-22T08:50:37.083319+00:00 GraphSAGE: selected trial 4, validation macro_f1=0.7204588628955934, test macro_f1=0.5961840448090068; results: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/generated/optuna/GraphSAGE
+2026-12-22T08:50:37.100442+00:00 GraphSAGE: saved tuned settings to /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/config.yaml
+2026-12-22T08:50:39.234563+00:00 [I 2026-12-22 08:50:39,234] A new study created in RDB with name: GATv2
+2026-12-22T08:50:39.262933+00:00 Reading Nedbit and signals features...
+2026-12-22T08:50:39.269367+00:00 Original Nedbit features
+2026-12-22T08:50:39.275293+00:00                    name  class  degree  ...    NetShort      HeatDiff      InfoDiff
+2026-12-22T08:50:39.275305+00:00 0      cg04890607_HMGA2      1     110  ...  383.233300  6.791008e-01  6.147069e-01
+2026-12-22T08:50:39.275309+00:00 1         cg27628340_TG      0     108  ...  323.805700  6.675796e-02  1.280961e-01
+2026-12-22T08:50:39.275312+00:00 2      cg16767590_PCGF3      1      98  ...  396.538200  8.239713e-01  7.637869e-01
+2026-12-22T08:50:39.275315+00:00 3       cg12126990_AFF3      1     119  ...  405.117700  7.897477e-01  6.859261e-01
+2026-12-22T08:50:39.275318+00:00 4       cg24881255_RAX2      0     120  ...  331.411000  9.419130e-02  1.726362e-01
+2026-12-22T08:50:39.275321+00:00 ...                 ...    ...     ...  ...         ...           ...           ...
+2026-12-22T08:50:39.275324+00:00 9821  cg05460130_EIF5A2      0       1  ...    5.267013  2.962073e-09  2.632212e-09
+2026-12-22T08:50:39.275327+00:00 9822     cg04770020_TPO      0       1  ...    3.893009  3.501809e-07  6.829457e-10
+2026-12-22T08:50:39.275330+00:00 9823   cg11782515_KDM4B      0       1  ...    3.845147  3.821185e-07  7.814376e-11
+2026-12-22T08:50:39.275333+00:00 9824   cg10307230_NAT15      0       1  ...    9.182768  9.067592e-05  3.658308e-05
+2026-12-22T08:50:39.275336+00:00 9825   cg01993818_NPAS3      0       1  ...    9.185427  2.667431e-04  4.262448e-05
+2026-12-22T08:50:39.275339+00:00 
+2026-12-22T08:50:39.275343+00:00 [9826 rows x 8 columns]
+2026-12-22T08:50:39.275346+00:00 ['name', 'ring', 'NetRank', 'HeatDiff', 'InfoDiff']
+2026-12-22T08:50:39.283506+00:00 Selected Nedbit features
+2026-12-22T08:50:39.286452+00:00                    name  ring   NetRank      HeatDiff      InfoDiff
+2026-12-22T08:50:39.286463+00:00 0      cg04890607_HMGA2     1  0.261768  6.791008e-01  6.147069e-01
+2026-12-22T08:50:39.286466+00:00 1         cg27628340_TG     2  1.714674  6.675796e-02  1.280961e-01
+2026-12-22T08:50:39.286469+00:00 2      cg16767590_PCGF3     1  0.100137  8.239713e-01  7.637869e-01
+2026-12-22T08:50:39.286472+00:00 3       cg12126990_AFF3     1  0.166382  7.897477e-01  6.859261e-01
+2026-12-22T08:50:39.286475+00:00 4       cg24881255_RAX2     2  1.635015  9.419130e-02  1.726362e-01
+2026-12-22T08:50:39.286478+00:00 ...                 ...   ...       ...           ...           ...
+2026-12-22T08:50:39.286481+00:00 9821  cg05460130_EIF5A2     5  4.999126  2.962073e-09  2.632212e-09
+2026-12-22T08:50:39.286484+00:00 9822     cg04770020_TPO     5  4.936110  3.501809e-07  6.829457e-10
+2026-12-22T08:50:39.286487+00:00 9823   cg11782515_KDM4B     5  4.961234  3.821185e-07  7.814376e-11
+2026-12-22T08:50:39.286490+00:00 9824   cg10307230_NAT15     3  2.865427  9.067592e-05  3.658308e-05
+2026-12-22T08:50:39.286493+00:00 9825   cg01993818_NPAS3     3  2.689219  2.667431e-04  4.262448e-05
+2026-12-22T08:50:39.286496+00:00 
+2026-12-22T08:50:39.286499+00:00 [9826 rows x 5 columns]
+2026-12-22T08:50:39.841376+00:00 DNA Meth features: (9826, 72)
+2026-12-22T08:50:39.841437+00:00 Nebit features: (9826, 5)
+2026-12-22T08:50:39.841940+00:00 Combined features: (9826, 77)
+2026-12-22T08:50:39.842415+00:00 Assigning labels...
+2026-12-22T08:50:40.277653+00:00 nebit_dnam_features_embeddings: (9826, 76)
+2026-12-22T08:50:40.298901+00:00       ring   NetRank      HeatDiff  ...        69        70        71
+2026-12-22T08:50:40.298958+00:00 0        1  0.261768  6.791008e-01  ...  0.433740  0.396249  0.236765
+2026-12-22T08:50:40.298963+00:00 1        2  1.714674  6.675796e-02  ...  0.438647  0.582444  0.329474
+2026-12-22T08:50:40.298966+00:00 2        1  0.100137  8.239713e-01  ...  0.257782  0.136749  0.457380
+2026-12-22T08:50:40.298970+00:00 3        1  0.166382  7.897477e-01  ...  0.118809  0.118410  0.430396
+2026-12-22T08:50:40.298973+00:00 4        2  1.635015  9.419130e-02  ...  0.656686  0.282344  0.399183
+2026-12-22T08:50:40.298976+00:00 ...    ...       ...           ...  ...       ...       ...       ...
+2026-12-22T08:50:40.298979+00:00 9821     5  4.999126  2.962073e-09  ...  0.032150  0.039316  0.053640
+2026-12-22T08:50:40.298982+00:00 9822     5  4.936110  3.501809e-07  ...  0.948540  1.000000  0.959719
+2026-12-22T08:50:40.298985+00:00 9823     5  4.961234  3.821185e-07  ...  0.938494  0.911281  0.965190
+2026-12-22T08:50:40.298988+00:00 9824     3  2.865427  9.067592e-05  ...  0.862511  0.946488  0.908583
+2026-12-22T08:50:40.298991+00:00 9825     3  2.689219  2.667431e-04  ...  0.719681  0.973635  0.855352
+2026-12-22T08:50:40.298994+00:00 
+2026-12-22T08:50:40.298997+00:00 [9826 rows x 76 columns]
+2026-12-22T08:50:40.299612+00:00 Reading out links and genes...
+2026-12-22T08:50:40.383580+00:00 Number of links: 1504612
+2026-12-22T08:50:40.479143+00:00 feature_ids: [0, 1, 2, 3, 4]
+2026-12-22T08:50:40.479193+00:00 last feature_ids: [9816, 9817, 9818, 9819, 9820, 9821, 9822, 9823, 9824, 9825]
+2026-12-22T08:50:40.479199+00:00 feature_names: ['cg07332880_LRTOMT', 'cg15903955_C8orf45', 'cg23369601_NSUN2', 'cg03663746_C7orf13', 'cg03663746_RNF32', 'cg05460130_EIF5A2', 'cg04770020_TPO', 'cg11782515_KDM4B', 'cg10307230_NAT15', 'cg01993818_NPAS3']
+2026-12-22T08:50:40.479206+00:00 labels: [4, 5, 4, 5, 5, 5, 5, 5, 3, 2]
+2026-12-22T08:50:40.479209+00:00  Num features and labels (9826, 9826, 9826, (9826, 76))
+2026-12-22T08:50:40.479213+00:00 Creating data ojbect for GNN...
+2026-12-22T08:50:40.482990+00:00 Final features before normalisation
+2026-12-22T08:50:40.503728+00:00       ring   NetRank      HeatDiff  ...        69        70        71
+2026-12-22T08:50:40.503754+00:00 0        1  0.261768  6.791008e-01  ...  0.433740  0.396249  0.236765
+2026-12-22T08:50:40.503757+00:00 1        2  1.714674  6.675796e-02  ...  0.438647  0.582444  0.329474
+2026-12-22T08:50:40.503761+00:00 2        1  0.100137  8.239713e-01  ...  0.257782  0.136749  0.457380
+2026-12-22T08:50:40.503764+00:00 3        1  0.166382  7.897477e-01  ...  0.118809  0.118410  0.430396
+2026-12-22T08:50:40.503767+00:00 4        2  1.635015  9.419130e-02  ...  0.656686  0.282344  0.399183
+2026-12-22T08:50:40.503770+00:00 ...    ...       ...           ...  ...       ...       ...       ...
+2026-12-22T08:50:40.503773+00:00 9821     5  4.999126  2.962073e-09  ...  0.032150  0.039316  0.053640
+2026-12-22T08:50:40.503776+00:00 9822     5  4.936110  3.501809e-07  ...  0.948540  1.000000  0.959719
+2026-12-22T08:50:40.503779+00:00 9823     5  4.961234  3.821185e-07  ...  0.938494  0.911281  0.965190
+2026-12-22T08:50:40.503782+00:00 9824     3  2.865427  9.067592e-05  ...  0.862511  0.946488  0.908583
+2026-12-22T08:50:40.503785+00:00 9825     3  2.689219  2.667431e-04  ...  0.719681  0.973635  0.855352
+2026-12-22T08:50:40.503788+00:00 
+2026-12-22T08:50:40.503791+00:00 [9826 rows x 76 columns]
+2026-12-22T08:50:40.505497+00:00 Number of nodes: 9826
+2026-12-22T08:50:40.850744+00:00 Is Graph undirected: True
+2026-12-22T08:50:40.850796+00:00 edge_index.shape: torch.Size([2, 3009224])
+2026-12-22T08:50:41.780026+00:00 Split masks: train=6980, val=1431, test=1415
+2026-12-22T08:50:42.271033+00:00 GATv2: requesting 25 additional trials; previous finished trials=0; timeout=None; results: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/generated/optuna/GATv2
+2026-12-22T08:50:55.474980+00:00 [I 2026-12-22 08:50:55,474] Trial 0 finished with value: 0.6785190891728643 and parameters: {'batch_size': 512, 'grad_clip_norm': 2.7267140901820817, 'hidden_dim': 128, 'learning_rate': 0.0006161129090006808, 'weight_decay': 2.8768728917867453e-06, 'dropout': 0.31066761897482187, 'gnn_layers': 2, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.1768203693904547, 'feature_dropout': 0.00998655188310933, 'heads': 4}. Best is trial 0 with value: 0.6785190891728643.
+2026-12-22T08:51:05.514696+00:00 [I 2026-12-22 08:51:05,514] Trial 1 finished with value: 0.5988696969895753 and parameters: {'batch_size': 512, 'grad_clip_norm': 0.7267645712190853, 'hidden_dim': 128, 'learning_rate': 0.00040240205158373826, 'weight_decay': 6.79987008129102e-06, 'dropout': 0.27756934197096134, 'gnn_layers': 1, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.20856049036332244, 'feature_dropout': 0.06579088988083011, 'heads': 2}. Best is trial 0 with value: 0.6785190891728643.
+2026-12-22T08:52:16.644497+00:00 [I 2026-12-22 08:52:16,644] Trial 2 finished with value: 0.5405767336314079 and parameters: {'batch_size': 64, 'grad_clip_norm': 3.650068162733329, 'hidden_dim': 128, 'learning_rate': 1.049024041209437e-05, 'weight_decay': 0.0001249330331132589, 'dropout': 0.2976072874418685, 'gnn_layers': 2, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.039327584493818186, 'feature_dropout': 0.10419554072747093, 'heads': 8}. Best is trial 0 with value: 0.6785190891728643.
+2026-12-22T08:52:43.327711+00:00 [I 2026-12-22 08:52:43,327] Trial 3 finished with value: 0.550954068840147 and parameters: {'batch_size': 512, 'grad_clip_norm': 0.9325513438510008, 'hidden_dim': 64, 'learning_rate': 0.00013441480991254254, 'weight_decay': 2.8898396075038195e-05, 'dropout': 0.4975943311488049, 'gnn_layers': 2, 'neighbors_spread': '[10]', 'embedding_dropout': 0.08634886365558038, 'feature_dropout': 0.04206290902374317, 'heads': 1}. Best is trial 0 with value: 0.6785190891728643.
+2026-12-22T08:52:57.275010+00:00 [I 2026-12-22 08:52:57,274] Trial 4 finished with value: 0.6004623983296057 and parameters: {'batch_size': 512, 'grad_clip_norm': 1.705727619770687, 'hidden_dim': 64, 'learning_rate': 0.0043545993135534165, 'weight_decay': 0.0008598965542663106, 'dropout': 0.5902626179882776, 'gnn_layers': 1, 'neighbors_spread': '[10]', 'embedding_dropout': 0.22651610593705168, 'feature_dropout': 0.11577413691806385, 'heads': 2}. Best is trial 0 with value: 0.6785190891728643.
+2026-12-22T08:53:29.225056+00:00 [I 2026-12-22 08:53:29,224] Trial 5 finished with value: 0.5482768848883641 and parameters: {'batch_size': 512, 'grad_clip_norm': 2.0099512918046023, 'hidden_dim': 256, 'learning_rate': 5.77289718607292e-05, 'weight_decay': 0.0064114319242316265, 'dropout': 0.24934852631215051, 'gnn_layers': 1, 'neighbors_spread': '[10]', 'embedding_dropout': 0.1795230991475809, 'feature_dropout': 0.19898761082632047, 'heads': 8}. Best is trial 0 with value: 0.6785190891728643.
+2026-12-22T08:53:50.362929+00:00 [I 2026-12-22 08:53:50,362] Trial 6 finished with value: 0.20149651177919464 and parameters: {'batch_size': 512, 'grad_clip_norm': 3.680148337612601, 'hidden_dim': 64, 'learning_rate': 1.3552388472624416e-05, 'weight_decay': 1.0820047582790509e-06, 'dropout': 0.4575153405127126, 'gnn_layers': 2, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.003329078967819776, 'feature_dropout': 0.15269523542626842, 'heads': 4}. Best is trial 0 with value: 0.6785190891728643.
+2026-12-22T08:54:00.829473+00:00 [I 2026-12-22 08:54:00,829] Trial 7 finished with value: 0.5717692970922796 and parameters: {'batch_size': 512, 'grad_clip_norm': 1.9960231558457568, 'hidden_dim': 128, 'learning_rate': 0.0023318086991903028, 'weight_decay': 2.680377165830684e-06, 'dropout': 0.04650203221995849, 'gnn_layers': 2, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.06351467254867121, 'feature_dropout': 0.18369027031159513, 'heads': 2}. Best is trial 0 with value: 0.6785190891728643.
+2026-12-22T08:55:05.735660+00:00 [I 2026-12-22 08:55:05,735] Trial 8 finished with value: 0.5738787455827666 and parameters: {'batch_size': 256, 'grad_clip_norm': 1.5068266676770927, 'hidden_dim': 128, 'learning_rate': 7.224061986192089e-05, 'weight_decay': 3.3627889046637865e-05, 'dropout': 0.7716867386697127, 'gnn_layers': 3, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.02753193513689729, 'feature_dropout': 0.038884988752959385, 'heads': 2}. Best is trial 0 with value: 0.6785190891728643.
+2026-12-22T08:56:18.503316+00:00 [I 2026-12-22 08:56:18,500] Trial 9 finished with value: 0.6381640515971976 and parameters: {'batch_size': 64, 'grad_clip_norm': 0.5599097988928079, 'hidden_dim': 32, 'learning_rate': 0.0006252631031174439, 'weight_decay': 0.016995737752996662, 'dropout': 0.7720926633748493, 'gnn_layers': 3, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.07934856383423178, 'feature_dropout': 0.06062964269927758, 'heads': 4}. Best is trial 0 with value: 0.6785190891728643.
+2026-12-22T08:56:55.591732+00:00 [I 2026-12-22 08:56:55,591] Trial 10 finished with value: 0.6072238390481719 and parameters: {'batch_size': 128, 'grad_clip_norm': 2.4801101834834207, 'hidden_dim': 256, 'learning_rate': 0.0008119721537108878, 'weight_decay': 0.0002700669056788577, 'dropout': 0.5319142893795392, 'gnn_layers': 2, 'neighbors_spread': '[10]', 'embedding_dropout': 0.24628943370438594, 'feature_dropout': 0.1707643233111807, 'heads': 4}. Best is trial 0 with value: 0.6785190891728643.
+2026-12-22T08:57:34.882505+00:00 [I 2026-12-22 08:57:34,882] Trial 11 finished with value: 0.530037534419943 and parameters: {'batch_size': 256, 'grad_clip_norm': 4.67359216327167, 'hidden_dim': 128, 'learning_rate': 2.5494026980460665e-05, 'weight_decay': 0.00027268643925438624, 'dropout': 0.5329511023668221, 'gnn_layers': 2, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.1474979868579677, 'feature_dropout': 0.053767327868602034, 'heads': 1}. Best is trial 0 with value: 0.6785190891728643.
+2026-12-22T08:57:47.561937+00:00 [I 2026-12-22 08:57:47,561] Trial 12 finished with value: 0.5848901660012684 and parameters: {'batch_size': 512, 'grad_clip_norm': 2.7367265727831356, 'hidden_dim': 256, 'learning_rate': 0.0015414912459865491, 'weight_decay': 3.4011401871276535e-06, 'dropout': 0.7490362907483885, 'gnn_layers': 2, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.18153506038993233, 'feature_dropout': 0.12908570694818658, 'heads': 2}. Best is trial 0 with value: 0.6785190891728643.
+2026-12-22T08:58:36.804320+00:00 [I 2026-12-22 08:58:36,803] Trial 13 finished with value: 0.2230658995385574 and parameters: {'batch_size': 512, 'grad_clip_norm': 1.6355934409177757, 'hidden_dim': 32, 'learning_rate': 1.2467274688630545e-05, 'weight_decay': 9.477139984628638e-05, 'dropout': 0.7038790999622643, 'gnn_layers': 1, 'neighbors_spread': '[10]', 'embedding_dropout': 0.07945237874578709, 'feature_dropout': 0.09933148358024216, 'heads': 2}. Best is trial 0 with value: 0.6785190891728643.
+2026-12-22T08:58:42.396323+00:00 [I 2026-12-22 08:58:42,393] Trial 14 finished with value: 0.5655316887033941 and parameters: {'batch_size': 512, 'grad_clip_norm': 1.7828193770624126, 'hidden_dim': 256, 'learning_rate': 0.00028247852703462944, 'weight_decay': 4.9869372709632894e-06, 'dropout': 0.3916071331952561, 'gnn_layers': 1, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.1178290778286064, 'feature_dropout': 0.09071144435958899, 'heads': 8}. Best is trial 0 with value: 0.6785190891728643.
+2026-12-22T08:59:18.828767+00:00 [I 2026-12-22 08:59:18,828] Trial 15 finished with value: 0.6788499813682677 and parameters: {'batch_size': 256, 'grad_clip_norm': 2.0022920902408377, 'hidden_dim': 256, 'learning_rate': 0.0024423665027652115, 'weight_decay': 0.060609209270638495, 'dropout': 0.3030046869338495, 'gnn_layers': 2, 'neighbors_spread': '[10]', 'embedding_dropout': 0.08270672465566613, 'feature_dropout': 0.09831523674008112, 'heads': 8}. Best is trial 15 with value: 0.6788499813682677.
+2026-12-22T09:00:00.099785+00:00 [I 2026-12-22 09:00:00,099] Trial 16 finished with value: 0.7043054175122194 and parameters: {'batch_size': 256, 'grad_clip_norm': 1.1124608986271938, 'hidden_dim': 256, 'learning_rate': 0.00741034909950563, 'weight_decay': 0.045208354395425344, 'dropout': 0.2565615881099208, 'gnn_layers': 3, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.2416541926125973, 'feature_dropout': 0.002582163618980249, 'heads': 2}. Best is trial 16 with value: 0.7043054175122194.
+2026-12-22T09:00:21.524502+00:00 [I 2026-12-22 09:00:21,524] Trial 17 finished with value: 0.6644964406066995 and parameters: {'batch_size': 256, 'grad_clip_norm': 1.4834446071939233, 'hidden_dim': 256, 'learning_rate': 0.00094163259628067, 'weight_decay': 1.3239108823530528e-05, 'dropout': 0.25830384796699946, 'gnn_layers': 2, 'neighbors_spread': '[10]', 'embedding_dropout': 0.28066776075032884, 'feature_dropout': 0.10988977341426526, 'heads': 2}. Best is trial 16 with value: 0.7043054175122194.
+2026-12-22T09:00:57.729339+00:00 [I 2026-12-22 09:00:57,726] Trial 18 finished with value: 0.6522503201234529 and parameters: {'batch_size': 256, 'grad_clip_norm': 2.166458689379941, 'hidden_dim': 256, 'learning_rate': 0.006870141525037816, 'weight_decay': 0.06964200621646875, 'dropout': 0.8483358513907555, 'gnn_layers': 2, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.051178914855065184, 'feature_dropout': 0.0674698105536288, 'heads': 2}. Best is trial 16 with value: 0.7043054175122194.
+2026-12-22T09:01:20.664592+00:00 [I 2026-12-22 09:01:20,664] Trial 19 finished with value: 0.7022531493333487 and parameters: {'batch_size': 512, 'grad_clip_norm': 0.9615729131346232, 'hidden_dim': 64, 'learning_rate': 0.0006106831991990041, 'weight_decay': 0.00019749328680693798, 'dropout': 0.25445644383270555, 'gnn_layers': 3, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.16877939529551683, 'feature_dropout': 0.01961252932187496, 'heads': 2}. Best is trial 16 with value: 0.7043054175122194.
+2026-12-22T09:01:25.854312+00:00 [I 2026-12-22 09:01:25,853] Trial 20 pruned. 
+2026-12-22T09:02:08.739186+00:00 [I 2026-12-22 09:02:08,739] Trial 21 finished with value: 0.6939684631084264 and parameters: {'batch_size': 256, 'grad_clip_norm': 0.7053048605779202, 'hidden_dim': 256, 'learning_rate': 0.00906181263701567, 'weight_decay': 0.0185123032149587, 'dropout': 0.34264458507165874, 'gnn_layers': 3, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.23203258455710948, 'feature_dropout': 0.02605063868633349, 'heads': 2}. Best is trial 16 with value: 0.7043054175122194.
+2026-12-22T09:03:02.837324+00:00 [I 2026-12-22 09:03:02,837] Trial 22 finished with value: 0.6863605112275064 and parameters: {'batch_size': 256, 'grad_clip_norm': 1.0238279086607946, 'hidden_dim': 256, 'learning_rate': 0.003405908489596603, 'weight_decay': 0.0014900092131940137, 'dropout': 0.12338435567080419, 'gnn_layers': 3, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.19641182564289095, 'feature_dropout': 0.02349446757712564, 'heads': 2}. Best is trial 16 with value: 0.7043054175122194.
+2026-12-22T09:03:08.470671+00:00 [I 2026-12-22 09:03:08,470] Trial 23 pruned. 
+2026-12-22T09:03:37.384697+00:00 [I 2026-12-22 09:03:37,384] Trial 24 finished with value: 0.7262084861311733 and parameters: {'batch_size': 256, 'grad_clip_norm': 2.0731323877247485, 'hidden_dim': 256, 'learning_rate': 0.009481333282288252, 'weight_decay': 0.019823099155950284, 'dropout': 0.2562198848939232, 'gnn_layers': 3, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.2408018529383339, 'feature_dropout': 0.009307529937738708, 'heads': 2}. Best is trial 24 with value: 0.7262084861311733.
+2026-12-22T09:03:37.555320+00:00 GATv2: finished 25/25 requested additional trials (complete, pruned, or failed); total finished=25
+2026-12-22T09:03:37.784364+00:00 GATv2: selected trial 24, validation macro_f1=0.7262084861311733, test macro_f1=0.6718381028498752; results: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/generated/optuna/GATv2
+2026-12-22T09:03:37.885999+00:00 GATv2: saved tuned settings to /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/config.yaml
+2026-12-22T09:03:40.185932+00:00 [I 2026-12-22 09:03:40,185] A new study created in RDB with name: GraphTransformer
+2026-12-22T09:03:40.249377+00:00 Reading Nedbit and signals features...
+2026-12-22T09:03:40.259029+00:00 Original Nedbit features
+2026-12-22T09:03:40.263524+00:00                    name  class  degree  ...    NetShort      HeatDiff      InfoDiff
+2026-12-22T09:03:40.263539+00:00 0      cg04890607_HMGA2      1     110  ...  383.233300  6.791008e-01  6.147069e-01
+2026-12-22T09:03:40.263543+00:00 1         cg27628340_TG      0     108  ...  323.805700  6.675796e-02  1.280961e-01
+2026-12-22T09:03:40.263546+00:00 2      cg16767590_PCGF3      1      98  ...  396.538200  8.239713e-01  7.637869e-01
+2026-12-22T09:03:40.263549+00:00 3       cg12126990_AFF3      1     119  ...  405.117700  7.897477e-01  6.859261e-01
+2026-12-22T09:03:40.263552+00:00 4       cg24881255_RAX2      0     120  ...  331.411000  9.419130e-02  1.726362e-01
+2026-12-22T09:03:40.263555+00:00 ...                 ...    ...     ...  ...         ...           ...           ...
+2026-12-22T09:03:40.263558+00:00 9821  cg05460130_EIF5A2      0       1  ...    5.267013  2.962073e-09  2.632212e-09
+2026-12-22T09:03:40.263561+00:00 9822     cg04770020_TPO      0       1  ...    3.893009  3.501809e-07  6.829457e-10
+2026-12-22T09:03:40.263564+00:00 9823   cg11782515_KDM4B      0       1  ...    3.845147  3.821185e-07  7.814376e-11
+2026-12-22T09:03:40.263567+00:00 9824   cg10307230_NAT15      0       1  ...    9.182768  9.067592e-05  3.658308e-05
+2026-12-22T09:03:40.263570+00:00 9825   cg01993818_NPAS3      0       1  ...    9.185427  2.667431e-04  4.262448e-05
+2026-12-22T09:03:40.263573+00:00 
+2026-12-22T09:03:40.263577+00:00 [9826 rows x 8 columns]
+2026-12-22T09:03:40.263581+00:00 ['name', 'ring', 'NetRank', 'HeatDiff', 'InfoDiff']
+2026-12-22T09:03:40.272387+00:00 Selected Nedbit features
+2026-12-22T09:03:40.275197+00:00                    name  ring   NetRank      HeatDiff      InfoDiff
+2026-12-22T09:03:40.275207+00:00 0      cg04890607_HMGA2     1  0.261768  6.791008e-01  6.147069e-01
+2026-12-22T09:03:40.275211+00:00 1         cg27628340_TG     2  1.714674  6.675796e-02  1.280961e-01
+2026-12-22T09:03:40.275214+00:00 2      cg16767590_PCGF3     1  0.100137  8.239713e-01  7.637869e-01
+2026-12-22T09:03:40.275217+00:00 3       cg12126990_AFF3     1  0.166382  7.897477e-01  6.859261e-01
+2026-12-22T09:03:40.275220+00:00 4       cg24881255_RAX2     2  1.635015  9.419130e-02  1.726362e-01
+2026-12-22T09:03:40.275223+00:00 ...                 ...   ...       ...           ...           ...
+2026-12-22T09:03:40.275226+00:00 9821  cg05460130_EIF5A2     5  4.999126  2.962073e-09  2.632212e-09
+2026-12-22T09:03:40.275229+00:00 9822     cg04770020_TPO     5  4.936110  3.501809e-07  6.829457e-10
+2026-12-22T09:03:40.275232+00:00 9823   cg11782515_KDM4B     5  4.961234  3.821185e-07  7.814376e-11
+2026-12-22T09:03:40.275235+00:00 9824   cg10307230_NAT15     3  2.865427  9.067592e-05  3.658308e-05
+2026-12-22T09:03:40.275238+00:00 9825   cg01993818_NPAS3     3  2.689219  2.667431e-04  4.262448e-05
+2026-12-22T09:03:40.275241+00:00 
+2026-12-22T09:03:40.275245+00:00 [9826 rows x 5 columns]
+2026-12-22T09:03:40.831320+00:00 DNA Meth features: (9826, 72)
+2026-12-22T09:03:40.831380+00:00 Nebit features: (9826, 5)
+2026-12-22T09:03:40.831385+00:00 Combined features: (9826, 77)
+2026-12-22T09:03:40.831388+00:00 Assigning labels...
+2026-12-22T09:03:41.314202+00:00 nebit_dnam_features_embeddings: (9826, 76)
+2026-12-22T09:03:41.335305+00:00       ring   NetRank      HeatDiff  ...        69        70        71
+2026-12-22T09:03:41.407299+00:00 0        1  0.261768  6.791008e-01  ...  0.433740  0.396249  0.236765
+2026-12-22T09:03:41.407338+00:00 1        2  1.714674  6.675796e-02  ...  0.438647  0.582444  0.329474
+2026-12-22T09:03:41.407342+00:00 2        1  0.100137  8.239713e-01  ...  0.257782  0.136749  0.457380
+2026-12-22T09:03:41.407346+00:00 3        1  0.166382  7.897477e-01  ...  0.118809  0.118410  0.430396
+2026-12-22T09:03:41.407349+00:00 4        2  1.635015  9.419130e-02  ...  0.656686  0.282344  0.399183
+2026-12-22T09:03:41.407371+00:00 ...    ...       ...           ...  ...       ...       ...       ...
+2026-12-22T09:03:41.407374+00:00 9821     5  4.999126  2.962073e-09  ...  0.032150  0.039316  0.053640
+2026-12-22T09:03:41.407377+00:00 9822     5  4.936110  3.501809e-07  ...  0.948540  1.000000  0.959719
+2026-12-22T09:03:41.407380+00:00 9823     5  4.961234  3.821185e-07  ...  0.938494  0.911281  0.965190
+2026-12-22T09:03:41.407383+00:00 9824     3  2.865427  9.067592e-05  ...  0.862511  0.946488  0.908583
+2026-12-22T09:03:41.407386+00:00 9825     3  2.689219  2.667431e-04  ...  0.719681  0.973635  0.855352
+2026-12-22T09:03:41.407389+00:00 
+2026-12-22T09:03:41.407393+00:00 [9826 rows x 76 columns]
+2026-12-22T09:03:41.407404+00:00 Reading out links and genes...
+2026-12-22T09:03:41.418978+00:00 Number of links: 1504612
+2026-12-22T09:03:41.512435+00:00 feature_ids: [0, 1, 2, 3, 4]
+2026-12-22T09:03:41.512475+00:00 last feature_ids: [9816, 9817, 9818, 9819, 9820, 9821, 9822, 9823, 9824, 9825]
+2026-12-22T09:03:41.512480+00:00 feature_names: ['cg07332880_LRTOMT', 'cg15903955_C8orf45', 'cg23369601_NSUN2', 'cg03663746_C7orf13', 'cg03663746_RNF32', 'cg05460130_EIF5A2', 'cg04770020_TPO', 'cg11782515_KDM4B', 'cg10307230_NAT15', 'cg01993818_NPAS3']
+2026-12-22T09:03:41.512486+00:00 labels: [4, 5, 4, 5, 5, 5, 5, 5, 3, 2]
+2026-12-22T09:03:41.512490+00:00  Num features and labels (9826, 9826, 9826, (9826, 76))
+2026-12-22T09:03:41.512493+00:00 Creating data ojbect for GNN...
+2026-12-22T09:03:41.516291+00:00 Final features before normalisation
+2026-12-22T09:03:41.537366+00:00       ring   NetRank      HeatDiff  ...        69        70        71
+2026-12-22T09:03:41.537385+00:00 0        1  0.261768  6.791008e-01  ...  0.433740  0.396249  0.236765
+2026-12-22T09:03:41.537388+00:00 1        2  1.714674  6.675796e-02  ...  0.438647  0.582444  0.329474
+2026-12-22T09:03:41.537391+00:00 2        1  0.100137  8.239713e-01  ...  0.257782  0.136749  0.457380
+2026-12-22T09:03:41.537394+00:00 3        1  0.166382  7.897477e-01  ...  0.118809  0.118410  0.430396
+2026-12-22T09:03:41.537397+00:00 4        2  1.635015  9.419130e-02  ...  0.656686  0.282344  0.399183
+2026-12-22T09:03:41.537400+00:00 ...    ...       ...           ...  ...       ...       ...       ...
+2026-12-22T09:03:41.537403+00:00 9821     5  4.999126  2.962073e-09  ...  0.032150  0.039316  0.053640
+2026-12-22T09:03:41.537406+00:00 9822     5  4.936110  3.501809e-07  ...  0.948540  1.000000  0.959719
+2026-12-22T09:03:41.537409+00:00 9823     5  4.961234  3.821185e-07  ...  0.938494  0.911281  0.965190
+2026-12-22T09:03:41.537412+00:00 9824     3  2.865427  9.067592e-05  ...  0.862511  0.946488  0.908583
+2026-12-22T09:03:41.537416+00:00 9825     3  2.689219  2.667431e-04  ...  0.719681  0.973635  0.855352
+2026-12-22T09:03:41.537419+00:00 
+2026-12-22T09:03:41.537423+00:00 [9826 rows x 76 columns]
+2026-12-22T09:03:41.539405+00:00 Number of nodes: 9826
+2026-12-22T09:03:41.818185+00:00 Is Graph undirected: True
+2026-12-22T09:03:41.818251+00:00 edge_index.shape: torch.Size([2, 3009224])
+2026-12-22T09:03:42.759599+00:00 Split masks: train=6980, val=1431, test=1415
+2026-12-22T09:03:43.224553+00:00 GraphTransformer: requesting 25 additional trials; previous finished trials=0; timeout=None; results: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/generated/optuna/GraphTransformer
+2026-12-22T09:03:54.447275+00:00 [I 2026-12-22 09:03:54,447] Trial 0 finished with value: 0.6731187319271544 and parameters: {'batch_size': 512, 'grad_clip_norm': 2.7267140901820817, 'hidden_dim': 128, 'learning_rate': 0.0006161129090006808, 'weight_decay': 2.8768728917867453e-06, 'dropout': 0.31066761897482187, 'gnn_layers': 2, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.1768203693904547, 'feature_dropout': 0.00998655188310933, 'heads': 4}. Best is trial 0 with value: 0.6731187319271544.
+2026-12-22T09:04:13.078332+00:00 [I 2026-12-22 09:04:13,078] Trial 1 finished with value: 0.6946176454130282 and parameters: {'batch_size': 512, 'grad_clip_norm': 0.7267645712190853, 'hidden_dim': 128, 'learning_rate': 0.00040240205158373826, 'weight_decay': 6.79987008129102e-06, 'dropout': 0.27756934197096134, 'gnn_layers': 1, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.20856049036332244, 'feature_dropout': 0.06579088988083011, 'heads': 2}. Best is trial 1 with value: 0.6946176454130282.
+2026-12-22T09:05:05.023664+00:00 [I 2026-12-22 09:05:05,022] Trial 2 finished with value: 0.5432113249350354 and parameters: {'batch_size': 64, 'grad_clip_norm': 3.650068162733329, 'hidden_dim': 128, 'learning_rate': 1.049024041209437e-05, 'weight_decay': 0.0001249330331132589, 'dropout': 0.2976072874418685, 'gnn_layers': 2, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.039327584493818186, 'feature_dropout': 0.10419554072747093, 'heads': 8}. Best is trial 1 with value: 0.6946176454130282.
+2026-12-22T09:05:19.879714+00:00 [I 2026-12-22 09:05:19,879] Trial 3 finished with value: 0.5660498471190739 and parameters: {'batch_size': 512, 'grad_clip_norm': 0.9325513438510008, 'hidden_dim': 64, 'learning_rate': 0.00013441480991254254, 'weight_decay': 2.8898396075038195e-05, 'dropout': 0.4975943311488049, 'gnn_layers': 2, 'neighbors_spread': '[10]', 'embedding_dropout': 0.08634886365558038, 'feature_dropout': 0.04206290902374317, 'heads': 1}. Best is trial 1 with value: 0.6946176454130282.
+2026-12-22T09:05:44.499415+00:00 [I 2026-12-22 09:05:44,499] Trial 4 finished with value: 0.6822507222173629 and parameters: {'batch_size': 512, 'grad_clip_norm': 1.705727619770687, 'hidden_dim': 64, 'learning_rate': 0.0043545993135534165, 'weight_decay': 0.0008598965542663106, 'dropout': 0.5902626179882776, 'gnn_layers': 1, 'neighbors_spread': '[10]', 'embedding_dropout': 0.22651610593705168, 'feature_dropout': 0.11577413691806385, 'heads': 2}. Best is trial 1 with value: 0.6946176454130282.
+2026-12-22T09:05:55.818324+00:00 [I 2026-12-22 09:05:55,816] Trial 5 finished with value: 0.5294844068102983 and parameters: {'batch_size': 512, 'grad_clip_norm': 2.0099512918046023, 'hidden_dim': 256, 'learning_rate': 5.77289718607292e-05, 'weight_decay': 0.0064114319242316265, 'dropout': 0.24934852631215051, 'gnn_layers': 1, 'neighbors_spread': '[10]', 'embedding_dropout': 0.1795230991475809, 'feature_dropout': 0.19898761082632047, 'heads': 8}. Best is trial 1 with value: 0.6946176454130282.
+2026-12-22T09:06:02.276454+00:00 [I 2026-12-22 09:06:02,275] Trial 6 finished with value: 0.32415136162928426 and parameters: {'batch_size': 512, 'grad_clip_norm': 3.680148337612601, 'hidden_dim': 64, 'learning_rate': 1.3552388472624416e-05, 'weight_decay': 1.0820047582790509e-06, 'dropout': 0.4575153405127126, 'gnn_layers': 2, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.003329078967819776, 'feature_dropout': 0.15269523542626842, 'heads': 4}. Best is trial 1 with value: 0.6946176454130282.
+2026-12-22T09:06:23.377964+00:00 [I 2026-12-22 09:06:23,377] Trial 7 finished with value: 0.6814503224371646 and parameters: {'batch_size': 512, 'grad_clip_norm': 1.9960231558457568, 'hidden_dim': 128, 'learning_rate': 0.0023318086991903028, 'weight_decay': 2.680377165830684e-06, 'dropout': 0.04650203221995849, 'gnn_layers': 2, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.06351467254867121, 'feature_dropout': 0.18369027031159513, 'heads': 2}. Best is trial 1 with value: 0.6946176454130282.
+2026-12-22T09:07:11.490813+00:00 [I 2026-12-22 09:07:11,490] Trial 8 finished with value: 0.588945234514511 and parameters: {'batch_size': 256, 'grad_clip_norm': 1.5068266676770927, 'hidden_dim': 128, 'learning_rate': 7.224061986192089e-05, 'weight_decay': 3.3627889046637865e-05, 'dropout': 0.7716867386697127, 'gnn_layers': 3, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.02753193513689729, 'feature_dropout': 0.038884988752959385, 'heads': 2}. Best is trial 1 with value: 0.6946176454130282.
+2026-12-22T09:08:11.785345+00:00 [I 2026-12-22 09:08:11,785] Trial 9 finished with value: 0.6314677695475283 and parameters: {'batch_size': 64, 'grad_clip_norm': 0.5599097988928079, 'hidden_dim': 32, 'learning_rate': 0.0006252631031174439, 'weight_decay': 0.016995737752996662, 'dropout': 0.7720926633748493, 'gnn_layers': 3, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.07934856383423178, 'feature_dropout': 0.06062964269927758, 'heads': 4}. Best is trial 1 with value: 0.6946176454130282.
+2026-12-22T09:08:26.624959+00:00 [I 2026-12-22 09:08:26,624] Trial 10 finished with value: 0.598301235375415 and parameters: {'batch_size': 128, 'grad_clip_norm': 2.4801101834834207, 'hidden_dim': 256, 'learning_rate': 0.0008119721537108878, 'weight_decay': 0.0002700669056788577, 'dropout': 0.5319142893795392, 'gnn_layers': 2, 'neighbors_spread': '[10]', 'embedding_dropout': 0.24628943370438594, 'feature_dropout': 0.1707643233111807, 'heads': 4}. Best is trial 1 with value: 0.6946176454130282.
+2026-12-22T09:09:39.349772+00:00 [I 2026-12-22 09:09:39,349] Trial 11 finished with value: 0.5548651003555225 and parameters: {'batch_size': 256, 'grad_clip_norm': 4.67359216327167, 'hidden_dim': 128, 'learning_rate': 2.5494026980460665e-05, 'weight_decay': 0.00027268643925438624, 'dropout': 0.5329511023668221, 'gnn_layers': 2, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.1474979868579677, 'feature_dropout': 0.053767327868602034, 'heads': 1}. Best is trial 1 with value: 0.6946176454130282.
+2026-12-22T09:09:52.104923+00:00 [I 2026-12-22 09:09:52,104] Trial 12 finished with value: 0.5878386436108592 and parameters: {'batch_size': 512, 'grad_clip_norm': 2.7367265727831356, 'hidden_dim': 256, 'learning_rate': 0.0015414912459865491, 'weight_decay': 3.4011401871276535e-06, 'dropout': 0.7490362907483885, 'gnn_layers': 2, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.18153506038993233, 'feature_dropout': 0.12908570694818658, 'heads': 2}. Best is trial 1 with value: 0.6946176454130282.
+2026-12-22T09:10:28.054818+00:00 [I 2026-12-22 09:10:28,054] Trial 13 finished with value: 0.3554107860642744 and parameters: {'batch_size': 512, 'grad_clip_norm': 1.6355934409177757, 'hidden_dim': 32, 'learning_rate': 1.2467274688630545e-05, 'weight_decay': 9.477139984628638e-05, 'dropout': 0.7038790999622643, 'gnn_layers': 1, 'neighbors_spread': '[10]', 'embedding_dropout': 0.07945237874578709, 'feature_dropout': 0.09933148358024216, 'heads': 2}. Best is trial 1 with value: 0.6946176454130282.
+2026-12-22T09:10:42.290959+00:00 [I 2026-12-22 09:10:42,290] Trial 14 finished with value: 0.5995517929358469 and parameters: {'batch_size': 512, 'grad_clip_norm': 1.7828193770624126, 'hidden_dim': 256, 'learning_rate': 0.00028247852703462944, 'weight_decay': 4.9869372709632894e-06, 'dropout': 0.3916071331952561, 'gnn_layers': 1, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.1178290778286064, 'feature_dropout': 0.09071144435958899, 'heads': 8}. Best is trial 1 with value: 0.6946176454130282.
+2026-12-22T09:11:04.351383+00:00 [I 2026-12-22 09:11:04,350] Trial 15 finished with value: 0.6826982549005092 and parameters: {'batch_size': 256, 'grad_clip_norm': 2.0022920902408377, 'hidden_dim': 256, 'learning_rate': 0.0024423665027652115, 'weight_decay': 0.060609209270638495, 'dropout': 0.3030046869338495, 'gnn_layers': 2, 'neighbors_spread': '[10]', 'embedding_dropout': 0.08270672465566613, 'feature_dropout': 0.09831523674008112, 'heads': 8}. Best is trial 1 with value: 0.6946176454130282.
+2026-12-22T09:11:24.351439+00:00 [I 2026-12-22 09:11:24,351] Trial 16 finished with value: 0.6974638066767089 and parameters: {'batch_size': 256, 'grad_clip_norm': 1.1124608986271938, 'hidden_dim': 256, 'learning_rate': 0.00741034909950563, 'weight_decay': 0.045208354395425344, 'dropout': 0.2565615881099208, 'gnn_layers': 3, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.2416541926125973, 'feature_dropout': 0.002582163618980249, 'heads': 2}. Best is trial 16 with value: 0.6974638066767089.
+2026-12-22T09:11:43.640320+00:00 [I 2026-12-22 09:11:43,637] Trial 17 finished with value: 0.6932014602578616 and parameters: {'batch_size': 256, 'grad_clip_norm': 1.4834446071939233, 'hidden_dim': 256, 'learning_rate': 0.00094163259628067, 'weight_decay': 1.3239108823530528e-05, 'dropout': 0.25830384796699946, 'gnn_layers': 2, 'neighbors_spread': '[10]', 'embedding_dropout': 0.28066776075032884, 'feature_dropout': 0.10988977341426526, 'heads': 2}. Best is trial 16 with value: 0.6974638066767089.
+2026-12-22T09:12:00.477315+00:00 [I 2026-12-22 09:12:00,475] Trial 18 finished with value: 0.655509778059271 and parameters: {'batch_size': 256, 'grad_clip_norm': 2.166458689379941, 'hidden_dim': 256, 'learning_rate': 0.006870141525037816, 'weight_decay': 0.06964200621646875, 'dropout': 0.8483358513907555, 'gnn_layers': 2, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.051178914855065184, 'feature_dropout': 0.0674698105536288, 'heads': 2}. Best is trial 16 with value: 0.6974638066767089.
+2026-12-22T09:12:31.355835+00:00 [I 2026-12-22 09:12:31,355] Trial 19 finished with value: 0.6749701410422412 and parameters: {'batch_size': 512, 'grad_clip_norm': 0.9615729131346232, 'hidden_dim': 64, 'learning_rate': 0.0006106831991990041, 'weight_decay': 0.00019749328680693798, 'dropout': 0.25445644383270555, 'gnn_layers': 3, 'neighbors_spread': '[10,5,5]', 'embedding_dropout': 0.16877939529551683, 'feature_dropout': 0.01961252932187496, 'heads': 2}. Best is trial 16 with value: 0.6974638066767089.
+2026-12-22T09:13:11.648333+00:00 [I 2026-12-22 09:13:11,647] Trial 20 finished with value: 0.6929161874308397 and parameters: {'batch_size': 256, 'grad_clip_norm': 2.0405778442901568, 'hidden_dim': 256, 'learning_rate': 0.0012640709230488203, 'weight_decay': 2.202882462559069e-05, 'dropout': 0.3489586719758774, 'gnn_layers': 3, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.23904939725403634, 'feature_dropout': 0.025422273048669765, 'heads': 2}. Best is trial 16 with value: 0.6974638066767089.
+2026-12-22T09:13:49.713636+00:00 [I 2026-12-22 09:13:49,713] Trial 21 finished with value: 0.7127260431075944 and parameters: {'batch_size': 256, 'grad_clip_norm': 0.7308596938813713, 'hidden_dim': 256, 'learning_rate': 0.008706993638813122, 'weight_decay': 0.012196988323381655, 'dropout': 0.34264458507165874, 'gnn_layers': 3, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.2376716228680708, 'feature_dropout': 0.040533987641815004, 'heads': 2}. Best is trial 21 with value: 0.7127260431075944.
+2026-12-22T09:14:31.780327+00:00 [I 2026-12-22 09:14:31,778] Trial 22 finished with value: 0.6749435441020701 and parameters: {'batch_size': 256, 'grad_clip_norm': 0.8412945507057327, 'hidden_dim': 256, 'learning_rate': 0.005763468833133553, 'weight_decay': 0.021350968421999905, 'dropout': 0.14990125178196512, 'gnn_layers': 3, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.271591469710027, 'feature_dropout': 0.008145806596968064, 'heads': 2}. Best is trial 21 with value: 0.7127260431075944.
+2026-12-22T09:14:40.374090+00:00 [I 2026-12-22 09:14:40,373] Trial 23 finished with value: 0.6601279265040372 and parameters: {'batch_size': 512, 'grad_clip_norm': 0.9738024002053747, 'hidden_dim': 256, 'learning_rate': 0.0022991242369633136, 'weight_decay': 0.07904861748996288, 'dropout': 0.27441682457369754, 'gnn_layers': 2, 'neighbors_spread': '[10,5]', 'embedding_dropout': 0.2461656476456696, 'feature_dropout': 0.028611841873489877, 'heads': 2}. Best is trial 21 with value: 0.7127260431075944.
+2026-12-22T09:14:53.859417+00:00 [I 2026-12-22 09:14:53,859] Trial 24 pruned. 
+2026-12-22T09:14:54.028091+00:00 GraphTransformer: finished 25/25 requested additional trials (complete, pruned, or failed); total finished=25
+2026-12-22T09:14:54.395309+00:00 GraphTransformer: selected trial 21, validation macro_f1=0.7127260431075944, test macro_f1=0.6572295548472585; results: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/generated/optuna/GraphTransformer
+2026-12-22T09:14:54.412154+00:00 GraphTransformer: saved tuned settings to /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/config.yaml
+2026-12-22T09:14:57.594931+00:00 [I 2026-12-22 09:14:57,594] A new study created in RDB with name: TabPFN
+2026-12-22T09:14:57.692082+00:00 Reading Nedbit and signals features...
+2026-12-22T09:14:57.697612+00:00 Original Nedbit features
+2026-12-22T09:14:57.702053+00:00                    name  class  degree  ...    NetShort      HeatDiff      InfoDiff
+2026-12-22T09:14:57.702075+00:00 0      cg04890607_HMGA2      1     110  ...  383.233300  6.791008e-01  6.147069e-01
+2026-12-22T09:14:57.702080+00:00 1         cg27628340_TG      0     108  ...  323.805700  6.675796e-02  1.280961e-01
+2026-12-22T09:14:57.702083+00:00 2      cg16767590_PCGF3      1      98  ...  396.538200  8.239713e-01  7.637869e-01
+2026-12-22T09:14:57.702087+00:00 3       cg12126990_AFF3      1     119  ...  405.117700  7.897477e-01  6.859261e-01
+2026-12-22T09:14:57.702090+00:00 4       cg24881255_RAX2      0     120  ...  331.411000  9.419130e-02  1.726362e-01
+2026-12-22T09:14:57.702093+00:00 ...                 ...    ...     ...  ...         ...           ...           ...
+2026-12-22T09:14:57.702096+00:00 9821  cg05460130_EIF5A2      0       1  ...    5.267013  2.962073e-09  2.632212e-09
+2026-12-22T09:14:57.702099+00:00 9822     cg04770020_TPO      0       1  ...    3.893009  3.501809e-07  6.829457e-10
+2026-12-22T09:14:57.702102+00:00 9823   cg11782515_KDM4B      0       1  ...    3.845147  3.821185e-07  7.814376e-11
+2026-12-22T09:14:57.702105+00:00 9824   cg10307230_NAT15      0       1  ...    9.182768  9.067592e-05  3.658308e-05
+2026-12-22T09:14:57.702108+00:00 9825   cg01993818_NPAS3      0       1  ...    9.185427  2.667431e-04  4.262448e-05
+2026-12-22T09:14:57.702111+00:00 
+2026-12-22T09:14:57.702114+00:00 [9826 rows x 8 columns]
+2026-12-22T09:14:57.702118+00:00 ['name', 'ring', 'NetRank', 'HeatDiff', 'InfoDiff']
+2026-12-22T09:14:57.710479+00:00 Selected Nedbit features
+2026-12-22T09:14:57.713378+00:00                    name  ring   NetRank      HeatDiff      InfoDiff
+2026-12-22T09:14:57.713408+00:00 0      cg04890607_HMGA2     1  0.261768  6.791008e-01  6.147069e-01
+2026-12-22T09:14:57.713413+00:00 1         cg27628340_TG     2  1.714674  6.675796e-02  1.280961e-01
+2026-12-22T09:14:57.713416+00:00 2      cg16767590_PCGF3     1  0.100137  8.239713e-01  7.637869e-01
+2026-12-22T09:14:57.713419+00:00 3       cg12126990_AFF3     1  0.166382  7.897477e-01  6.859261e-01
+2026-12-22T09:14:57.713422+00:00 4       cg24881255_RAX2     2  1.635015  9.419130e-02  1.726362e-01
+2026-12-22T09:14:57.713425+00:00 ...                 ...   ...       ...           ...           ...
+2026-12-22T09:14:57.713428+00:00 9821  cg05460130_EIF5A2     5  4.999126  2.962073e-09  2.632212e-09
+2026-12-22T09:14:57.713431+00:00 9822     cg04770020_TPO     5  4.936110  3.501809e-07  6.829457e-10
+2026-12-22T09:14:57.713434+00:00 9823   cg11782515_KDM4B     5  4.961234  3.821185e-07  7.814376e-11
+2026-12-22T09:14:57.713437+00:00 9824   cg10307230_NAT15     3  2.865427  9.067592e-05  3.658308e-05
+2026-12-22T09:14:57.713440+00:00 9825   cg01993818_NPAS3     3  2.689219  2.667431e-04  4.262448e-05
+2026-12-22T09:14:57.713443+00:00 
+2026-12-22T09:14:57.713447+00:00 [9826 rows x 5 columns]
+2026-12-22T09:14:58.281494+00:00 DNA Meth features: (9826, 72)
+2026-12-22T09:14:58.281528+00:00 Nebit features: (9826, 5)
+2026-12-22T09:14:58.282000+00:00 Combined features: (9826, 77)
+2026-12-22T09:14:58.282431+00:00 Assigning labels...
+2026-12-22T09:14:58.695777+00:00 nebit_dnam_features_embeddings: (9826, 76)
+2026-12-22T09:14:58.716432+00:00       ring   NetRank      HeatDiff  ...        69        70        71
+2026-12-22T09:14:58.716463+00:00 0        1  0.261768  6.791008e-01  ...  0.433740  0.396249  0.236765
+2026-12-22T09:14:58.716468+00:00 1        2  1.714674  6.675796e-02  ...  0.438647  0.582444  0.329474
+2026-12-22T09:14:58.716472+00:00 2        1  0.100137  8.239713e-01  ...  0.257782  0.136749  0.457380
+2026-12-22T09:14:58.716475+00:00 3        1  0.166382  7.897477e-01  ...  0.118809  0.118410  0.430396
+2026-12-22T09:14:58.716478+00:00 4        2  1.635015  9.419130e-02  ...  0.656686  0.282344  0.399183
+2026-12-22T09:14:58.716481+00:00 ...    ...       ...           ...  ...       ...       ...       ...
+2026-12-22T09:14:58.716503+00:00 9821     5  4.999126  2.962073e-09  ...  0.032150  0.039316  0.053640
+2026-12-22T09:14:58.716506+00:00 9822     5  4.936110  3.501809e-07  ...  0.948540  1.000000  0.959719
+2026-12-22T09:14:58.716509+00:00 9823     5  4.961234  3.821185e-07  ...  0.938494  0.911281  0.965190
+2026-12-22T09:14:58.716512+00:00 9824     3  2.865427  9.067592e-05  ...  0.862511  0.946488  0.908583
+2026-12-22T09:14:58.716515+00:00 9825     3  2.689219  2.667431e-04  ...  0.719681  0.973635  0.855352
+2026-12-22T09:14:58.716518+00:00 
+2026-12-22T09:14:58.716522+00:00 [9826 rows x 76 columns]
+2026-12-22T09:14:58.736562+00:00 TabPFN: requesting 25 additional trials; previous finished trials=0; timeout=None; results: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/generated/optuna/TabPFN
+2026-12-22T09:15:22.194463+00:00 [I 2026-12-22 09:15:22,194] Trial 0 finished with value: 0.7166493401920839 and parameters: {'n_estimators': 32, 'softmax_temperature': 1.2366695980112237, 'balance_probabilities': False, 'average_before_softmax': False}. Best is trial 0 with value: 0.7166493401920839.
+2026-12-22T09:15:44.707544+00:00 [I 2026-12-22 09:15:44,707] Trial 1 finished with value: 0.7100890440410677 and parameters: {'n_estimators': 32, 'softmax_temperature': 0.9417134884612358, 'balance_probabilities': True, 'average_before_softmax': False}. Best is trial 0 with value: 0.7166493401920839.
+2026-12-22T09:15:57.231180+00:00 [I 2026-12-22 09:15:57,231] Trial 2 finished with value: 0.7101994652428943 and parameters: {'n_estimators': 16, 'softmax_temperature': 1.402521390112216, 'balance_probabilities': False, 'average_before_softmax': False}. Best is trial 0 with value: 0.7166493401920839.
+2026-12-22T09:16:11.255167+00:00 [I 2026-12-22 09:16:11,254] Trial 3 finished with value: 0.7096884115973113 and parameters: {'n_estimators': 16, 'softmax_temperature': 1.034886728745269, 'balance_probabilities': True, 'average_before_softmax': True}. Best is trial 0 with value: 0.7166493401920839.
+2026-12-22T09:16:20.066236+00:00 [I 2026-12-22 09:16:20,066] Trial 4 finished with value: 0.7211743493725672 and parameters: {'n_estimators': 8, 'softmax_temperature': 0.9940318663019178, 'balance_probabilities': False, 'average_before_softmax': True}. Best is trial 4 with value: 0.7211743493725672.
+2026-12-22T09:16:43.263267+00:00 [I 2026-12-22 09:16:43,263] Trial 5 finished with value: 0.7091775818963361 and parameters: {'n_estimators': 32, 'softmax_temperature': 0.5261695372309636, 'balance_probabilities': True, 'average_before_softmax': False}. Best is trial 4 with value: 0.7211743493725672.
+2026-12-22T09:16:56.415629+00:00 [I 2026-12-22 09:16:56,415] Trial 6 finished with value: 0.7107378148696771 and parameters: {'n_estimators': 16, 'softmax_temperature': 1.4812510806208388, 'balance_probabilities': False, 'average_before_softmax': False}. Best is trial 4 with value: 0.7211743493725672.
+2026-12-22T09:17:09.028425+00:00 [I 2026-12-22 09:17:09,028] Trial 7 finished with value: 0.7008743265764406 and parameters: {'n_estimators': 16, 'softmax_temperature': 0.6979518227718006, 'balance_probabilities': True, 'average_before_softmax': False}. Best is trial 4 with value: 0.7211743493725672.
+2026-12-22T09:17:13.782321+00:00 [I 2026-12-22 09:17:13,780] Trial 8 finished with value: 0.6789440298939479 and parameters: {'n_estimators': 4, 'softmax_temperature': 0.7921747478240383, 'balance_probabilities': False, 'average_before_softmax': False}. Best is trial 4 with value: 0.7211743493725672.
+2026-12-22T09:17:21.275577+00:00 [I 2026-12-22 09:17:21,275] Trial 9 finished with value: 0.7078088413194993 and parameters: {'n_estimators': 4, 'softmax_temperature': 0.6331251339007424, 'balance_probabilities': True, 'average_before_softmax': True}. Best is trial 4 with value: 0.7211743493725672.
+2026-12-22T09:17:43.403135+00:00 [I 2026-12-22 09:17:43,402] Trial 10 finished with value: 0.7014859106395677 and parameters: {'n_estimators': 32, 'softmax_temperature': 1.3151655891634226, 'balance_probabilities': True, 'average_before_softmax': False}. Best is trial 4 with value: 0.7211743493725672.
+2026-12-22T09:17:47.989340+00:00 [I 2026-12-22 09:17:47,989] Trial 11 finished with value: 0.7110920146548452 and parameters: {'n_estimators': 4, 'softmax_temperature': 0.7128115091985204, 'balance_probabilities': False, 'average_before_softmax': True}. Best is trial 4 with value: 0.7211743493725672.
+2026-12-22T09:17:57.979833+00:00 [I 2026-12-22 09:17:57,979] Trial 12 finished with value: 0.714497836766627 and parameters: {'n_estimators': 16, 'softmax_temperature': 1.0315944669153092, 'balance_probabilities': False, 'average_before_softmax': True}. Best is trial 4 with value: 0.7211743493725672.
+2026-12-22T09:18:21.307359+00:00 [I 2026-12-22 09:18:21,307] Trial 13 finished with value: 0.7156870795853649 and parameters: {'n_estimators': 32, 'softmax_temperature': 0.7770539181246117, 'balance_probabilities': True, 'average_before_softmax': True}. Best is trial 4 with value: 0.7211743493725672.
+2026-12-22T09:18:28.469016+00:00 [I 2026-12-22 09:18:28,468] Trial 14 finished with value: 0.712601012296937 and parameters: {'n_estimators': 8, 'softmax_temperature': 0.9993523970297459, 'balance_probabilities': True, 'average_before_softmax': True}. Best is trial 4 with value: 0.7211743493725672.
+2026-12-22T09:18:33.050857+00:00 [I 2026-12-22 09:18:33,050] Trial 15 finished with value: 0.7110920146548452 and parameters: {'n_estimators': 4, 'softmax_temperature': 0.9219096011759225, 'balance_probabilities': False, 'average_before_softmax': True}. Best is trial 4 with value: 0.7211743493725672.
+2026-12-22T09:18:51.358780+00:00 [I 2026-12-22 09:18:51,358] Trial 16 finished with value: 0.718558296249381 and parameters: {'n_estimators': 32, 'softmax_temperature': 0.5110969298927326, 'balance_probabilities': True, 'average_before_softmax': True}. Best is trial 4 with value: 0.7211743493725672.
+2026-12-22T09:19:08.718347+00:00 [I 2026-12-22 09:19:08,718] Trial 17 finished with value: 0.7225467899666862 and parameters: {'n_estimators': 32, 'softmax_temperature': 1.3081124452180937, 'balance_probabilities': False, 'average_before_softmax': True}. Best is trial 17 with value: 0.7225467899666862.
+2026-12-22T09:19:15.056645+00:00 [I 2026-12-22 09:19:15,056] Trial 18 finished with value: 0.7131659218501747 and parameters: {'n_estimators': 8, 'softmax_temperature': 0.8888304808241704, 'balance_probabilities': True, 'average_before_softmax': False}. Best is trial 17 with value: 0.7225467899666862.
+2026-12-22T09:19:19.924786+00:00 [I 2026-12-22 09:19:19,924] Trial 19 finished with value: 0.6756813520625338 and parameters: {'n_estimators': 4, 'softmax_temperature': 0.6898361810926101, 'balance_probabilities': False, 'average_before_softmax': False}. Best is trial 17 with value: 0.7225467899666862.
+2026-12-22T09:19:26.275097+00:00 [I 2026-12-22 09:19:26,274] Trial 20 finished with value: 0.7211743493725672 and parameters: {'n_estimators': 8, 'softmax_temperature': 1.2537610229696141, 'balance_probabilities': False, 'average_before_softmax': True}. Best is trial 17 with value: 0.7225467899666862.
+2026-12-22T09:19:33.828900+00:00 [I 2026-12-22 09:19:33,828] Trial 21 finished with value: 0.7211743493725672 and parameters: {'n_estimators': 8, 'softmax_temperature': 1.1905262623535704, 'balance_probabilities': False, 'average_before_softmax': True}. Best is trial 17 with value: 0.7225467899666862.
+2026-12-22T09:19:54.599389+00:00 [I 2026-12-22 09:19:54,599] Trial 22 finished with value: 0.7225467899666862 and parameters: {'n_estimators': 32, 'softmax_temperature': 1.4631600582784314, 'balance_probabilities': False, 'average_before_softmax': True}. Best is trial 17 with value: 0.7225467899666862.
+2026-12-22T09:20:14.005218+00:00 [I 2026-12-22 09:20:14,005] Trial 23 finished with value: 0.7225467899666862 and parameters: {'n_estimators': 32, 'softmax_temperature': 1.4638408726444425, 'balance_probabilities': False, 'average_before_softmax': True}. Best is trial 17 with value: 0.7225467899666862.
+2026-12-22T09:20:33.603907+00:00 [I 2026-12-22 09:20:33,603] Trial 24 finished with value: 0.7225467899666862 and parameters: {'n_estimators': 32, 'softmax_temperature': 1.4502816878811424, 'balance_probabilities': False, 'average_before_softmax': True}. Best is trial 17 with value: 0.7225467899666862.
+2026-12-22T09:20:34.599099+00:00 TabPFN: finished 25/25 requested additional trials (complete, pruned, or failed); total finished=25
+2026-12-22T09:20:52.798827+00:00 TabPFN: selected trial 17, validation macro_f1=0.7225467899666862, test macro_f1=0.7167128271515454; results: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/generated/optuna/TabPFN
+2026-12-22T09:20:52.823301+00:00 TabPFN: saved tuned settings to /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/config.yaml
+2026-12-22T09:20:55.640744+00:00 [I 2026-12-22 09:20:55,640] A new study created in RDB with name: XGBoost
+2026-12-22T09:20:55.964313+00:00 Reading Nedbit and signals features...
+2026-12-22T09:20:55.972204+00:00 Original Nedbit features
+2026-12-22T09:20:55.980379+00:00                    name  class  degree  ...    NetShort      HeatDiff      InfoDiff
+2026-12-22T09:20:55.980392+00:00 0      cg04890607_HMGA2      1     110  ...  383.233300  6.791008e-01  6.147069e-01
+2026-12-22T09:20:55.980397+00:00 1         cg27628340_TG      0     108  ...  323.805700  6.675796e-02  1.280961e-01
+2026-12-22T09:20:55.980401+00:00 2      cg16767590_PCGF3      1      98  ...  396.538200  8.239713e-01  7.637869e-01
+2026-12-22T09:20:55.980406+00:00 3       cg12126990_AFF3      1     119  ...  405.117700  7.897477e-01  6.859261e-01
+2026-12-22T09:20:55.980410+00:00 4       cg24881255_RAX2      0     120  ...  331.411000  9.419130e-02  1.726362e-01
+2026-12-22T09:20:55.980414+00:00 ...                 ...    ...     ...  ...         ...           ...           ...
+2026-12-22T09:20:55.980418+00:00 9821  cg05460130_EIF5A2      0       1  ...    5.267013  2.962073e-09  2.632212e-09
+2026-12-22T09:20:55.980422+00:00 9822     cg04770020_TPO      0       1  ...    3.893009  3.501809e-07  6.829457e-10
+2026-12-22T09:20:55.980426+00:00 9823   cg11782515_KDM4B      0       1  ...    3.845147  3.821185e-07  7.814376e-11
+2026-12-22T09:20:55.980431+00:00 9824   cg10307230_NAT15      0       1  ...    9.182768  9.067592e-05  3.658308e-05
+2026-12-22T09:20:55.980435+00:00 9825   cg01993818_NPAS3      0       1  ...    9.185427  2.667431e-04  4.262448e-05
+2026-12-22T09:20:55.980439+00:00 
+2026-12-22T09:20:55.980443+00:00 [9826 rows x 8 columns]
+2026-12-22T09:20:55.980447+00:00 ['name', 'ring', 'NetRank', 'HeatDiff', 'InfoDiff']
+2026-12-22T09:20:55.991730+00:00 Selected Nedbit features
+2026-12-22T09:20:55.994657+00:00                    name  ring   NetRank      HeatDiff      InfoDiff
+2026-12-22T09:20:55.994666+00:00 0      cg04890607_HMGA2     1  0.261768  6.791008e-01  6.147069e-01
+2026-12-22T09:20:55.994671+00:00 1         cg27628340_TG     2  1.714674  6.675796e-02  1.280961e-01
+2026-12-22T09:20:55.994675+00:00 2      cg16767590_PCGF3     1  0.100137  8.239713e-01  7.637869e-01
+2026-12-22T09:20:55.994679+00:00 3       cg12126990_AFF3     1  0.166382  7.897477e-01  6.859261e-01
+2026-12-22T09:20:55.994683+00:00 4       cg24881255_RAX2     2  1.635015  9.419130e-02  1.726362e-01
+2026-12-22T09:20:55.994687+00:00 ...                 ...   ...       ...           ...           ...
+2026-12-22T09:20:55.994691+00:00 9821  cg05460130_EIF5A2     5  4.999126  2.962073e-09  2.632212e-09
+2026-12-22T09:20:55.994695+00:00 9822     cg04770020_TPO     5  4.936110  3.501809e-07  6.829457e-10
+2026-12-22T09:20:55.994699+00:00 9823   cg11782515_KDM4B     5  4.961234  3.821185e-07  7.814376e-11
+2026-12-22T09:20:55.994703+00:00 9824   cg10307230_NAT15     3  2.865427  9.067592e-05  3.658308e-05
+2026-12-22T09:20:55.994707+00:00 9825   cg01993818_NPAS3     3  2.689219  2.667431e-04  4.262448e-05
+2026-12-22T09:20:55.994712+00:00 
+2026-12-22T09:20:55.994716+00:00 [9826 rows x 5 columns]
+2026-12-22T09:20:56.569655+00:00 DNA Meth features: (9826, 72)
+2026-12-22T09:20:56.569690+00:00 Nebit features: (9826, 5)
+2026-12-22T09:20:56.570202+00:00 Combined features: (9826, 77)
+2026-12-22T09:20:56.570675+00:00 Assigning labels...
+2026-12-22T09:20:56.999379+00:00 nebit_dnam_features_embeddings: (9826, 76)
+2026-12-22T09:20:57.022315+00:00       ring   NetRank      HeatDiff  ...        69        70        71
+2026-12-22T09:20:57.022340+00:00 0        1  0.261768  6.791008e-01  ...  0.433740  0.396249  0.236765
+2026-12-22T09:20:57.022345+00:00 1        2  1.714674  6.675796e-02  ...  0.438647  0.582444  0.329474
+2026-12-22T09:20:57.022348+00:00 2        1  0.100137  8.239713e-01  ...  0.257782  0.136749  0.457380
+2026-12-22T09:20:57.022352+00:00 3        1  0.166382  7.897477e-01  ...  0.118809  0.118410  0.430396
+2026-12-22T09:20:57.022355+00:00 4        2  1.635015  9.419130e-02  ...  0.656686  0.282344  0.399183
+2026-12-22T09:20:57.022358+00:00 ...    ...       ...           ...  ...       ...       ...       ...
+2026-12-22T09:20:57.022361+00:00 9821     5  4.999126  2.962073e-09  ...  0.032150  0.039316  0.053640
+2026-12-22T09:20:57.022364+00:00 9822     5  4.936110  3.501809e-07  ...  0.948540  1.000000  0.959719
+2026-12-22T09:20:57.022367+00:00 9823     5  4.961234  3.821185e-07  ...  0.938494  0.911281  0.965190
+2026-12-22T09:20:57.022370+00:00 9824     3  2.865427  9.067592e-05  ...  0.862511  0.946488  0.908583
+2026-12-22T09:20:57.022373+00:00 9825     3  2.689219  2.667431e-04  ...  0.719681  0.973635  0.855352
+2026-12-22T09:20:57.022376+00:00 
+2026-12-22T09:20:57.022380+00:00 [9826 rows x 76 columns]
+2026-12-22T09:20:57.041427+00:00 XGBoost: requesting 25 additional trials; previous finished trials=0; timeout=None; results: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/generated/optuna/XGBoost
+2026-12-22T09:20:58.352181+00:00 [I 2026-12-22 09:20:58,351] Trial 0 finished with value: 0.6102841552760168 and parameters: {'n_estimators': 1800, 'max_depth': 5, 'learning_rate': 0.0485370005957599, 'min_child_weight': 23.295774284317233, 'subsample': 0.8683347990056118, 'colsample_bytree': 0.9081025695562404, 'gamma': 0.5054328015431236, 'reg_alpha': 2.2719179020495233, 'reg_lambda': 0.07462311122844768, 'max_bin': 128}. Best is trial 0 with value: 0.6102841552760168.
+2026-12-22T09:21:00.254899+00:00 [I 2026-12-22 09:21:00,254] Trial 1 finished with value: 0.6478321278505339 and parameters: {'n_estimators': 1400, 'max_depth': 6, 'learning_rate': 0.047818803068804386, 'min_child_weight': 5.535809921874543, 'subsample': 0.7947006156507579, 'colsample_bytree': 0.5249663797077733, 'gamma': 2.8089591996739838, 'reg_alpha': 0.07892711916411947, 'reg_lambda': 19.376112052540204, 'max_bin': 256}. Best is trial 1 with value: 0.6478321278505339.
+2026-12-22T09:21:04.865520+00:00 [I 2026-12-22 09:21:04,865] Trial 2 finished with value: 0.6422801287758882 and parameters: {'n_estimators': 1000, 'max_depth': 10, 'learning_rate': 0.009722635110411718, 'min_child_weight': 5.717378597511465, 'subsample': 0.5803120385988711, 'colsample_bytree': 0.9053883840447985, 'gamma': 0.17573587312926353, 'reg_alpha': 0.0006515992244184922, 'reg_lambda': 2.147835341599311e-05, 'max_bin': 128}. Best is trial 1 with value: 0.6478321278505339.
+2026-12-22T09:21:07.855748+00:00 [I 2026-12-22 09:21:07,855] Trial 3 finished with value: 0.7000971902596571 and parameters: {'n_estimators': 1400, 'max_depth': 9, 'learning_rate': 0.08612786070188008, 'min_child_weight': 0.6529201300445907, 'subsample': 0.7470159331509589, 'colsample_bytree': 0.7620606813607164, 'gamma': 1.4927062264346151, 'reg_alpha': 0.0001472221858394263, 'reg_lambda': 75.55693651873283, 'max_bin': 512}. Best is trial 3 with value: 0.7000971902596571.
+2026-12-22T09:21:11.195447+00:00 [I 2026-12-22 09:21:11,195] Trial 4 finished with value: 0.7309179124507416 and parameters: {'n_estimators': 1800, 'max_depth': 3, 'learning_rate': 0.016393225672133582, 'min_child_weight': 9.007827736641742, 'subsample': 0.7285598347400897, 'colsample_bytree': 0.5034642402224336, 'gamma': 2.096677283866849, 'reg_alpha': 9.46395952857977e-06, 'reg_lambda': 0.06811096313466894, 'max_bin': 256}. Best is trial 4 with value: 0.7309179124507416.
+2026-12-22T09:21:14.156902+00:00 [I 2026-12-22 09:21:14,156] Trial 5 finished with value: 0.6615193983291285 and parameters: {'n_estimators': 400, 'max_depth': 7, 'learning_rate': 0.021652584613977982, 'min_child_weight': 0.10893232243265813, 'subsample': 0.5482149533192826, 'colsample_bytree': 0.8921173933296414, 'gamma': 2.135015221741571, 'reg_alpha': 6.047368103721869e-07, 'reg_lambda': 0.09835857165788815, 'max_bin': 128}. Best is trial 4 with value: 0.7309179124507416.
+2026-12-22T09:21:16.629975+00:00 [I 2026-12-22 09:21:16,629] Trial 6 finished with value: 0.6702091045544235 and parameters: {'n_estimators': 1000, 'max_depth': 6, 'learning_rate': 0.026258125447672843, 'min_child_weight': 0.8546076650998865, 'subsample': 0.6460873739120192, 'colsample_bytree': 0.7764412950826693, 'gamma': 2.155928058218973, 'reg_alpha': 0.11320214588967484, 'reg_lambda': 0.40381790890183716, 'max_bin': 128}. Best is trial 4 with value: 0.7309179124507416.
+2026-12-22T09:21:21.666883+00:00 [I 2026-12-22 09:21:21,666] Trial 7 finished with value: 0.6700168486546151 and parameters: {'n_estimators': 1100, 'max_depth': 4, 'learning_rate': 0.010085115600201672, 'min_child_weight': 0.4055502109585642, 'subsample': 0.5213317707034559, 'colsample_bytree': 0.613193427158599, 'gamma': 3.128660604921543, 'reg_alpha': 0.005115726318747232, 'reg_lambda': 0.018344987470495202, 'max_bin': 256}. Best is trial 4 with value: 0.7309179124507416.
+2026-12-22T09:21:26.287374+00:00 [I 2026-12-22 09:21:26,287] Trial 8 finished with value: 0.6465666167021775 and parameters: {'n_estimators': 1700, 'max_depth': 10, 'learning_rate': 0.05527743000932957, 'min_child_weight': 4.21321303121069, 'subsample': 0.645218119518062, 'colsample_bytree': 0.6941835965324967, 'gamma': 0.6365274275644123, 'reg_alpha': 8.228176192147557e-07, 'reg_lambda': 1.0975630848336264, 'max_bin': 512}. Best is trial 4 with value: 0.7309179124507416.
+2026-12-22T09:21:28.862061+00:00 [I 2026-12-22 09:21:28,861] Trial 9 finished with value: 0.666961323519768 and parameters: {'n_estimators': 300, 'max_depth': 4, 'learning_rate': 0.026430209616841272, 'min_child_weight': 0.35620744287942263, 'subsample': 0.7657972334576546, 'colsample_bytree': 0.9152894876000623, 'gamma': 3.021077643639274, 'reg_alpha': 4.661281705771602e-07, 'reg_lambda': 0.0011232288887645977, 'max_bin': 256}. Best is trial 4 with value: 0.7309179124507416.
+2026-12-22T09:21:42.153377+00:00 [I 2026-12-22 09:21:42,153] Trial 10 finished with value: 0.6775012439716164 and parameters: {'n_estimators': 1600, 'max_depth': 5, 'learning_rate': 0.006014529257410452, 'min_child_weight': 21.618436419010308, 'subsample': 0.7581196170702096, 'colsample_bytree': 0.870593940190993, 'gamma': 2.992051652459682, 'reg_alpha': 9.004145146248845, 'reg_lambda': 1.8909313501596748e-05, 'max_bin': 512}. Best is trial 4 with value: 0.7309179124507416.
+2026-12-22T09:21:46.342716+00:00 [I 2026-12-22 09:21:46,342] Trial 11 finished with value: 0.7403097107744754 and parameters: {'n_estimators': 1600, 'max_depth': 3, 'learning_rate': 0.050746044498974435, 'min_child_weight': 22.824942759785337, 'subsample': 0.9334476600095436, 'colsample_bytree': 0.6029928768853845, 'gamma': 3.0561230767734218, 'reg_alpha': 6.268828815097257e-05, 'reg_lambda': 0.0040013238987680905, 'max_bin': 512}. Best is trial 11 with value: 0.7403097107744754.
+2026-12-22T09:21:59.150317+00:00 [I 2026-12-22 09:21:59,149] Trial 12 finished with value: 0.7422758727174551 and parameters: {'n_estimators': 900, 'max_depth': 7, 'learning_rate': 0.009490919596239347, 'min_child_weight': 16.331681472746617, 'subsample': 0.5055484649463663, 'colsample_bytree': 0.881738088565671, 'gamma': 3.8652863055567286, 'reg_alpha': 0.0014293216763390148, 'reg_lambda': 71.10823718421774, 'max_bin': 512}. Best is trial 12 with value: 0.7422758727174551.
+2026-12-22T09:22:03.198437+00:00 [I 2026-12-22 09:22:03,198] Trial 13 finished with value: 0.6669497168659715 and parameters: {'n_estimators': 1000, 'max_depth': 9, 'learning_rate': 0.05861201612807979, 'min_child_weight': 1.0578888989834618, 'subsample': 0.6845103372112871, 'colsample_bytree': 0.844262869937634, 'gamma': 3.1080151549806216, 'reg_alpha': 0.1267881761405508, 'reg_lambda': 4.8429886945253145e-06, 'max_bin': 512}. Best is trial 12 with value: 0.7422758727174551.
+2026-12-22T09:22:08.746633+00:00 [I 2026-12-22 09:22:08,746] Trial 14 finished with value: 0.6096247548976811 and parameters: {'n_estimators': 1600, 'max_depth': 7, 'learning_rate': 0.011896859126588546, 'min_child_weight': 18.8414952148881, 'subsample': 0.5947652862645034, 'colsample_bytree': 0.6183560386796779, 'gamma': 0.7052431688846655, 'reg_alpha': 5.11123242020325e-07, 'reg_lambda': 0.4008056321983686, 'max_bin': 256}. Best is trial 12 with value: 0.7422758727174551.
+2026-12-22T09:22:13.828020+00:00 [I 2026-12-22 09:22:13,827] Trial 15 finished with value: 0.6326208119582072 and parameters: {'n_estimators': 1100, 'max_depth': 9, 'learning_rate': 0.047979169564360546, 'min_child_weight': 14.666588635260041, 'subsample': 0.5220125397186779, 'colsample_bytree': 0.6431302439654911, 'gamma': 1.5266996058168387, 'reg_alpha': 0.5210355868163249, 'reg_lambda': 0.6510714858737716, 'max_bin': 512}. Best is trial 12 with value: 0.7422758727174551.
+2026-12-22T09:22:18.216893+00:00 [I 2026-12-22 09:22:18,216] Trial 16 finished with value: 0.7026567944714756 and parameters: {'n_estimators': 300, 'max_depth': 4, 'learning_rate': 0.016170140826201225, 'min_child_weight': 2.429571335654796, 'subsample': 0.5851402146585053, 'colsample_bytree': 0.5991175563425408, 'gamma': 4.586332614225325, 'reg_alpha': 5.6159958120135644e-08, 'reg_lambda': 0.009052679575808407, 'max_bin': 512}. Best is trial 12 with value: 0.7422758727174551.
+2026-12-22T09:22:20.062320+00:00 [I 2026-12-22 09:22:20,062] Trial 17 finished with value: 0.7414386994677289 and parameters: {'n_estimators': 500, 'max_depth': 3, 'learning_rate': 0.10426932182236141, 'min_child_weight': 3.041037532596236, 'subsample': 0.9230340021234544, 'colsample_bytree': 0.9289403685415829, 'gamma': 4.50469224784544, 'reg_alpha': 0.0027444617595005117, 'reg_lambda': 2.432262912763297e-05, 'max_bin': 128}. Best is trial 12 with value: 0.7422758727174551.
+2026-12-22T09:22:23.250953+00:00 [I 2026-12-22 09:22:23,250] Trial 18 finished with value: 0.6973466558515437 and parameters: {'n_estimators': 400, 'max_depth': 4, 'learning_rate': 0.05507013356025084, 'min_child_weight': 0.4437627579524356, 'subsample': 0.6027944962014419, 'colsample_bytree': 0.9482549612833917, 'gamma': 0.46722926969108236, 'reg_alpha': 7.588958659622865e-07, 'reg_lambda': 0.36644413070417625, 'max_bin': 512}. Best is trial 12 with value: 0.7422758727174551.
+2026-12-22T09:22:26.799365+00:00 [I 2026-12-22 09:22:26,798] Trial 19 finished with value: 0.6649188380328244 and parameters: {'n_estimators': 2000, 'max_depth': 8, 'learning_rate': 0.036616326771158114, 'min_child_weight': 2.9108376994569647, 'subsample': 0.7479797404249875, 'colsample_bytree': 0.9932088988644802, 'gamma': 4.225428814425161, 'reg_alpha': 0.001453907099821699, 'reg_lambda': 3.6958831510109005, 'max_bin': 128}. Best is trial 12 with value: 0.7422758727174551.
+2026-12-22T09:22:28.204264+00:00 [I 2026-12-22 09:22:28,204] Trial 20 finished with value: 0.7449919516532549 and parameters: {'n_estimators': 800, 'max_depth': 3, 'learning_rate': 0.12584766966060448, 'min_child_weight': 25.44499774385295, 'subsample': 0.6586649836204825, 'colsample_bytree': 0.9075853852056059, 'gamma': 4.3740456654295015, 'reg_alpha': 0.0018702863802707661, 'reg_lambda': 0.1164415619483462, 'max_bin': 128}. Best is trial 20 with value: 0.7449919516532549.
+2026-12-22T09:22:30.942167+00:00 [I 2026-12-22 09:22:30,941] Trial 21 finished with value: 0.6217535287744214 and parameters: {'n_estimators': 1100, 'max_depth': 6, 'learning_rate': 0.10120901727152616, 'min_child_weight': 26.642514344476684, 'subsample': 0.7844819930245476, 'colsample_bytree': 0.8361838454440417, 'gamma': 4.45575309275313, 'reg_alpha': 0.00022415693942227403, 'reg_lambda': 0.022027888849969486, 'max_bin': 128}. Best is trial 20 with value: 0.7449919516532549.
+2026-12-22T09:22:32.009896+00:00 [I 2026-12-22 09:22:32,009] Trial 22 finished with value: 0.6680366294394279 and parameters: {'n_estimators': 700, 'max_depth': 4, 'learning_rate': 0.2053911473699591, 'min_child_weight': 15.844253765564117, 'subsample': 0.8070375277862141, 'colsample_bytree': 0.9039410330937597, 'gamma': 4.540797085194519, 'reg_alpha': 0.007887846919249914, 'reg_lambda': 0.001005083117207954, 'max_bin': 128}. Best is trial 20 with value: 0.7449919516532549.
+2026-12-22T09:22:35.327311+00:00 [I 2026-12-22 09:22:35,325] Trial 23 finished with value: 0.6381577152300666 and parameters: {'n_estimators': 700, 'max_depth': 7, 'learning_rate': 0.13849417332827543, 'min_child_weight': 24.11232887312736, 'subsample': 0.6872882750173591, 'colsample_bytree': 0.8712503211187905, 'gamma': 3.5792871314330137, 'reg_alpha': 0.024320109099466927, 'reg_lambda': 0.5853926001765284, 'max_bin': 128}. Best is trial 20 with value: 0.7449919516532549.
+2026-12-22T09:22:37.623364+00:00 [I 2026-12-22 09:22:37,623] Trial 24 finished with value: 0.7460749411025831 and parameters: {'n_estimators': 600, 'max_depth': 3, 'learning_rate': 0.05184203511631034, 'min_child_weight': 3.220503838503741, 'subsample': 0.8330112272886857, 'colsample_bytree': 0.9613344702522418, 'gamma': 4.634954745730409, 'reg_alpha': 0.00020284805885835799, 'reg_lambda': 0.019886405885998965, 'max_bin': 128}. Best is trial 24 with value: 0.7460749411025831.
+2026-12-22T09:22:37.869363+00:00 XGBoost: finished 25/25 requested additional trials (complete, pruned, or failed); total finished=25
+2026-12-22T09:22:37.950994+00:00 XGBoost: selected trial 24, validation macro_f1=0.7460749411025831, test macro_f1=0.7577755026606532; results: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/generated/optuna/XGBoost
+2026-12-22T09:22:37.974390+00:00 XGBoost: saved tuned settings to /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/config.yaml
+2026-12-22T09:22:41.415106+00:00 [I 2026-12-22 09:22:41,414] A new study created in RDB with name: TabICL
+2026-12-22T09:22:41.806418+00:00 Reading Nedbit and signals features...
+2026-12-22T09:22:41.818295+00:00 Original Nedbit features
+2026-12-22T09:22:41.819775+00:00                    name  class  degree  ...    NetShort      HeatDiff      InfoDiff
+2026-12-22T09:22:41.819782+00:00 0      cg04890607_HMGA2      1     110  ...  383.233300  6.791008e-01  6.147069e-01
+2026-12-22T09:22:41.819786+00:00 1         cg27628340_TG      0     108  ...  323.805700  6.675796e-02  1.280961e-01
+2026-12-22T09:22:41.819789+00:00 2      cg16767590_PCGF3      1      98  ...  396.538200  8.239713e-01  7.637869e-01
+2026-12-22T09:22:41.819792+00:00 3       cg12126990_AFF3      1     119  ...  405.117700  7.897477e-01  6.859261e-01
+2026-12-22T09:22:41.819795+00:00 4       cg24881255_RAX2      0     120  ...  331.411000  9.419130e-02  1.726362e-01
+2026-12-22T09:22:41.819798+00:00 ...                 ...    ...     ...  ...         ...           ...           ...
+2026-12-22T09:22:41.819801+00:00 9821  cg05460130_EIF5A2      0       1  ...    5.267013  2.962073e-09  2.632212e-09
+2026-12-22T09:22:41.819804+00:00 9822     cg04770020_TPO      0       1  ...    3.893009  3.501809e-07  6.829457e-10
+2026-12-22T09:22:41.819807+00:00 9823   cg11782515_KDM4B      0       1  ...    3.845147  3.821185e-07  7.814376e-11
+2026-12-22T09:22:41.819810+00:00 9824   cg10307230_NAT15      0       1  ...    9.182768  9.067592e-05  3.658308e-05
+2026-12-22T09:22:41.819813+00:00 9825   cg01993818_NPAS3      0       1  ...    9.185427  2.667431e-04  4.262448e-05
+2026-12-22T09:22:41.819816+00:00 
+2026-12-22T09:22:41.819819+00:00 [9826 rows x 8 columns]
+2026-12-22T09:22:41.819824+00:00 ['name', 'ring', 'NetRank', 'HeatDiff', 'InfoDiff']
+2026-12-22T09:22:41.834815+00:00 Selected Nedbit features
+2026-12-22T09:22:41.840846+00:00                    name  ring   NetRank      HeatDiff      InfoDiff
+2026-12-22T09:22:41.840858+00:00 0      cg04890607_HMGA2     1  0.261768  6.791008e-01  6.147069e-01
+2026-12-22T09:22:41.840861+00:00 1         cg27628340_TG     2  1.714674  6.675796e-02  1.280961e-01
+2026-12-22T09:22:41.840864+00:00 2      cg16767590_PCGF3     1  0.100137  8.239713e-01  7.637869e-01
+2026-12-22T09:22:41.840867+00:00 3       cg12126990_AFF3     1  0.166382  7.897477e-01  6.859261e-01
+2026-12-22T09:22:41.840870+00:00 4       cg24881255_RAX2     2  1.635015  9.419130e-02  1.726362e-01
+2026-12-22T09:22:41.840873+00:00 ...                 ...   ...       ...           ...           ...
+2026-12-22T09:22:41.840876+00:00 9821  cg05460130_EIF5A2     5  4.999126  2.962073e-09  2.632212e-09
+2026-12-22T09:22:41.840879+00:00 9822     cg04770020_TPO     5  4.936110  3.501809e-07  6.829457e-10
+2026-12-22T09:22:41.840882+00:00 9823   cg11782515_KDM4B     5  4.961234  3.821185e-07  7.814376e-11
+2026-12-22T09:22:41.840885+00:00 9824   cg10307230_NAT15     3  2.865427  9.067592e-05  3.658308e-05
+2026-12-22T09:22:41.840888+00:00 9825   cg01993818_NPAS3     3  2.689219  2.667431e-04  4.262448e-05
+2026-12-22T09:22:41.840891+00:00 
+2026-12-22T09:22:41.840894+00:00 [9826 rows x 5 columns]
+2026-12-22T09:22:42.408854+00:00 DNA Meth features: (9826, 72)
+2026-12-22T09:22:42.408916+00:00 Nebit features: (9826, 5)
+2026-12-22T09:22:42.409420+00:00 Combined features: (9826, 77)
+2026-12-22T09:22:42.409828+00:00 Assigning labels...
+2026-12-22T09:22:42.862565+00:00 nebit_dnam_features_embeddings: (9826, 76)
+2026-12-22T09:22:42.883525+00:00       ring   NetRank      HeatDiff  ...        69        70        71
+2026-12-22T09:22:42.883547+00:00 0        1  0.261768  6.791008e-01  ...  0.433740  0.396249  0.236765
+2026-12-22T09:22:42.883551+00:00 1        2  1.714674  6.675796e-02  ...  0.438647  0.582444  0.329474
+2026-12-22T09:22:42.883555+00:00 2        1  0.100137  8.239713e-01  ...  0.257782  0.136749  0.457380
+2026-12-22T09:22:42.883558+00:00 3        1  0.166382  7.897477e-01  ...  0.118809  0.118410  0.430396
+2026-12-22T09:22:42.883561+00:00 4        2  1.635015  9.419130e-02  ...  0.656686  0.282344  0.399183
+2026-12-22T09:22:42.883564+00:00 ...    ...       ...           ...  ...       ...       ...       ...
+2026-12-22T09:22:42.883567+00:00 9821     5  4.999126  2.962073e-09  ...  0.032150  0.039316  0.053640
+2026-12-22T09:22:42.883570+00:00 9822     5  4.936110  3.501809e-07  ...  0.948540  1.000000  0.959719
+2026-12-22T09:22:42.883573+00:00 9823     5  4.961234  3.821185e-07  ...  0.938494  0.911281  0.965190
+2026-12-22T09:22:42.883576+00:00 9824     3  2.865427  9.067592e-05  ...  0.862511  0.946488  0.908583
+2026-12-22T09:22:42.883579+00:00 9825     3  2.689219  2.667431e-04  ...  0.719681  0.973635  0.855352
+2026-12-22T09:22:42.883582+00:00 
+2026-12-22T09:22:42.883585+00:00 [9826 rows x 76 columns]
+2026-12-22T09:22:42.904443+00:00 TabICL: requesting 25 additional trials; previous finished trials=0; timeout=None; results: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/generated/optuna/TabICL
+2026-12-22T09:22:57.744857+00:00 [I 2026-12-22 09:22:57,744] Trial 0 finished with value: 0.7344627038890776 and parameters: {'n_estimators': 32, 'softmax_temperature': 1.2366695980112237, 'outlier_threshold': 6.897230834674885, 'feat_shuffle_method': 'random', 'class_shuffle_method': 'shift', 'average_logits': True}. Best is trial 0 with value: 0.7344627038890776.
+2026-12-22T09:23:12.260403+00:00 [I 2026-12-22 09:23:12,259] Trial 1 finished with value: 0.7328817623845904 and parameters: {'n_estimators': 32, 'softmax_temperature': 1.0894012313015158, 'outlier_threshold': 2.29959655649328, 'feat_shuffle_method': 'random', 'class_shuffle_method': 'shift', 'average_logits': False}. Best is trial 0 with value: 0.7344627038890776.
+2026-12-22T09:23:17.640850+00:00 [I 2026-12-22 09:23:17,640] Trial 2 finished with value: 0.7372496011599494 and parameters: {'n_estimators': 8, 'softmax_temperature': 0.6606240771977423, 'outlier_threshold': 6.864660608537583, 'feat_shuffle_method': 'random', 'class_shuffle_method': 'none', 'average_logits': True}. Best is trial 2 with value: 0.7372496011599494.
+2026-12-22T09:23:23.693118+00:00 [I 2026-12-22 09:23:23,692] Trial 3 finished with value: 0.7286194757609699 and parameters: {'n_estimators': 8, 'softmax_temperature': 0.9940318663019178, 'outlier_threshold': 5.144728176328597, 'feat_shuffle_method': 'random', 'class_shuffle_method': 'shift', 'average_logits': True}. Best is trial 2 with value: 0.7372496011599494.
+2026-12-22T09:23:28.304763+00:00 [I 2026-12-22 09:23:28,304] Trial 4 finished with value: 0.7423093142459058 and parameters: {'n_estimators': 4, 'softmax_temperature': 0.9571196694801792, 'outlier_threshold': 2.0415708826692027, 'feat_shuffle_method': 'latin', 'class_shuffle_method': 'shift', 'average_logits': False}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:23:38.642877+00:00 [I 2026-12-22 09:23:38,642] Trial 5 finished with value: 0.7390739045847015 and parameters: {'n_estimators': 8, 'softmax_temperature': 0.5964299066385653, 'outlier_threshold': 6.705408719955697, 'feat_shuffle_method': 'latin', 'class_shuffle_method': 'none', 'average_logits': False}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:23:42.477218+00:00 [I 2026-12-22 09:23:42,477] Trial 6 finished with value: 0.7384962680329407 and parameters: {'n_estimators': 4, 'softmax_temperature': 0.7921747478240383, 'outlier_threshold': 5.317295540992033, 'feat_shuffle_method': 'random', 'class_shuffle_method': 'none', 'average_logits': False}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:23:47.950299+00:00 [I 2026-12-22 09:23:47,950] Trial 7 finished with value: 0.74012299766126 and parameters: {'n_estimators': 4, 'softmax_temperature': 0.5426635414069119, 'outlier_threshold': 3.3583211259031884, 'feat_shuffle_method': 'random', 'class_shuffle_method': 'none', 'average_logits': False}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:23:54.256409+00:00 [I 2026-12-22 09:23:54,254] Trial 8 finished with value: 0.7280199930404798 and parameters: {'n_estimators': 8, 'softmax_temperature': 0.790436239036124, 'outlier_threshold': 4.33020315838996, 'feat_shuffle_method': 'random', 'class_shuffle_method': 'shift', 'average_logits': True}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:24:03.215516+00:00 [I 2026-12-22 09:24:03,215] Trial 9 finished with value: 0.7377722719392447 and parameters: {'n_estimators': 16, 'softmax_temperature': 1.0315944669153092, 'outlier_threshold': 6.983473851200747, 'feat_shuffle_method': 'latin', 'class_shuffle_method': 'shift', 'average_logits': False}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:24:24.329685+00:00 [I 2026-12-22 09:24:24,329] Trial 10 finished with value: 0.7371007948983009 and parameters: {'n_estimators': 32, 'softmax_temperature': 1.0162392341404192, 'outlier_threshold': 6.447127282291916, 'feat_shuffle_method': 'random', 'class_shuffle_method': 'none', 'average_logits': True}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:24:41.419914+00:00 [I 2026-12-22 09:24:41,419] Trial 11 finished with value: 0.7367676960471712 and parameters: {'n_estimators': 32, 'softmax_temperature': 1.3668953200190872, 'outlier_threshold': 3.235914522624614, 'feat_shuffle_method': 'latin', 'class_shuffle_method': 'shift', 'average_logits': True}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:24:54.236318+00:00 [I 2026-12-22 09:24:54,235] Trial 12 finished with value: 0.7351146663908696 and parameters: {'n_estimators': 32, 'softmax_temperature': 0.5110969298927326, 'outlier_threshold': 6.580857062788052, 'feat_shuffle_method': 'latin', 'class_shuffle_method': 'shift', 'average_logits': True}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:25:00.375311+00:00 [I 2026-12-22 09:25:00,373] Trial 13 finished with value: 0.7292511833496281 and parameters: {'n_estimators': 8, 'softmax_temperature': 0.8690206744225742, 'outlier_threshold': 6.131154439251607, 'feat_shuffle_method': 'random', 'class_shuffle_method': 'shift', 'average_logits': True}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:25:17.666081+00:00 [I 2026-12-22 09:25:17,665] Trial 14 finished with value: 0.7328450089903031 and parameters: {'n_estimators': 32, 'softmax_temperature': 0.6895305725290068, 'outlier_threshold': 3.420272464156135, 'feat_shuffle_method': 'random', 'class_shuffle_method': 'shift', 'average_logits': False}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:25:37.929094+00:00 [I 2026-12-22 09:25:37,928] Trial 15 finished with value: 0.7333830980624756 and parameters: {'n_estimators': 32, 'softmax_temperature': 0.5440250794373557, 'outlier_threshold': 3.7175629275858935, 'feat_shuffle_method': 'random', 'class_shuffle_method': 'shift', 'average_logits': True}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:25:57.291316+00:00 [I 2026-12-22 09:25:57,290] Trial 16 finished with value: 0.7416416073309052 and parameters: {'n_estimators': 32, 'softmax_temperature': 0.6702804293170106, 'outlier_threshold': 3.18941067611049, 'feat_shuffle_method': 'latin', 'class_shuffle_method': 'none', 'average_logits': True}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:26:15.791572+00:00 [I 2026-12-22 09:26:15,791] Trial 17 finished with value: 0.741362031336072 and parameters: {'n_estimators': 16, 'softmax_temperature': 1.3460680042469089, 'outlier_threshold': 7.147284422498995, 'feat_shuffle_method': 'latin', 'class_shuffle_method': 'none', 'average_logits': True}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:26:23.661340+00:00 [I 2026-12-22 09:26:23,661] Trial 18 finished with value: 0.7349223263223079 and parameters: {'n_estimators': 16, 'softmax_temperature': 0.7055889924028838, 'outlier_threshold': 7.3790595354007005, 'feat_shuffle_method': 'random', 'class_shuffle_method': 'none', 'average_logits': True}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:26:28.973313+00:00 [I 2026-12-22 09:26:28,972] Trial 19 finished with value: 0.7395779465804994 and parameters: {'n_estimators': 4, 'softmax_temperature': 0.995959480849975, 'outlier_threshold': 7.9185067863737615, 'feat_shuffle_method': 'latin', 'class_shuffle_method': 'none', 'average_logits': False}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:26:45.922445+00:00 [I 2026-12-22 09:26:45,922] Trial 20 finished with value: 0.7400273329220342 and parameters: {'n_estimators': 32, 'softmax_temperature': 0.8417373315153611, 'outlier_threshold': 3.9501402388225113, 'feat_shuffle_method': 'latin', 'class_shuffle_method': 'none', 'average_logits': True}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:26:50.709673+00:00 [I 2026-12-22 09:26:50,709] Trial 21 finished with value: 0.7405706167932532 and parameters: {'n_estimators': 4, 'softmax_temperature': 0.9253567766877364, 'outlier_threshold': 2.049347895934824, 'feat_shuffle_method': 'latin', 'class_shuffle_method': 'shift', 'average_logits': False}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:26:58.230323+00:00 [I 2026-12-22 09:26:58,228] Trial 22 finished with value: 0.738497189990148 and parameters: {'n_estimators': 16, 'softmax_temperature': 1.3147807486877232, 'outlier_threshold': 7.99341586225624, 'feat_shuffle_method': 'latin', 'class_shuffle_method': 'none', 'average_logits': True}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:27:04.225445+00:00 [I 2026-12-22 09:27:04,225] Trial 23 finished with value: 0.7388681367452239 and parameters: {'n_estimators': 4, 'softmax_temperature': 1.2068685555889758, 'outlier_threshold': 3.0121576697174732, 'feat_shuffle_method': 'latin', 'class_shuffle_method': 'shift', 'average_logits': False}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:27:08.393606+00:00 [I 2026-12-22 09:27:08,393] Trial 24 finished with value: 0.7400692442922283 and parameters: {'n_estimators': 4, 'softmax_temperature': 0.7555498821954322, 'outlier_threshold': 2.8353029303398225, 'feat_shuffle_method': 'latin', 'class_shuffle_method': 'shift', 'average_logits': False}. Best is trial 4 with value: 0.7423093142459058.
+2026-12-22T09:27:08.644317+00:00 TabICL: finished 25/25 requested additional trials (complete, pruned, or failed); total finished=25
+2026-12-22T09:27:10.420055+00:00 TabICL: selected trial 4, validation macro_f1=0.7423093142459058, test macro_f1=0.7544925923419131; results: /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/generated/optuna/TabICL
+2026-12-22T09:27:10.444421+00:00 TabICL: saved tuned settings to /home/ubuntu/data/anup/nanodiag-biomarker/aml-only-new-pro/nanodiag_biomarker_prediction/aml_analysis/data_corr_0.5_knn_n_3000_n_neg_10000/config.yaml
+2026-12-22T09:27:12.014321+00:00 END

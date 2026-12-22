@@ -1,94 +1,94 @@
 {
-  "archived_utc": "2026-12-21T09:14:57.295380+00:00",
+  "archived_utc": "2026-12-22T15:33:59.718458+00:00",
   "models": {
     "PNA": {
       "model": "PNA",
       "seed": 62,
-      "graph_sampling_seed": 32,
+      "graph_sampling_seed": 62,
       "loss_step": "epoch",
-      "steps": 75,
+      "steps": 67,
       "nodes": 1573,
-      "unique_candidate_cpgs": 401,
+      "unique_candidate_cpgs": 407,
       "checkpoints": {
-        "best_model_bc_PNA.pt": "e4349717eab86cd255403d4d97765c3957c197877a8bccd37bc675dc6780dccb"
+        "best_model_bc_PNA.pt": "dd2e4720c186bf6f6a7a47a5dfe87f14ccb34868d5443b9a414a93e2489ae1dc"
       }
     },
     "GCN": {
       "model": "GCN",
       "seed": 62,
-      "graph_sampling_seed": 32,
+      "graph_sampling_seed": 62,
       "loss_step": "epoch",
-      "steps": 89,
+      "steps": 82,
       "nodes": 1573,
-      "unique_candidate_cpgs": 375,
+      "unique_candidate_cpgs": 374,
       "checkpoints": {
-        "best_model_bc_GCN.pt": "71cbd8a8af9b8236bdce5a5572e56e2cae934c2ea7de45e2d3b5ef2b03acb4c1"
+        "best_model_bc_GCN.pt": "13afe760abb0901574cb6fe404823918f14ed568e162e8f5ee55fcf74badbea0"
       }
     },
     "GraphSAGE": {
       "model": "GraphSAGE",
       "seed": 62,
-      "graph_sampling_seed": 32,
+      "graph_sampling_seed": 62,
       "loss_step": "epoch",
       "steps": 97,
       "nodes": 1573,
-      "unique_candidate_cpgs": 362,
+      "unique_candidate_cpgs": 360,
       "checkpoints": {
-        "best_model_bc_GraphSAGE.pt": "4df275e83769256866da7f5c692daa075e90a749ff49a4960465611581b83d33"
+        "best_model_bc_GraphSAGE.pt": "11e36f100fc7ef81daa4b9309b3ecfeceffc7fcbc29ef7b102f645307ea85c74"
       }
     },
     "GATv2": {
       "model": "GATv2",
       "seed": 62,
-      "graph_sampling_seed": 32,
+      "graph_sampling_seed": 62,
       "loss_step": "epoch",
-      "steps": 94,
+      "steps": 91,
       "nodes": 1573,
-      "unique_candidate_cpgs": 388,
+      "unique_candidate_cpgs": 392,
       "checkpoints": {
-        "best_model_bc_GATv2.pt": "f8e5535429b44de7620052593736861e4786ff5ff877d5df2f63b077b08dfe29"
+        "best_model_bc_GATv2.pt": "5f182702a2a2a2d6b8d71792973d966270eb49668b90cf575297057d2d572ee2"
       }
     },
     "GraphTransformer": {
       "model": "GraphTransformer",
       "seed": 62,
-      "graph_sampling_seed": 32,
+      "graph_sampling_seed": 62,
       "loss_step": "epoch",
-      "steps": 81,
+      "steps": 93,
       "nodes": 1573,
-      "unique_candidate_cpgs": 393,
+      "unique_candidate_cpgs": 388,
       "checkpoints": {
-        "best_model_bc_GraphTransformer.pt": "071189e577e3f66bfba3e5c44f381ac2643993320bd849a602e9d1419447b3a2"
+        "best_model_bc_GraphTransformer.pt": "bcad52a76ca5ca3333b4b7089b9f351a98caf83cfffeae98da59ccca9cd09575"
       }
     },
     "TabPFN": {
       "model": "TabPFN",
       "seed": 62,
-      "graph_sampling_seed": 32,
+      "graph_sampling_seed": 62,
       "loss_step": "not_applicable_pretrained_inference",
       "steps": 0,
       "nodes": 1573,
       "unique_candidate_cpgs": 186,
       "checkpoints": {
-        "best_model_bc_TabPFN.joblib": "8e7af5ebb537effbda5039f0e0bde504968274bdc6d0740feb09f1e35666f92a"
+        "best_model_bc_TabPFN.joblib": "b54d343e4781e79f29bf624a9075765b28c6bb3b4d07cb4250579e2c78ec7ec7"
       }
     },
     "TabICL": {
       "model": "TabICL",
       "seed": 62,
-      "graph_sampling_seed": 32,
+      "graph_sampling_seed": 62,
       "loss_step": "not_applicable_pretrained_inference",
       "steps": 0,
       "nodes": 1573,
       "unique_candidate_cpgs": 234,
       "checkpoints": {
-        "best_model_bc_TabICL.joblib": "17b9bfaa463fbbb77188acceedccb99f6e0c2d27f1ed6a63c5fac8edb72ff4af"
+        "best_model_bc_TabICL.joblib": "d29ef452779f4c8c9311eb9032f14793bc3c94c957bac40567b45e09fbce6022"
       }
     },
     "XGBoost": {
       "model": "XGBoost",
       "seed": 62,
-      "graph_sampling_seed": 32,
+      "graph_sampling_seed": 62,
       "loss_step": "boosting_round",
       "steps": 392,
       "nodes": 1573,

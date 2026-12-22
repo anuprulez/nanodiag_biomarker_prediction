@@ -1,12 +1,12 @@
 {
   "model": "GraphTransformer",
   "seed": 62,
-  "graph_sampling_seed": 32,
+  "graph_sampling_seed": 62,
   "loss_step": "epoch",
-  "steps": 81,
+  "steps": 93,
   "nodes": 1573,
-  "unique_candidate_cpgs": 393,
+  "unique_candidate_cpgs": 388,
   "checkpoints": {
-    "best_model_bc_GraphTransformer.pt": "071189e577e3f66bfba3e5c44f381ac2643993320bd849a602e9d1419447b3a2"
+    "best_model_bc_GraphTransformer.pt": "bcad52a76ca5ca3333b4b7089b9f351a98caf83cfffeae98da59ccca9cd09575"
   }
 }

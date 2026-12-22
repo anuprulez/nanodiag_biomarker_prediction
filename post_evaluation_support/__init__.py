@@ -24,4 +24,4 @@ def external_reference_results(root):
 
 def panel_threshold(disease):
     """Minimum absolute external methylation difference for the five-run panel."""
-    return {'BC': 0.20, 'AML': 0.30}[disease]
+    return {'BC': 0.20, 'AML': 0.20}[disease]

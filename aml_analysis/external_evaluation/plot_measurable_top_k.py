@@ -23,9 +23,10 @@ INTERNAL = "Internal_delta_beta_AML_minus_healthy"
 EXTERNAL = "Delta_beta_AML_minus_healthy"
 
 
-def rankings(group):
-    table = pd.read_table(group / "data/aml_seeds_niapu_pna_top_k_GSE124413.tsv")
-    pre = group.parents[2] / "preprocessed"
+def rankings(group, accession="GSE124413"):
+    stem = f"NIAPU_vs_PNA_top_k_measurable_{accession}"
+    table = pd.read_table(group / f"data/aml_seeds_niapu_pna_top_k_{accession}.tsv")
+    pre = (group.parents[1] if group.parent.name == "generated" else group.parents[2]) / "preprocessed"
     nodes = pd.read_csv(
         pre / "out_gene_rankings_aml_test.csv", sep=r"\s+", header=None, names=["node", "score", "label"]
     )
@@ -53,10 +54,10 @@ def rankings(group):
             np.testing.assert_allclose(scores.loc[rows.CpG_ID], rows.ranking_score)
             positive.merge(
                 rows[["CpG_ID", "k", "measured", "ranking_score"]], on="CpG_ID", validate="many_to_one"
-            ).to_csv(group / "data" / f"{STEM}_NIAPU_nodes.tsv", sep="\t", index=False)
+            ).to_csv(group / "data" / f"{stem}_NIAPU_nodes.tsv", sep="\t", index=False)
         elif not rows.n_runs.eq(5).all():
             raise ValueError("Expected five-run PNA intersection")
-        measured = rows.Healthy_GSE124413_n.gt(0) & rows.AML_GSE124413_n.gt(0)
+        measured = rows[f"Healthy_{accession}_n"].gt(0) & rows[f"AML_{accession}_n"].gt(0)
         np.testing.assert_array_equal(measured, rows.measured)
         rows = rows[measured].copy()
         rows["measurable_rank"] = np.arange(1, len(rows) + 1)
@@ -65,8 +66,9 @@ def rankings(group):
 
 
 @plt.rc_context({**STYLE, "text.color": INK, "axes.labelcolor": INK})
-def render(group):
-    ranked, n_nodes, n_unique = rankings(group)
+def render(group, accession="GSE124413"):
+    stem = f"NIAPU_vs_PNA_top_k_measurable_{accession}"
+    ranked, n_nodes, n_unique = rankings(group, accession)
     limit = min(map(len, ranked.values()))
     if not limit:
         raise ValueError("No common ranking range")
@@ -77,7 +79,7 @@ def render(group):
     fig.text(
         0.5,
         0.94,
-        "AML external methylation support by measurable CpG rank · GSE124413",
+        f"AML external methylation support by measurable CpG rank · {accession}",
         ha="center",
         fontsize=18,
         fontweight="normal",
@@ -143,15 +145,15 @@ def render(group):
         fontsize=13,
     )
     all_k = pd.concat(records)[["absolute_delta_beta_threshold", "k", "NIAPU", "PNA"]]
-    all_k.to_csv(group / "data" / f"{STEM}.tsv", sep="\t", index=False)
-    all_k[all_k.k.isin(ks)].to_csv(group / "data" / f"{STEM}_selected.tsv", sep="\t", index=False)
-    pd.concat(ranked.values()).to_csv(group / "data" / f"{STEM}_sites.tsv", sep="\t", index=False)
+    all_k.to_csv(group / "data" / f"{stem}.tsv", sep="\t", index=False)
+    all_k[all_k.k.isin(ks)].to_csv(group / "data" / f"{stem}_selected.tsv", sep="\t", index=False)
+    pd.concat(ranked.values()).to_csv(group / "data" / f"{stem}_sites.tsv", sep="\t", index=False)
     for ext in ["pdf", "svg", "png"]:
-        fig.savefig(group / "plots" / f"{STEM}.{ext}", dpi=450)
+        fig.savefig(group / "plots" / f"{stem}.{ext}", dpi=450)
     plt.close(fig)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--folder", type=Path, required=True)
-    render(parser.parse_args().folder / "generated/GSE124413/consensus_delta_beta")
+    render(parser.parse_args().folder / "generated/consensus_delta_beta")

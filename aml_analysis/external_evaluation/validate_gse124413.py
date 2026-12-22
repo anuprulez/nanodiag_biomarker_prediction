@@ -25,7 +25,7 @@ def evaluate(config, generated, ranked, beta, meta, stats, accession):
         f"{len(stats)} CpGs screened, {len(panel)} selected, {beta[panel.CpG_ID].isna().sum().sum()} missing values",
         flush=True,
     )
-    panel.to_csv(generated / "screen.tsv", sep="\t", index=False)
+    panel.to_csv(generated / "consensus_delta_beta/data/screen.tsv", sep="\t", index=False)
 
     panel["External_delta_beta"] = panel[EXTERNAL]
     panel["Internal_delta_beta"] = panel[INTERNAL]
@@ -43,15 +43,16 @@ def evaluate(config, generated, ranked, beta, meta, stats, accession):
 def run(config,offline=False):
     validate_seed_manifest(config)
     ensure_reference(offline=offline)
-    generated=Path(config.p_base).resolve()/'generated'/SERIES
-    generated.mkdir(parents=True,exist_ok=True)
+    generated=Path(config.p_base).resolve()/'generated'
+    (generated/'consensus_delta_beta/data').mkdir(parents=True,exist_ok=True)
+    (generated/'reports').mkdir(exist_ok=True)
     ranked=plots.rankings(config)
     wanted=set(ranked.CpG_ID)
     beta,meta=read_beta(BASE/'raw',wanted)
     stats=pd.read_table(RESULTS/'shared_cpg_statistics.tsv')
     stats=stats.loc[stats.CpG_ID.isin(wanted)].drop(columns=['Genes','annotation_status'])
-    stats.to_csv(generated/'ranked_epic_statistics.tsv',sep='\t',index=False)
-    beta.to_csv(generated/'ranked_epic_beta.tsv.gz',sep='\t')
+    stats.to_csv(generated/'consensus_delta_beta/data/ranked_epic_statistics.tsv',sep='\t',index=False)
+    beta.to_csv(generated/'consensus_delta_beta/data/ranked_epic_beta.tsv.gz',sep='\t')
     evaluate(config,generated,ranked,beta,meta,stats,SERIES)
     from plot_measurable_top_k import render
     from epic_report import validation_bundle

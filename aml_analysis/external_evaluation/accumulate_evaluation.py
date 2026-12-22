@@ -209,7 +209,7 @@ def threshold_delta_beta_composite(data, model, n_runs, effect_threshold):
     return fig, pd.DataFrame(summary)
 
 
-def accumulate_evaluation(config, models=None, *, runs=None, output=None):
+def accumulate_evaluation(config, models=None, *, runs=None, output=None, accession='GSE124413'):
     base = Path(config.p_base)
     run_dirs = sorted((p for p in (base/'evaluation').glob('run*')
                        if p.is_dir() and p.name[3:].isdigit()),
@@ -233,7 +233,7 @@ def accumulate_evaluation(config, models=None, *, runs=None, output=None):
                 table = run/f'likely_positive_common_unique_cpgs_{suffix}.tsv'
                 with table.open() as stream:
                     header = stream.readline()
-                if 'Healthy_GSE' in header and 'Healthy_GSE124413_n' not in header:
+                if 'Healthy_GSE' in header and f'Healthy_{accession}_n' not in header:
                     raise ValueError(f'{table}: obsolete external cohort. Rebuild with --stage accumulate')
                 included.append(run)
             else:

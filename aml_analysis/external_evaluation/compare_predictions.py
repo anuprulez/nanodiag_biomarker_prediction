@@ -142,7 +142,7 @@ def save_plot(fig, output, name, suffix):
     plt.close(fig)
 
 
-def comparison_tables(predictions, internal, external, output, suffix):
+def comparison_tables(predictions, internal, external, output, suffix, *, stats_columns=EXTERNAL_STATS):
     """Match predictions to one externally corrected cohort and export per-run statistics."""
     inference_columns = ['External_p_value','External_FDR','External_CI95_low','External_CI95_high','External_testable']
     matched, plot_data, summary = {}, {}, []
@@ -157,7 +157,7 @@ def comparison_tables(predictions, internal, external, output, suffix):
         # Per-CpG tables should not retain one arbitrary gene's prediction score.
         columns = ['prediction_group', 'CpG_ID', 'Predicted_genes', 'External_genes',
                    'Internal_healthy_mean_beta', 'Internal_AML_mean_beta',
-                   'Internal_delta_beta_AML_minus_healthy', 'Internal_healthy_n', 'Internal_AML_n'] + EXTERNAL_STATS + ['External_minus_internal_delta_beta'] + inference_columns + ['Direction_concordant', 'Internal_absolute_delta_beta', 'External_absolute_delta_beta', 'Absolute_delta_error', 'External_significant', 'Meets_exploratory_criterion']
+                   'Internal_delta_beta_AML_minus_healthy', 'Internal_healthy_n', 'Internal_AML_n'] + stats_columns + ['External_minus_internal_delta_beta'] + inference_columns + ['Direction_concordant', 'Internal_absolute_delta_beta', 'External_absolute_delta_beta', 'Absolute_delta_error', 'External_significant', 'Meets_exploratory_criterion']
         unique = unique[columns].sort_values('CpG_ID')
         unique.to_csv(output_path(output, f'{group}_common_unique_cpgs.tsv', suffix), sep='\t', index=False)
         finite = np.isfinite(unique[['Internal_delta_beta_AML_minus_healthy', EXTERNAL_DELTA]].to_numpy()).all(axis=1)

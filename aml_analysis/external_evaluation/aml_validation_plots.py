@@ -1,7 +1,5 @@
 """Rank test CpGs by discovery evidence and assess external support in AML cohorts."""
 
-import argparse
-import json
 from scipy.stats import t
 from sklearn.decomposition import PCA
 from sklearn.impute import SimpleImputer
@@ -193,11 +191,13 @@ def plot_ranked(groups, output, flag, label, name, accession):
     save(fig, output, name, accession)
 
 
-EPIC_THRESHOLD = 0.20
+EPIC_THRESHOLD = panel_threshold("AML")
 
 
 def support_threshold(accession):
-    return EPIC_THRESHOLD if accession == "GSE124413" else panel_threshold("AML")
+    if accession not in {ACCESSION, "GSE63409"}:
+        raise ValueError(f"AML prioritisation requires {ACCESSION}")
+    return EPIC_THRESHOLD
 
 
 def plot_composite(table, groups, summary, sets, output, accession=ACCESSION, effect_threshold=None):
@@ -205,7 +205,7 @@ def plot_composite(table, groups, summary, sets, output, accession=ACCESSION, ef
     if effect_threshold is None:
         effect_threshold = support_threshold(cohort)
     ink, muted = INK, MUTED
-    colors = (SEED, NIAPU, PNA) if cohort == "GSE124413" else COLORS
+    colors = (SEED, NIAPU, PNA)
     style = {**STYLE, "text.color": ink, "axes.labelcolor": ink}
     with plt.rc_context(style):
         fig = plt.figure(figsize=(13, 9))
@@ -422,22 +422,16 @@ def render_validation(
     group = generated / "consensus_delta_beta"
     dist = generated / "external_delta_beta"
     threshold = support_threshold(accession)
-    if (
-        set(meta.series) != {accession}
-        or meta.label.value_counts().to_dict()
-        != {
-
-
-
-            "GSE124413": {1: 459, 0: 41},
-        }[accession]
-    ):
+    expected = {1: 15, 0: 5} if accession == "GSE63409" else {1: 459, 0: 41}
+    if set(meta.series) != {accession} or meta.label.value_counts().to_dict() != expected:
         raise ValueError("Unexpected external cohort counts")
     ranked = rankings(config)
     ranked = ranked.loc[ranked.group.ne(GROUPS[-1]) | ranked.n_runs.eq(5)].copy()
     ranked = ranked.sort_values(["group", "ranking_score", "CpG_ID"], ascending=[True, False, True])
     ranked["k"] = ranked.groupby("group").cumcount() + 1
     # Compute BH on the complete array before restricting to ranked sites.
+    if reference is None and accession != ACCESSION:
+        raise ValueError("Supply the donor-level reference for GSE63409")
     if reference is None:
         reference = external_inference(pd.read_table(RESULTS / "shared_cpg_statistics.tsv"))
     stats = reference.loc[reference.CpG_ID.isin(ranked.CpG_ID)]
@@ -477,6 +471,8 @@ def render_validation(
 
 
 def discrimination(predictions, accession, count, limitation):
+    if accession not in {"GSE63409", "GSE124413"} or set(predictions.series) != {accession}:
+        raise ValueError("Mixed or unknown classification cohort")
     fig, (roc, pr) = plt.subplots(1, 2, figsize=(11, 5.6), layout="constrained")
     for ax in (roc, pr):
         ax.set(xlim=(0, 1.02), ylim=(0, 1.02), aspect="equal")
@@ -504,19 +500,13 @@ def discrimination(predictions, accession, count, limitation):
     roc.legend(loc="lower right", fontsize=9)
     pr.legend(loc="lower left", fontsize=9)
     fig.suptitle(
-        f"{accession} external classification · {count} PNA-prioritised CpGs\n{limitation}", fontsize=13
+        f"{accession} independent classification · {count} PNA-prioritised CpGs\n{limitation}", fontsize=13
     )
     return fig
 
 
 def panel_plots(original, ometa, external, emeta, panel, group, accession):
-    control = "Healthy marrow"
-    case = {
-
-
-        "GSE124413": "Childhood AML",
-
-    }[accession]
+    control, case = ("Normal donors", "AML donors") if accession == "GSE63409" else ("Healthy marrow", "Childhood AML")
     stem = f"candidate_methylation_effects_{accession}"
     for name, matrix, meta, effect in [
         ("Original", original, ometa, "Internal_delta_beta"),
@@ -581,50 +571,6 @@ def panel_plots(original, ometa, external, emeta, panel, group, accession):
     publication.save_publication(fig, group, f"external_candidate_pca_{accession}")
 
 
-def render_patient_plots(group, features, emeta, accession):
-    """Reuse the fitted classifiers only if the feature and patient IDs agree."""
-    data = group / "data"
-    methods = json.loads((data / "methods.json").read_text())
-    if methods["features"] != features or methods["external_cohorts"] != [accession]:
-        raise ValueError("Saved classification panel differs. Rerun --stage accumulate")
-    original = pd.read_table(data / "original_candidate_beta.tsv.gz", index_col=0)
-    ometa = pd.read_table(data / "original_patient_annotations.tsv", index_col=0)
-    if set(ometa.series) != {"GSE58477"} or ometa.label.value_counts().to_dict() != {1: 62, 0: 10}:
-        raise ValueError("Expected 72 GSE58477 discovery samples")
-    predictions = pd.read_table(data / "candidate_cohort_predictions.tsv")
-    metrics = pd.read_table(data / "candidate_cohort_performance.tsv")
-    transfer = "external_transfer_selected_cohort"
-    observed = predictions.loc[predictions.cohort.eq(transfer)]
-    if observed.model.nunique() != 4:
-        raise ValueError("Expected all four patient classifiers")
-    aucs = []
-    for (model, cohort), rows in predictions.groupby(["model", "cohort"]):
-        meta = emeta if cohort == transfer else ometa
-        ordered = rows.set_index("sample_id", verify_integrity=True).sort_index()
-        if not ordered.label.equals(meta.label.sort_index()) or set(rows.series) != set(meta.series):
-            raise ValueError(f"{model}: incorrect sample IDs or cohort labels")
-        aucs.append(
-            dict(
-                model=model,
-                cohort=cohort,
-                AUROC=roc_auc_score(rows.label, rows.probability),
-                average_precision=average_precision_score(rows.label, rows.probability),
-            )
-        )
-    metrics.merge(pd.DataFrame(aucs), on=["model", "cohort"], validate="one_to_one").to_csv(
-        data / f"candidate_cohort_performance_{accession}.tsv", sep="\t", index=False
-    )
-    with plt.rc_context(STYLE):
-        limitation = "Trained on GSE58477 · independent 450K cohort"
-        fig = discrimination(observed, accession, len(features), limitation)
-        publication.save_publication(fig, group, f"external_ROC_PR_{accession}")
-        fig = candidate_comparison.cohort_confusion_figure(
-            predictions,
-            "AML",
-            f"GSE58477 and {accession} · {len(features)} prioritised CpGs · independent transfer",
-            external_control_label="Healthy",
-        )
-        publication.save_publication(fig, group, f"candidate_cohort_confusion_matrices_{accession}")
 if __name__ == "__main__":
     from validate_gse124413 import main
     main()

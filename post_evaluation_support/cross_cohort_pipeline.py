@@ -104,11 +104,10 @@ def bc_expression_figures(out, executable=None, offline=False, refresh=False, ex
     return steps
 
 
-def aml_expression_figures(out, executable=None, offline=False, refresh=False):
+def prepare_aml_expression(out, executable=None, offline=False, refresh=False, *, replot=False):
     base = out/'methylation_expression'
     steps = {}
-    from .aml_cross_cohort_comparison import main as plot,prepare_expression,symbol_mapper
-    from .validate_aml_cross_cohort import main as validate
+    from .aml_cross_cohort_comparison import prepare_expression,symbol_mapper
     target=base/'cross_cohort_comparison';source=target/'source';data=target/'data'
     for folder in [source,data,target/'plots']:folder.mkdir(parents=True,exist_ok=True)
     download('https://ftp.ncbi.nlm.nih.gov/geo/series/GSE15nnn/GSE15061/matrix/GSE15061_series_matrix.txt.gz',source/'GSE15061_series_matrix.txt.gz',offline)
@@ -116,11 +115,28 @@ def aml_expression_figures(out, executable=None, offline=False, refresh=False):
     hgnc=download(HGNC_URL,source/'HGNC_complete_set.tsv',offline)
     inputs=[source/'GSE15061_series_matrix.txt.gz',source/'GPL570_probe_annotation.tsv',hgnc,HERE/'aml_cross_cohort_comparison.py']
     outputs=[data/'GSE15061_DS_probe_expression.tsv.gz',data/'GPL570_unambiguous_probe_gene_mapping.tsv',data/'GSE15061_sample_metadata.tsv',data/'GSE15061_all_870_records_audit.tsv',data/'group_by_center_counts.tsv']
+    if replot:
+        # A relocated analysis retains absolute paths in its limma manifest.
+        stamp = json.loads((source / 'limma_cache.json').read_text())
+        paths = {p.name: p for p in [*data.iterdir(), HERE / 'aml_expression_limma.R']}
+        for files in (stamp['inputs'], stamp['outputs']):
+            for name, expected in files.items():
+                path = paths[Path(name).name]
+                if digest(path) != expected:
+                    raise ValueError(f'Archived limma file changed: {path}')
+        return {'limma': 'verified archive'}, target, hgnc
     steps['expression']=cached_step('AML unique DS samples and probe mapping',inputs,outputs,source/'expression_cache.json',lambda:prepare_expression(target,symbol_mapper(hgnc)),refresh)
     de=[data/f'all_genes_{model}_limma.tsv' for model in ['center_adjusted','unadjusted']]
     steps['limma']=cached_step('AML center-adjusted and unadjusted limma',[*outputs[:3],HERE/'aml_expression_limma.R'],
                               [*de,data/'GSE15061_normalized_gene_expression.tsv.gz',data/'design_center_adjusted.tsv',data/'design_unadjusted.tsv'],source/'limma_cache.json',
                               lambda:subprocess.run([executable or rscript_path(),str(HERE/'aml_expression_limma.R'),str(target)],check=True),refresh)
+    return steps, target, hgnc
+
+
+def aml_expression_figures(out, executable=None, offline=False, refresh=False, *, replot=False):
+    from .aml_cross_cohort_comparison import main as plot
+    from .validate_aml_cross_cohort import main as validate
+    steps, _, hgnc = prepare_aml_expression(out, executable, offline, refresh, replot=replot)
     plot(out,hgnc_path=hgnc);validate(out)
     return steps
 

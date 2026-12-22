@@ -194,7 +194,7 @@ graph is supported. LP retains its three-panel cohort-comparison layout.
 
 ## Independent patient classification
 
-The classifier panel contains non-seed CpGs called likely positive by PNA in all five GSE58477 runs. The fixed panel comes from `generated/GSE124413/screen.tsv` after applying the primary |Δβ| ≥ 0.20, P < 0.01, FDR < 0.01 and concordant nonzero direction criteria. GSE63409 labels never select features. All four classifiers use five-fold stratified cross-validation within GSE63409. All specimens from a donor stay in the same fold. The classification threshold is 0.5. Imputation uses the corresponding training medians. Metrics count 44 AML and 30 normal cell-fraction specimens from 15 AML and five normal donors. Donors contribute multiple fractions and cell composition differs across groups.
+The classifier panel contains non-seed CpGs called likely positive by PNA in all five GSE58477 runs. The fixed panel comes from `generated/consensus_delta_beta/data/screen.tsv` after applying the primary |Δβ| ≥ 0.20, P < 0.01, FDR < 0.01 and concordant nonzero direction criteria. GSE63409 labels never select features. All four classifiers use five-fold stratified cross-validation within GSE63409. All specimens from a donor stay in the same fold. The classification threshold is 0.5. Imputation uses the corresponding training medians. Metrics count 44 AML and 30 normal cell-fraction specimens from 15 AML and five normal donors. Donors contribute multiple fractions and cell composition differs across groups.
 
 The full accumulation includes classification. To rerun it separately from `aml_analysis/`, use
 
@@ -202,4 +202,4 @@ The full accumulation includes classification. To rerun it separately from `aml_
 python external_evaluation/independent_classification.py --folder data_corr_0.33_knn_n_3000_n_neg_10000
 ```
 
-Offline classification also requires the `GSE63409_series_matrix.txt.gz` file in `external_evaluation/raw/`. Outputs go to `generated/independent_classification_gse63409/`.
+Offline classification also requires the `GSE63409_series_matrix.txt.gz` file in `external_evaluation/raw/`. Outputs go to `generated/independent_classification/`.

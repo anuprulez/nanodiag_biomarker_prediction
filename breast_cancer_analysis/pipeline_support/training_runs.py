@@ -48,14 +48,14 @@ def set_training_seeds(config, number):
         raise ValueError('Training run number must be positive')
     base = int(config.get('training_base_seed', config.SEED))
     config.training_base_seed = base
-    config.graph_sampling_seed = base
     config.SEED = training_seed_for_run(config, number, base)
+    config.graph_sampling_seed = config.SEED
     if 'model_overrides' not in config:
         config.model_overrides = {}
     overrides = config.model_overrides
     # Do not let tuned overrides reintroduce a different seed for one model.
     for settings in overrides.values():
-        settings.graph_sampling_seed = base
+        settings.graph_sampling_seed = config.SEED
         settings.SEED = config.SEED
 
 

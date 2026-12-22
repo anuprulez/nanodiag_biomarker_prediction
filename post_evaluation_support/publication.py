@@ -167,6 +167,10 @@ def external_distribution_figure(panel, matrix, metadata, disease, group_label='
 
 
 def save_tcga_distributions(group, panel, beta, meta):
+    return save_ranked_distributions(group, panel, beta, meta, 'BC', 'TCGA-BRCA', 'Normal')
+
+
+def save_ranked_distributions(group, panel, beta, meta, disease, accession, control):
     """Export a standalone top-20 figure and the complete ranked series."""
     from tempfile import TemporaryDirectory
 
@@ -176,13 +180,14 @@ def save_tcga_distributions(group, panel, beta, meta):
     pages = (len(ranked) + page_size - 1) // page_size
     if not pages or not ranked.CpG_ID.is_unique:
         raise ValueError('Expected a nonempty panel of distinct CpGs')
-    stem = 'external_methylation_cohort_distribution_TCGA-BRCA'
-    folder = group/'plots'/'TCGA-BRCA_all'
+    stem = f'external_methylation_cohort_distribution_{accession}'
+    folder = group/'plots'/('ranked_pages' if disease == 'AML' else f'{accession}_all')
     folder.mkdir(parents=True, exist_ok=True)
-    title = 'Breast cancer prioritised CpGs · TCGA-BRCA'
+    label = 'Breast cancer' if disease == 'BC' else disease
+    title = f'{label} prioritised CpGs · {accession}'
 
     def make_page(subset, caption, subtitle):
-        fig = external_distribution_figure(subset, beta, meta, 'BC', control_label='Normal')
+        fig = external_distribution_figure(subset, beta, meta, disease, control_label=control)
         # Reserve the same physical header and footer space on shorter final pages.
         extra = .32
         height = fig.get_figheight() + .9 + extra

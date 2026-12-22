@@ -1,5 +1,6 @@
 """Cross-validate fixed PNA consensus sites within GSE63409 by donor."""
 import argparse
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -16,8 +17,10 @@ def discovery_panel(config):
     seeds = set(manifest.loc[manifest.source.eq("seed"), "feature_name"].str.split("_").str[0])
     keep = ranked.group.eq("PNA prioritised") & ranked.n_runs.eq(5) & ~ranked.CpG_ID.isin(seeds)
     from replication_metrics import annotate_candidates
-    screen = Path(config.p_base) / "generated/GSE124413/screen.tsv"
+    screen = Path(config.p_base) / "generated/consensus_delta_beta/data/screen.tsv"
     selected = pd.read_table(screen)
+    if "Healthy_GSE124413_n" not in selected or "AML_GSE124413_n" not in selected:
+        raise ValueError("Expected GSE124413 screening statistics")
     checked = annotate_candidates(selected, plots.EPIC_THRESHOLD, p_value_threshold=.01, fdr_threshold=.01)
     if selected.empty or not checked.Meets_exploratory_criterion.all():
         raise ValueError("Invalid GSE124413 primary panel. Rerun --stage accumulate")
@@ -32,7 +35,6 @@ def run(config, offline=False):
     panel = discovery_panel(config)
     import urllib.request
     import tempfile
-    from plot_GSE63409_parts_C_D import main as plot
     source = Path(__file__).parent / "raw/GSE63409_series_matrix.txt.gz"
     if not source.exists():
         if offline:
@@ -43,7 +45,7 @@ def run(config, offline=False):
             urllib.request.urlretrieve("https://ftp.ncbi.nlm.nih.gov/geo/series/GSE63nnn/GSE63409/matrix/" + source.name, part)
             part.replace(source)
     output = Path(config.p_base).resolve() / "generated"
-    group = selected_candidates.group_folder(output, "independent_classification_gse63409")
+    group = selected_candidates.group_folder(output, "independent_classification")
     # Discovery beta values are used only to audit duplicate profiles.
     original = analysis.read_original(config.p_arrays, set(panel.CpG_ID))[panel.CpG_ID]
     settings = foundations.original_settings(plots.ROOT, config)
@@ -54,9 +56,28 @@ def run(config, offline=False):
     panel["measured"] = panel.CpG_ID.isin(x.columns)
     panel.to_csv(group / "data/discovery_panel.tsv", sep="\t", index=False)
     geo.evaluate(group, plan, x, meta)
+    render_predictions(group, panel)
+
+
+def render_predictions(group, panel):
+    """Reuse out-of-fold predictions only for the same panel and donor folds."""
+    from plot_GSE63409_parts_C_D import main as plot
+
+    plan = json.loads((group / "frozen_analysis_plan.json").read_text())
+    if plan["features"] != panel.CpG_ID.tolist() or plan["training"] != "GSE63409":
+        raise ValueError("The archived GSE63409 classifier panel does not match the screen")
+    cv = group / "cross_validation"
+    predictions = pd.read_table(cv / "out_of_fold_predictions.tsv")
+    folds = pd.read_table(cv / "fold_assignments.tsv").set_index("sample_id", verify_integrity=True)
+    if (len(folds) != 74 or folds.donor.nunique() != 20 or set(folds.series) != {"GSE63409"}
+            or set(folds.fold) != set(range(1, 6)) or set(predictions.model) != set(geo.MODELS)):
+        raise ValueError("Incomplete GSE63409 cross-validation")
+    columns = ["series", "donor", "label", "fold"]
+    for _, rows in predictions.groupby("model"):
+        observed = rows.set_index("sample_id", verify_integrity=True)[columns]
+        pd.testing.assert_frame_equal(observed.sort_index(), folds[columns].sort_index())
     plot(group)
-    predictions = pd.read_table(group / "cross_validation/out_of_fold_predictions.tsv")
-    fig = plots.discrimination(predictions, "GSE63409", len(x.columns), "Five-fold donor-grouped CV · 74 specimens from 20 donors")
+    fig = plots.discrimination(predictions, "GSE63409", len(panel), "Five-fold donor-grouped CV · 74 specimens from 20 donors")
     plots.publication.save_publication(fig, group, "GSE63409_CV_ROC_PR")
 
 

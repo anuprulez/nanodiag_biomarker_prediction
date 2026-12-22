@@ -14,7 +14,7 @@ import torch
 def folder():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--folder", type=Path, required=True)
-    return parser.parse_args().folder.resolve() / "generated/GSE124413"
+    return parser.parse_args().folder.resolve() / "generated"
 
 
 import matplotlib.pyplot as plt
@@ -27,6 +27,7 @@ blue, red = "#086996", "#bc481e"
 
 
 def extra(base):
+    accession = "GSE124413" if base.name == "generated" else base.name
     out = base / "model_comparisons"
     data = out / "data"
     summary = pd.read_table(data / "model_summary.tsv")
@@ -63,12 +64,12 @@ def extra(base):
                 ax.boxplot(list(z.values()), vert=False, showfliers=False)
                 ax.set_yticks(range(1, len(z) + 1), list(z))
                 ax.axvline(0, color=red, ls=":")
-                ax.set_xlabel("GSE124413 Δβ − GSE58477 Δβ")
+                ax.set_xlabel(f"{accession} Δβ − GSE58477 Δβ")
             ax.set_title(title)
             ax.grid(axis="x", alpha=0.2)
             ax.set_ylabel("")
         fig.suptitle(
-            "GSE124413   •   "
+            f"{accession}   •   "
             + {
                 "criterion": f"Mean support over five runs at |Δβ| ≥ {plots.EPIC_THRESHOLD:.2f} (± SD)",
                 "sensitivity": "Sensitivity to the external effect threshold",
@@ -84,7 +85,7 @@ def extra(base):
     )
     y = np.arange(len(t))
     ax.hlines(y, t[INTERNAL], t[EXTERNAL], color="#aab4bd")
-    for col, name, color in [(INTERNAL, "GSE58477", blue), (EXTERNAL, "GSE124413", red)]:
+    for col, name, color in [(INTERNAL, "GSE58477", blue), (EXTERNAL, accession, red)]:
         ax.scatter(t[col], y, c=color, label=name)
     ax.axvline(plots.EPIC_THRESHOLD, ls=":", color="gray")
     ax.set_yticks(y, t.CpG_ID)
@@ -110,7 +111,7 @@ def extra(base):
     grid.set_xlabel("PNA run predicting likely positive")
     ax.set_ylim(-0.5, len(t) - 0.5)
     fig.suptitle(
-        f"GSE124413   •   {len(t)} of {a.measured.sum()} measured sites in the PNA union passed at {plots.EPIC_THRESHOLD:.2f}",
+        f"{accession}   •   {len(t)} of {a.measured.sum()} measured sites in the PNA union passed at {plots.EPIC_THRESHOLD:.2f}",
         fontsize=16,
     )
     save(fig, out, "union_effects")
@@ -123,12 +124,12 @@ def extra(base):
     ax.axhline(-plots.EPIC_THRESHOLD, ls=":", color="grey")
     ax.legend()
     ax.set(
-        title="GSE124413   •   PNA predictions by run frequency",
+        title=f"{accession}   •   PNA predictions by run frequency",
         xlabel="GSE58477 Δβ",
-        ylabel="GSE124413 Δβ",
+        ylabel=f"{accession} Δβ",
     )
     save(fig, out, "union_frequency")
-    calls = pd.read_table(base / "consensus_delta_beta/data/aml_seeds_niapu_pna_top_k_GSE124413.tsv")
+    calls = pd.read_table(base / f"consensus_delta_beta/data/aml_seeds_niapu_pna_top_k_{accession}.tsv")
     fig, (ax, bars) = plt.subplots(1, 2, figsize=(13, 6), width_ratios=[1.4, 1], layout="constrained")
     for j, (label, c) in enumerate([("Seeds", red), ("PNA prioritised", blue)]):
         group = calls[calls.group.eq(label) & calls.measured]
@@ -141,7 +142,7 @@ def extra(base):
         bars.text(j, rate + 2, f"{passed.sum()} / {len(group)} ({rate:.1f}%)", ha="center")
     for limit in [-plots.EPIC_THRESHOLD, plots.EPIC_THRESHOLD]:
         ax.axhline(limit, ls=":", color="grey")
-    ax.set(xlabel="GSE58477 Δβ", ylabel="GSE124413 Δβ", title="Filled points pass the primary screen")
+    ax.set(xlabel="GSE58477 Δβ", ylabel=f"{accession} Δβ", title="Filled points pass the primary screen")
     ax.legend()
     bars.set(
         xticks=[0, 1],
@@ -151,7 +152,7 @@ def extra(base):
         ylim=(0, 105),
     )
     fig.suptitle(
-        f"GSE124413   •   Test seeds and five-run PNA   •   |Δβ| ≥ {plots.EPIC_THRESHOLD:.2f}, P and FDR < 0.01, same direction",
+        f"{accession}   •   Test seeds and five-run PNA   •   |Δβ| ≥ {plots.EPIC_THRESHOLD:.2f}, P and FDR < 0.01, same direction",
         fontsize=15,
     )
     save(fig, out, "seed_and_PNA_support")
@@ -189,7 +190,7 @@ def validation_bundle(base):
     ]:
         add("external_delta_beta", key + "_GSE124413", key.replace("_", " "))
     doc.set_toc(toc)
-    doc.save(base / "AML_external_validation_GSE124413.pdf", garbage=4, deflate=True)
+    doc.save(base / "reports/AML_external_validation_GSE124413.pdf", garbage=4, deflate=True)
 
 
 def bundle(base):
@@ -205,9 +206,9 @@ def bundle(base):
                 toc.append([1, label, len(doc) + 1])
             doc.insert_pdf(src)
 
-    add(base / "AML_external_validation_GSE124413.pdf", "GSE124413 validation")
-    add(base / "GSE124413_genomic_expression.pdf", "Genomic context and expression")
-    for path in sorted((base.parent / "pna_cpg_overlap/plots").glob("PNA*.pdf")):
+    add(base / "reports/AML_external_validation_GSE124413.pdf", "GSE124413 validation")
+    add(base / "reports/GSE124413_genomic_expression.pdf", "Genomic context and expression")
+    for path in sorted((base / "pna_cpg_overlap/plots").glob("PNA*.pdf")):
         add(path, "Discovery • " + path.stem.replace("_", " "))
     for path in sorted(
         (base / "model_comparisons/plots").glob("*.pdf"),
@@ -216,7 +217,7 @@ def bundle(base):
         add(path, path.stem.replace("_", " "))
     doc.set_toc(toc)
     print(len(doc), "pages")
-    doc.save(base / "GSE124413_complete_external_validation.pdf", garbage=4, deflate=True)
+    doc.save(base / "reports/GSE124413_complete_external_validation.pdf", garbage=4, deflate=True)
 
 
 if __name__ == "__main__":

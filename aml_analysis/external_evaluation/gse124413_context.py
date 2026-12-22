@@ -121,7 +121,7 @@ def plot_panel(out, title, t, ann, meta, beta, de, canonical, expr, patients, ac
     ax.set(
         title=heading + "\nCpG–gene pairs across independent cohorts",
         xlabel="GSE15061   •   center-adjusted expression log₂ fold change",
-        ylabel="GSE124413   •   Δβ (AML − normal marrow)",
+        ylabel=f"{accession}   •   Δβ (AML − normal)",
     )
     ax.margins(x=0.18, y=0.17)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=2, frameon=False)
@@ -151,7 +151,7 @@ def plot_panel(out, title, t, ann, meta, beta, de, canonical, expr, patients, ac
     )
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2, frameon=False)
     save(fig, "gene_distributions")
-    groups = [(0, "Normal marrow"), (1, "Childhood AML")]
+    groups = [(0, "Normal donors"), (1, "AML donors")] if accession == "GSE63409" else [(0, "Normal marrow"), (1, "Childhood AML")]
     fig, axes = plt.subplots(
         1, len(groups), figsize=(10 if len(groups) == 1 else 16, 9), layout="constrained", squeeze=False
     )
@@ -176,14 +176,14 @@ def main():
     parser.add_argument("--folder", type=Path, required=True)
     parser.add_argument("--offline", action="store_true")
     args = parser.parse_args()
-    render_context(args.folder.resolve() / "generated/GSE124413", "GSE124413", args.offline)
+    render_context(args.folder.resolve() / "generated", "GSE124413", args.offline)
 
 
-def render_context(base, accession, offline=False, rscript=None, refresh=False):
-    cache = base.parent / "GSE124413/.accumulate_cache/expression"
-    if not cache.is_dir():
-        cache = base / ".accumulate_cache/expression"
-    _, target, hgnc = prepare_aml_expression(cache, executable=rscript, offline=offline, refresh=refresh)
+def render_context(base, accession, offline=False, rscript=None, refresh=False, *, replot=False):
+    inputs = base / "consensus_delta_beta/data" if base.name == "generated" else base
+    reports = base / "reports" if base.name == "generated" else base
+    cache = base / ".accumulate_cache/expression"
+    _, target, hgnc = prepare_aml_expression(cache, executable=rscript, offline=offline, refresh=refresh, replot=replot)
     data = target / "data"
     patients = pd.read_table(data / "GSE15061_sample_metadata.tsv", index_col="sample_id")
     expr = pd.read_table(data / "GSE15061_normalized_gene_expression.tsv.gz", index_col=0)
@@ -205,13 +205,13 @@ def render_context(base, accession, offline=False, rscript=None, refresh=False):
         base / f"external_delta_beta/data/external_samples_{accession}.tsv", index_col=0
     )
     beta = pd.read_table(
-        base / "ranked_epic_beta.tsv.gz",
+        inputs / ("ranked_donor_beta.tsv.gz" if accession == "GSE63409" else "ranked_epic_beta.tsv.gz"),
         index_col=0,
     ).loc[meta.index]
     table = pd.read_table(base / f"consensus_delta_beta/data/aml_seeds_niapu_pna_top_k_{accession}.tsv")
     p = table.group.eq("PNA prioritised")
     allp = table[p & table.measured].set_index("CpG_ID").sort_values(EXTERNAL, ascending=False)
-    selected_ids = pd.read_table(base / "screen.tsv").CpG_ID
+    selected_ids = pd.read_table(inputs / "screen.tsv").CpG_ID
     if set(selected_ids) != set(allp.index[allp.within_criterion]):
         raise ValueError("Primary PNA screen and comparison table disagree")
     allp = allp.loc[allp.index.isin(selected_ids)]
@@ -232,6 +232,8 @@ def render_context(base, accession, offline=False, rscript=None, refresh=False):
         ("selected", "screen-positive PNA", allp[allp.within_criterion]),
         ("pna_only", "PNA-only", allp[~allp.index.isin(table.loc[~p, "CpG_ID"])]),
     ]:
+        if t.empty:
+            continue
         out = base / "genomic_expression" / folder
         with plt.rc_context(STYLE):
             plot_panel(out, label, t, ann, meta, beta, de, canonical, expr, patients, accession)
@@ -246,7 +248,7 @@ def render_context(base, accession, offline=False, rscript=None, refresh=False):
                 toc.append([1, label + " • " + stem.replace("_", " "), len(report) + 1])
                 report.insert_pdf(page)
     report.set_toc(toc)
-    report.save(base / f"{accession}_genomic_expression.pdf", garbage=4, deflate=True)
+    report.save(reports / f"{accession}_genomic_expression.pdf", garbage=4, deflate=True)
 
 
 if __name__ == "__main__":

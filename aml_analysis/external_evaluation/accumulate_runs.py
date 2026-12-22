@@ -4,6 +4,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import os
 import subprocess
+import shutil
 from pathlib import Path
 import sys
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,6 +73,8 @@ def main():
     parser.add_argument('--models', nargs='+')
     parser.add_argument('--folder', type=Path)
     parser.add_argument('--offline', action='store_true')
+    parser.add_argument('--replot', action='store_true',
+                        help='Redraw archived runs and reuse verified GSE63409 fold predictions')
     parser.add_argument('--refresh-expression', action='store_true')
     parser.add_argument('--rscript')
     parser.add_argument('--dry-run', action='store_true')
@@ -104,6 +107,19 @@ def main():
         figure_runs = manuscript_runs if len(manuscript_runs) == 5 else runs
         print(f'Figure inputs: {", ".join(run.name for run in figure_runs)}', flush=True)
         before = result_inventory(output)
+        if args.replot:
+            if len(manuscript_runs) != 5 or args.models or not archives:
+                parser.error("--replot requires complete archives and all models")
+            (output / "plots").mkdir(exist_ok=True)
+            for run in figure_runs:
+                subprocess.run([sys.executable, str(ROOT / "train_gnn/replot_run.py"), str(run)],
+                               check=True)
+            # For filenames shared across runs, the latest archive supplies the flat copy.
+            for run in figure_runs:
+                for plot in (run / "generated/plots").glob("*.pdf"):
+                    target = output / "plots" / plot.name
+                    if target.is_file() and not target.is_symlink():
+                        shutil.copyfile(plot, target)
         refresh_feature_importance_titles(output, 'AML', config.get('dpi', 300))
         if not args.models:
             from post_evaluation_support.publish_figures import DATASET, prepare_macro, render_manuscript_genomic_context

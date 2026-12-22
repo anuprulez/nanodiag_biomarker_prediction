@@ -15,16 +15,26 @@ def output(fig, out, name):
     plt.close(fig)
 
 
-def compare(base):
+def compare(base, *, donor_reference=None):
     out = base / "model_comparisons"
     for folder in ["data", "plots"]:
         (out / folder).mkdir(exist_ok=True, parents=True)
-    stats = reference(base).set_index("CpG_ID")
-    prior = pd.read_table(base / "ranked_epic_statistics.tsv", index_col=0)
+    generated = base if base.name == "generated" else base.parent
+    inputs = base / "consensus_delta_beta/data" if base.name == "generated" else base
+    if donor_reference is None:
+        accession = "GSE124413"
+        stats = reference(base).set_index("CpG_ID")
+        prior = pd.read_table(inputs / "ranked_epic_statistics.tsv", index_col=0)
+    else:
+        accession = "GSE63409"
+        stats = donor_reference.set_index("CpG_ID")
+        prior = pd.read_table(base / "ranked_donor_statistics.tsv", index_col=0)
+    if base.name not in ("generated", accession) or f"AML_{accession}_n" not in stats:
+        raise ValueError("Reference cohort does not match report directory")
     np.testing.assert_allclose(stats.loc[prior.index, EXTERNAL], prior[EXTERNAL], atol=1e-10)
     np.testing.assert_allclose(stats.loc[prior.index, "External_FDR"], prior.External_FDR, atol=1e-10)
-    suffix = base.parents[1].name.removeprefix("data_")
-    root = base.parent / "evaluation"
+    suffix = generated.parent.name.removeprefix("data_")
+    root = generated / "evaluation"
     models = sorted(
         p.name.split("_all_predictions_")[1].split("_corr_")[0]
         for p in (root / "run1").glob("likely_positive_all_predictions_*.tsv")
@@ -72,11 +82,11 @@ def compare(base):
             groups[group] = t[t.n_runs.eq(5) & t.measured].copy()
             if model == "PNA" and group == "likely_positive":
                 passed = set(groups[group].loc[groups[group].Meets_exploratory_criterion, "CpG_ID"])
-                assert passed == set(pd.read_table(base / "screen.tsv").CpG_ID)
+                assert passed == set(pd.read_table(inputs / "screen.tsv").CpG_ID)
         print(model, [len(v) for v in groups.values()], flush=True)
         if all(len(v) for v in groups.values()):
             for cut in [0.1, 0.2, 0.3]:
-                fig, _ = threshold_delta_beta_composite(groups, model + " · GSE124413", 5, cut)
+                fig, _ = threshold_delta_beta_composite(groups, f"{model} · {accession}", 5, cut)
                 output(fig, out, f"{model}_delta_beta_{cut:.2f}")
         for label, key in [("internal", INTERNAL), ("external", EXTERNAL)]:
             z = (
@@ -92,7 +102,7 @@ def compare(base):
                 model,
                 label,
             )
-            fig.axes[0].set_ylabel("GSE124413 Δβ")
+            fig.axes[0].set_ylabel(f"{accession} Δβ")
             output(fig, out, f"{model}_top20_{label}")
     summary = pd.DataFrame(rows)
     summary.to_csv(out / "data/model_summary.tsv", sep="\t", index=False)

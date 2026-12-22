@@ -52,14 +52,20 @@ def create_groups(config, runs, models, args):
 
     # Preserve the five-run membership audit and the standard summary exports.
     panel = consensus(output, dataset, runs, 'AML')
-    from independent_classification import run as classify_independent
+    import independent_classification as independent
     base = run(config, offline=args.offline)
-    selected = pd.read_table(base/'screen.tsv')
+    selected = pd.read_table(base/'consensus_delta_beta/data/screen.tsv')
     if set(panel.CpG_ID) != set(selected.CpG_ID):
         raise ValueError('Five-run summary and GSE124413 panel differ')
-    classify_independent(config, offline=args.offline)
-    render_context(base, 'GSE124413', args.offline, args.rscript, args.refresh_expression)
-    publication_groups(config, base, args)
+    if getattr(args, "replot", False):
+        independent.render_predictions(output / "independent_classification",
+                                       independent.discovery_panel(config))
+    else:
+        independent.run(config, offline=args.offline)
+    render_context(base, 'GSE124413', args.offline, args.rscript, args.refresh_expression, replot=args.replot)
+    # The legacy expression export requires a separate 464-control discovery cohort.
+    if not args.replot and config.get('dataset_id') != 'AML_GSE58477':
+        publication_groups(config, base, args)
     compare(base)
     extra(base)
     bundle(base)
@@ -67,11 +73,11 @@ def create_groups(config, runs, models, args):
 
 def publication_groups(config, base, args):
     """Export the three manuscript groups using the primary GSE124413 panel."""
-    output = base.parent
+    output = base if base.name == 'generated' else base.parent
     source = base / 'external_delta_beta'
     selected = pd.read_table(source / 'data/selected_cpgs_GSE124413.tsv')
     features = selected.CpG_ID.tolist()
-    if set(features) != set(pd.read_table(base / 'screen.tsv').CpG_ID):
+    if set(features) != set(pd.read_table(base / 'consensus_delta_beta/data/screen.tsv').CpG_ID):
         raise ValueError('Methylation and primary screen CpGs differ')
     work = base / '.accumulate_cache/expression'
     data = work / 'data'
@@ -86,7 +92,7 @@ def publication_groups(config, base, args):
     cols = ['CpG_ID','UCSC_RefGene_Name','CHR','MAPINFO','UCSC_RefGene_Group',
             'Relation_to_UCSC_CpG_Island','Enhancer','DHS']
     ann.set_index('CpG_ID').loc[features,cols[1:]].to_csv(data/'candidate_genomic_annotation.tsv', sep='\t')
-    aml_expression_figures(work, args.rscript, args.offline, False)
+    aml_expression_figures(work, args.rscript, args.offline, False, replot=args.replot)
     result = work/'methylation_expression/cross_cohort_comparison'
     expr = group_folder(output, 'external_gene_expression_comparison')
     for path in (result/'plots').iterdir():

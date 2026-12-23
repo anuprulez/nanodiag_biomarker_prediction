@@ -152,8 +152,7 @@ def compare_heatmaps(folders, output, models=None):
                 ax.grid(False)
             axes[0].set_ylabel('Preprocessing parameters')
             fig.colorbar(image, ax=axes, label='Macro-F1', shrink=.75, ticks=np.linspace(0,1,6))
-            cohort = 'AML' if ROOT.name=='aml_analysis' else 'Breast Cancer'
-            fig.suptitle(f'{cohort}: Model macro-F1 across data preprocessing configurations', fontsize=18, fontweight='normal')
+            fig.suptitle('AML: Model macro-F1 across data preprocessing configurations', fontsize=18, fontweight='normal')
             for ext in ('pdf', 'svg', 'png'):
                 fig.savefig(output/f'validation_test_macro_f1_by_preprocessing.{ext}', dpi=300, facecolor='white')
         finally:

@@ -54,3 +54,18 @@ coincide. GSE124413 determines the prioritised panel. The GSE63409 figures
 reuse out-of-fold predictions after checking the panel, sample IDs, donor
 assignments and folds. The expression figures use the archived limma results
 after checksum verification. This command does not refit classifiers.
+
+## Local dependencies for archived evaluation
+
+Keep the following paths relative to `aml_analysis/` when moving the evaluation scripts.
+
+| Purpose | Files |
+| --- | --- |
+| Resolve dataset configs, seed inputs, output paths and runs | `pipeline_support/__init__.py`, `dataset_configs.py`, `preprocessing_grid.py`, `seed_inputs.py`, `artifact_layout.py`, `training_runs.py` in the same package |
+| Read model settings and regenerate archived plots | `train_gnn/model_settings.py`, `plot_aggregations.py`, `plot_gnn.py`, `replot_run.py`, `accuracy_composites.py`, `umap_composites.py` in the same directory |
+| Launch pipeline stages and compare folder overlap | `run_pipeline.py`, `pipeline_support/stage_reset.py` and the selected configuration under `config/` |
+| Rebuild panels and reports | Dataset `config.yaml`, its referenced inputs and seed files, five run archives, generated tables and expression cache, plus the reference files described above |
+
+Keep the sibling package `../post_evaluation_support/` and its resources. Its figure publisher can invoke `compare_macro_f1_heatmaps.py` across multiple dataset folders. The implementation of the primary rebuild also imports `switched.py` for shared functions.
+
+Preprocessing, tuning, training and XAI have additional dependencies in `preprocess_raw_data/`, `pipeline_support/` and `train_gnn/`. Those stages are only needed when regenerating their inputs or outputs.

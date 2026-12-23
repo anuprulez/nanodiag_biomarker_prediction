@@ -1237,7 +1237,7 @@ def plot_positive_xai_nodes_raw_values(config):
                 bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.6),
             )
 
-    # Δμ (normal - bc) above each CpG
+    # Δμ (normal - AML) above each CpG
     ymax_per_cpg = df_melted.groupby("CpG")["Value"].max()
     for i, cpg in enumerate(df.columns):
         if cpg not in group_means.index:
@@ -1245,7 +1245,7 @@ def plot_positive_xai_nodes_raw_values(config):
         mu_aml = group_means.loc[cpg].get("Healthy", np.nan)
         mu_normal = group_means.loc[cpg].get("AML", np.nan)
 
-        print(f"{cpg}: normal {mu_normal}, bc {mu_aml}")
+        print(f"{cpg}: normal {mu_normal}, AML {mu_aml}")
         if np.isnan(mu_aml) or np.isnan(mu_normal):
             continue
         dmu = mu_aml - mu_normal

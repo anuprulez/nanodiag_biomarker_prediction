@@ -373,7 +373,7 @@ def combined_xai_figure(xai_pdf, bar_pdf, delta_pdf, output, center, center_name
                     for block in source[0].get_text('dict')['blocks']
                     for line in block.get('lines', []) for span in line['spans']
                     if span['bbox'][1] < source[0].rect.height*.2 and
-                    (span['text'].startswith(('AML:', 'Breast Cancer:',
+                    (span['text'].startswith(('AML:',
                                               'Explanation subgraph of ', 'RN '))
                      or (span['text'].startswith('XAI node ') and ':' in span['text'])
                      or span['text'] == center_name)]

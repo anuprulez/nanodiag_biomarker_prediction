@@ -391,7 +391,7 @@ def counts(table):
 def render_validation(
     config, selected, beta, meta, *, generated=None, reference=None, accession=ACCESSION
 ):
-    """Match the BC ranking design, using only AML discovery scores for ordering."""
+    """Order the ranking plot by AML discovery scores."""
     generated = generated or Path(config.p_base) / "generated"
     group = generated / "consensus_delta_beta"
     dist = generated / "external_delta_beta"

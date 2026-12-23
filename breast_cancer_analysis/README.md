@@ -1,8 +1,7 @@
 # Breast cancer analysis
 
 Start with the [repository run guide](../README.md) for setup, training and
-figure generation. The [Zenodo checklist](../Zenodo_reproducibility.md) lists
-the prepared inputs and where to put them.
+figure generation.
 
 ## Datasets needed to reproduce the analysis
 
@@ -22,8 +21,7 @@ To reproduce the published figures, also restore the manuscript dataset's
 complete `preprocessed/` directory, released configuration, and
 `generated/runs/run1/` through `run5/`. Keep the archived checkpoints,
 predictions, embeddings, metrics, and run metadata. Fresh training can produce
-a different CpG panel. The preprocessing benchmark also uses the first run
-from each of the [ten benchmark configurations](../README.md#preprocessing-benchmark).
+a different CpG panel. See the [preprocessing benchmark](../README.md#preprocessing-benchmark) for the comparison across configurations.
 For offline classification, restore the TabPFN and TabICL checkpoints as well.
 
 ## Prepare the original cohort from GEO
@@ -36,14 +34,14 @@ pass its path with `--seed-ids`.
 
 Run from the repository root. The preparation script downloads the original
 GSE66695 Series Matrix and the pinned MeinteR sample annotation if needed.
-Build in a separate directory so the script can copy the probe exclusion
-files from `raw/`.
+The script builds in `raw/GSE66695/`. The final copy replaces matching files in `raw/`, so use a fresh workspace for regeneration.
 
 ```bash
 (
   cd breast_cancer_analysis &&
   python external_evaluation/download_datasets.py &&
   python preprocess_raw_data/prepare_gse66695.py --output-dir raw/GSE66695 &&
+  python preprocess_raw_data/validate_gse66695_inputs.py &&
   cp -a raw/GSE66695/. raw/
 )
 ```
@@ -59,12 +57,12 @@ In the dataset's `generated/` folder:
 | --- | --- |
 | `runs/` | Archived models, prediction files and training logs |
 | `consensus_delta_beta/` | PNA candidate comparisons and the seeds-versus-prioritised plot |
-| `independent_external_cohort/plots/` | GSE52865 cross-validation figure |
+| `independent_classification_GSE52865/plots/` | GSE52865 independent test confusion matrices for Figure 8 |
 | `xai/` and `umap/` | Node explanations and embedding plots |
 
 See [external evaluation](external_evaluation/README.md) for cohort details.
 
-### PNA UMAP
+### PNA UMAP for Figure 3
 
 Run from the breast cancer analysis directory.
 

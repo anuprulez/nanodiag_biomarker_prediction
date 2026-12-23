@@ -74,9 +74,11 @@ def quality(x, embedding, labels):
                 calinski_harabasz_2d=float(calinski_harabasz_score(embedding, labels)) if valid else None)
 
 
-def render(out, disease, run_name, embeddings, truth, pred, metrics, model='PNA'):
+def render(out, disease, run_name, embeddings, truth, pred, metrics, model='PNA', *, penultimate_pna=False):
     titles = ['NIAPU labels, NeDBIT features', 'NIAPU labels, NeDBIT + DNA methylation features',
               'NIAPU labels, DNA methylation features', f'{model} labels, Final {model} representation']
+    if penultimate_pna:
+        titles[3] = 'PNA labels, Penultimate PNA representation'
     def draw(ax, i):
         e = embeddings[i]
         labels = pred if i == 3 else truth
@@ -106,7 +108,23 @@ def render(out, disease, run_name, embeddings, truth, pred, metrics, model='PNA'
             save_publication(fig, out, f'niapu_umap_{i+1}')
 
 
-def run(root, config, run_name='run1', *, model='PNA', output=None, source=None):
+def pna_penultimate(inputs, weights, predictions):
+    """Replay the GPNA head in evaluation mode on concatenated held-out states."""
+    import torch
+    import torch.nn.functional as F
+
+    x = torch.as_tensor(inputs, dtype=weights['classifier.0.weight'].dtype)
+    hidden = F.linear(x, weights['classifier.0.weight'], weights['classifier.0.bias'])
+    hidden = F.layer_norm(hidden, (hidden.shape[1],), weights['classifier.1.weight'],
+                          weights['classifier.1.bias'])
+    activations = F.gelu(hidden)
+    logits = F.linear(activations, weights['classifier.4.weight'], weights['classifier.4.bias'])
+    np.testing.assert_array_equal(logits.argmax(1).numpy() + 1, predictions,
+                                  err_msg='PNA checkpoint and archived predictions disagree')
+    return activations.numpy()
+
+
+def run(root, config, run_name='run1', *, model='PNA', output=None, source=None, penultimate_pna=False):
     root = Path(root).resolve();base = Path(config.p_base).resolve()
     archive_root = base/'generated'/'runs'
     archive = (archive_root if archive_root.is_dir() else base/'runs')/run_name
@@ -161,27 +179,38 @@ def run(root, config, run_name='run1', *, model='PNA', output=None, source=None)
             embeddings.append(UMAP(**settings).fit_transform(x))  # Never pass labels to UMAP.
         np.savez_compressed(cache, **{f'embedding_{i}':e for i,e in enumerate(embeddings)})
         stamp.write_text(json.dumps(dict(token=token,**provenance),indent=2))
-    # The saved second forward output is h after the final residual convolution
-    # and LayerNorm, not the concatenated input/states or class probabilities.
-    latent_path = source/f'models/embed_conv_{key}_{model}.pt'
-    latent = np.asarray(torch.load(latent_path, map_location='cpu', weights_only=False), dtype=float)
+    if penultimate_pna and model != 'PNA':
+        raise ValueError('The penultimate PNA representation requires a PNA checkpoint')
+    artifact = 'embed_batch_norm' if penultimate_pna else 'embed_conv'
+    latent_path = source/f'models/{artifact}_{key}_{model}.pt'
+    latent = np.asarray(torch.load(latent_path, map_location='cpu', weights_only=False))
     if latent.ndim != 2 or latent.shape[0] != len(names) or not np.isfinite(latent).all():
-        raise ValueError(f'Final {model} representation must match held-out prediction rows and be finite')
-    latent_provenance = dict(layer=f'Final {model} message-passing output after residual LayerNorm (forward output h)',
+        raise ValueError(f'{model} representation must match held-out prediction rows and be finite')
+    if penultimate_pna:
+        weights = torch.load(paths['checkpoint'], map_location='cpu', weights_only=True)
+        latent = pna_penultimate(latent, weights, pred)
+        layer = 'Penultimate PNA classifier activations after GELU from concatenated states'
+        space_d = 'PNA penultimate representation'
+    else:
+        latent = latent.astype(float)
+        layer = f'Final {model} message-passing output after residual LayerNorm (forward output h)'
+        space_d = f'{model} final-layer representation'
+    latent_provenance = dict(layer=layer,
                              source=str(latent_path), source_sha256=digest(latent_path),
                              shape=list(latent.shape), scaling='Saved latent values, without additional scaling',
                              checkpoint_sha256=provenance['source_sha256']['checkpoint'],
                              node_ids_sha256=provenance['source_sha256']['test_ids'],
                              settings=settings, umap_version=provenance['umap_version'])
     latent_token = hashlib.sha256(json.dumps(latent_provenance,sort_keys=True).encode()).hexdigest()
-    latent_cache = out/'cache'/f'niapu_umap_{model.lower()}_last_layer_{run_name}.npz'
+    cache_layer = 'penultimate' if penultimate_pna else 'last_layer'
+    latent_cache = out/'cache'/f'niapu_umap_{model.lower()}_{cache_layer}_{run_name}.npz'
     latent_stamp = latent_cache.with_suffix('.json')
     if latent_cache.exists() and latent_stamp.exists() and json.loads(latent_stamp.read_text()).get('token') == latent_token:
         with np.load(latent_cache) as z:latent_embedding=z['embedding']
-        print(f'{disease}: reuse final-layer {model} UMAP from {run_name}',flush=True)
+        print(f'{disease}: reuse {space_d} UMAP from {run_name}',flush=True)
     else:
         from umap import UMAP
-        print(f'{disease}: UMAP final {model} layer: {latent.shape}',flush=True)
+        print(f'{disease}: UMAP {space_d}: {latent.shape}',flush=True)
         latent_embedding=UMAP(**settings).fit_transform(latent)
         np.savez_compressed(latent_cache,embedding=latent_embedding)
         latent_stamp.write_text(json.dumps(dict(token=latent_token,**latent_provenance),indent=2))
@@ -189,7 +218,7 @@ def run(root, config, run_name='run1', *, model='PNA', output=None, source=None)
     trusts = [float(trustworthiness(x,e,n_neighbors=15,metric=settings['metric'])) for x,e in zip(matrices,embeddings)]
     records=[];coordinates=[]
     for i,(space,label_source,j) in enumerate([('NeDBIT','NIAPU',0),('NeDBIT + DNA methylation','NIAPU',1),
-                                              ('DNA methylation','NIAPU',2),(f'{model} final-layer representation',model,3)]):
+                                              ('DNA methylation','NIAPU',2),(space_d,model,3)]):
         labels=pred if label_source==model else truth
         records.append(dict(panel='ABCD'[i], features=space, labels=label_source,n_nodes=len(names),
                             n_classes=len(np.unique(labels)), **quality(matrices[j],embeddings[j],labels),
@@ -206,9 +235,9 @@ def run(root, config, run_name='run1', *, model='PNA', output=None, source=None)
                   scaling='Median imputation and z scores on the plotted nodes; each block divided by sqrt(nonconstant column count); equal total block variance',
                   supervised_umap=False,raw_class_tensor_to_NIAPU_offset=1,
                   display_palette=dict(name='tab10',alpha=.9,classes={k:dict(label=v[0],color=v[1]) for k,v in CLASSES.items()}))
-    render(out,disease,run_name,embeddings,truth,pred,records,model)
+    render(out,disease,run_name,embeddings,truth,pred,records,model,penultimate_pna=penultimate_pna)
     (out/'umap_manifest.json').write_text(json.dumps(manifest,indent=2))
-    findings = f'All held-out test nodes are included without a likely-positive filter. Panels A–C are colored by NIAPU labels and D by {model} predicted labels; scores and the subtitle are omitted from the figures.'
+    findings = f'All held-out test nodes are included without a likely-positive filter. Panels A–C are colored by NIAPU labels and D by {model} predictions; scores and the subtitle are omitted from the figures.'
     (out/'UMAP_REPORT.md').write_text(f'''# {disease}: NIAPU/{model} UMAP comparison
 
 {findings} Scores remain available in the quality TSV. Negative silhouette values indicate that nodes are, on average, closer to another class than their own; values near zero indicate overlap. These observations concern this representation and node set, not general disease discrimination.
@@ -217,13 +246,13 @@ Four matched panels use {len(names):,} held-out CpG–gene nodes ({manifest['n_u
 
 Colors match the existing training UMAPs (tab10): positive seed blue, likely positive orange, weakly negative green, likely negative red, and reliable negative purple; opacity is 0.9.
 
-A: NeDBIT features colored by NIAPU labels. B: NeDBIT + DNA methylation colored by NIAPU labels. C: DNA methylation colored by NIAPU labels. D: a separate UMAP of the {latent.shape[1]}-dimensional final {model} message-passing representation, colored by {model} predictions. The archived forward output h is the final residual convolution output after LayerNorm, saved as embed_conv; it is not the concatenated input/states, class logits or probabilities. It uses the same UMAP settings as A–C and the same held-out node order, verified against saved node IDs. Saved latent values enter UMAP without additional scaling. DNA methylation columns are patient measurements describing CpG nodes, not patient embeddings. Every panel uses the same held-out nodes. Multiple gene annotations can represent the same CpG and are not independent observations.
+A: NeDBIT features colored by NIAPU labels. B: NeDBIT + DNA methylation colored by NIAPU labels. C: DNA methylation colored by NIAPU labels. D: a separate UMAP of the {latent.shape[1]}-dimensional {space_d}, colored by {model} predictions. {layer}. Input archive is {artifact}. It uses the same UMAP settings as A–C and the same held-out node order, verified against saved node IDs. Saved latent values enter UMAP without additional scaling. DNA methylation columns are patient measurements describing CpG nodes, not patient embeddings. Every panel uses the same held-out nodes. Multiple gene annotations can represent the same CpG and are not independent observations.
 
 Each feature column is median-imputed if needed and standardized on the plotted nodes; constant columns are removed. Each block is divided by the square root of its nonconstant feature count so the many methylation measurements do not overwhelm the NeDBIT block by column count. This is exploratory visualization scaling, not a new {model} input transformation. The archived model's original predictions and final-layer representation are used unchanged. UMAP is unsupervised: labels never enter fitting. UMAP parameters come directly from the archived run configuration, matching the earlier training UMAPs: seed={settings['random_state']}, metric={settings['metric']}, neighbors={settings['n_neighbors']}, min_dist={settings['min_dist']}; all settings are shared across feature spaces. Coordinates are cached with input/checkpoint hashes and UMAP version.
 
 Scores saved to the TSV, without display on figures: silhouette in 2D (higher), silhouette in standardized/block-balanced feature space for A–C or saved {model} latent space for D (higher), Davies–Bouldin in 2D (lower), and trustworthiness at 15 neighbors (higher). The TSV additionally includes Calinski–Harabasz in 2D (higher), node/class totals and NIAPU/{model} adjusted Rand agreement. These metrics measure separation of the supplied labels; no unsupervised clustering or disease classification is performed. Silhouette and Davies–Bouldin scores use Euclidean distances; trustworthiness uses the configured UMAP input metric. Trustworthiness measures preservation of feature-space neighborhoods and does not depend on colors, and is calculated separately for each input representation. Feature-space silhouette is the stronger check on apparent UMAP separation: projection scores alone can be misleading. NIAPU derives labels from graph propagation and NeDBIT describes that graph, so their separation is partly expected. {model} predicts NIAPU classes; sharper predicted-label separation is not independent biological validation. Scores are descriptive, with no independence-based P values.
 
-See data/niapu_umap_quality.tsv, data/niapu_umap_coordinates.tsv and plots/niapu_umap_comparison.pdf (also SVG/300-dpi PNG and individual panels). Feature and final-layer coordinates are cached by run.
+See data/niapu_umap_quality.tsv, data/niapu_umap_coordinates.tsv and plots/niapu_umap_comparison.pdf (also SVG/300-dpi PNG and individual panels). Feature and panel D coordinates are cached by run.
 ''')
     print(pd.DataFrame(records).to_string(index=False),flush=True)
     print(f'{disease}: UMAP complete -> {out}',flush=True)

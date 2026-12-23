@@ -97,16 +97,17 @@ def summary(frame,x,y,label):
                 pearson_r=r.statistic,pearson_p=r.pvalue,spearman_rho=s.statistic,spearman_p=s.pvalue)
 
 
-def make_plot(frame,stats,out):
+def make_plot(frame,stats,out, *, annotation=None, stem=None):
     f=frame.loc[frame.expression_log2FC.notna()].copy()
     with plt.rc_context({'font.family':'DejaVu Sans','font.size':14.3,'axes.labelsize':14.3,
                          'xtick.labelsize':14.3,'ytick.labelsize':14.3,'pdf.fonttype':42,'svg.fonttype':'none'}):
         fig,ax=plt.subplots(figsize=(12.5,8.5))
-        handles,legend_labels=scatter_context(ax,f,out.parents[1]/'data/candidate_genomic_annotation.tsv','expression_log2FC','methylation_delta_beta',out)
+        handles,legend_labels=scatter_context(ax,f,annotation or out.parents[1]/'data/candidate_genomic_annotation.tsv','expression_log2FC','methylation_delta_beta',out)
+        legend_labels = [label.replace("Unannotated", "Other context").replace("unannotated", "Other context") for label in legend_labels]
         extent=max(f.expression_log2FC.abs().max()*1.25,.5)
         ax.set_xlim(-extent,extent);ax.margins(y=.22)
         ax.axvline(0,color='#aaaaaa',lw=1,zorder=0);ax.axhline(0,color='#aaaaaa',lw=1,zorder=0)
-        y_span=float(f.methylation_delta_beta.max()-f.methylation_delta_beta.min())
+        y_span=max(float(f.methylation_delta_beta.max()-f.methylation_delta_beta.min()), .04)
         ax.set_ylim(f.methylation_delta_beta.min()-.25*y_span,f.methylation_delta_beta.max()+.25*y_span)
         ax.set_xlabel('GSE15061 expression log₂FC (AML / control)')
         ax.set_ylabel('Methylation Δβ (AML − control)')
@@ -117,7 +118,7 @@ def make_plot(frame,stats,out):
         fig.tight_layout(rect=[0,.105,1,1],pad=.65)
         unobstructed_labels(fig,ax,f,'expression_log2FC','methylation_delta_beta',out,label_all=True)
 
-    save_publication(fig,out,f'AML_{len(frame)}_CpGs_methylation_vs_GSE15061_expression')
+    save_publication(fig,out,stem or f'AML_{len(frame)}_CpGs_methylation_vs_GSE15061_expression')
 
 
 def main(base,rscript=None,prepare=False,hgnc_path=None):

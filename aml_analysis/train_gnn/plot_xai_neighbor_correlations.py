@@ -9,6 +9,7 @@ or a new explanation. Green means seed score > 0, matching draw_xai_local_graph.
 Correlations use sample methylation values, excluding NeDBIT features and scores.
 """
 import argparse
+import sys
 import json
 from pathlib import Path
 import re
@@ -22,6 +23,7 @@ import pandas as pd
 from scipy.stats import pearsonr, spearmanr
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT.parent))
 DEFAULT_DATASET = ROOT/'data_corr_0.33_knn_n_3000_n_neg_10000'
 
 
@@ -405,7 +407,8 @@ def combined_xai_figure(xai_pdf, bar_pdf, delta_pdf, output, center, center_name
 def create_neighbor_correlation_plots(dataset, node_id, model='PNA', *, xai_plot=None,
                                       features=None, node_table=None, metadata=None,
                                       matrix=None, external=None, output=None, method='pearson', dpi=300,
-                                      data_dir=None, plot_dir=None, prediction_group=None):
+                                      data_dir=None, plot_dir=None, prediction_group=None,
+                                      filter_combined=False):
     """Shared standalone/stage entry point; consumes the exact current XAI PDF."""
     dataset = Path(dataset).resolve()
     generated = dataset/'generated'
@@ -451,9 +454,15 @@ def create_neighbor_correlation_plots(dataset, node_id, model='PNA', *, xai_plot
                 fig.savefig(plot_dir/f'{seed_stem}.{extension}', dpi=max(300, dpi),
                             bbox_inches='tight', facecolor='white')
         plt.close(fig)
-        combined_xai_figure(xai_plot, plot_dir/f'{seed_stem}.pdf', None,
-                            plot_dir/f'XAI_combined_node_{node_id}_{model}',
-                            node_id, nodes[node_id], dpi, prediction_group='RN')
+        if filter_combined:
+            from post_evaluation_support.xai_filtered import render_rn
+            render_rn(xai_plot, plot_dir/f'{seed_stem}.pdf',
+                      plot_dir/f'XAI_combined_node_{node_id}_{model}', node_id,
+                      nodes, profiles, table, method, dpi, combined_xai_figure)
+        else:
+            combined_xai_figure(xai_plot, plot_dir/f'{seed_stem}.pdf', None,
+                                plot_dir/f'XAI_combined_node_{node_id}_{model}',
+                                node_id, nodes[node_id], dpi, prediction_group='RN')
         provenance = dict(prediction_group='RN', model=model, node_id=node_id,
                           node_name=nodes[node_id], n_seeds=len(results),
                           seed_scope='All graph nodes with seed_score > 0, excluding self',
@@ -500,10 +509,17 @@ def create_neighbor_correlation_plots(dataset, node_id, model='PNA', *, xai_plot
                 fig.savefig(path, dpi=max(300, dpi), bbox_inches='tight', facecolor='white')
                 print(path)
         plt.close(fig)
-    combined_xai_figure(
-        xai_plot, plot_dir/f"{seed_stem if prediction_group == 'RN' else stem}.pdf",
-        plot_dir/f'XAI_neighbor_delta_beta_current_vs_external_node_{node_id}_{model}.pdf',
-        plot_dir/f'XAI_combined_node_{node_id}_{model}', node_id, nodes[node_id], dpi, prediction_group)
+    if filter_combined:
+        from post_evaluation_support.xai_filtered import render_filtered
+        render_filtered(
+            xai_plot, plot_dir/f'XAI_combined_node_{node_id}_{model}', node_id, nodes,
+            results, results, comparison,
+            method, dpi, prediction_group, correlation_plot, delta_beta_scatter, combined_xai_figure)
+    else:
+        combined_xai_figure(
+            xai_plot, plot_dir/f"{seed_stem if prediction_group == 'RN' else stem}.pdf",
+            plot_dir/f'XAI_neighbor_delta_beta_current_vs_external_node_{node_id}_{model}.pdf',
+            plot_dir/f'XAI_combined_node_{node_id}_{model}', node_id, nodes[node_id], dpi, prediction_group)
     provenance = dict(xai_plot=str(Path(xai_plot).resolve()), features=str(features.resolve()),
                       node_table=str(table_path.resolve()), metadata=str(metadata.resolve()),
                       matrix=str(matrix.resolve()), external=str(external.resolve()), method=method,

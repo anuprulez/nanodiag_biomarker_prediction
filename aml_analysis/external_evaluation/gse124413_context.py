@@ -1,6 +1,7 @@
 """GSE124413 genomic context and cross-cohort GSE15061 expression figures."""
 
 import argparse, sys
+import shutil
 from pathlib import Path
 import matplotlib
 
@@ -10,12 +11,12 @@ import numpy as np
 import pandas as pd
 import pymupdf
 from scipy.stats import false_discovery_control
-from replication_metrics import EXTERNAL
+from replication_metrics import EXTERNAL, INTERNAL
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent))
 from post_evaluation_support.cross_cohort_pipeline import prepare_aml_expression
-from post_evaluation_support.aml_cross_cohort_comparison import symbol_mapper
+from post_evaluation_support.aml_cross_cohort_comparison import symbol_mapper, make_plot
 from post_evaluation_support.expression_filter import expression_selected
 from post_evaluation_support.expression_publication import context, STYLE
 from post_evaluation_support.publication import save_publication
@@ -27,6 +28,28 @@ def export(frame, path):
     frame.to_csv(path, sep="\t", na_rep="NA")
 
 
+def publication_scatter(t, sig, out):
+    """Match Supplementary Figure 12 using one point per screened CpG."""
+    selected = sig.drop_duplicates(["CpG_ID", "gene"]).groupby("CpG_ID").agg(
+        expression_log2FC=("logFC", "mean"),
+        expression_genes_used=("gene", lambda genes: ";".join(sorted(genes))),
+    )
+    frame = t[[INTERNAL]].rename(columns={INTERNAL: "methylation_delta_beta"}).join(
+        selected, validate="one_to_one"
+    ).reset_index()
+    points = frame.dropna(subset=["expression_log2FC"])
+    points.to_csv(out / "data/plotted_cpgs.tsv", sep="\t", index=False)
+    if points.empty:
+        fig, ax = plt.subplots(figsize=(10, 6))
+        ax.axis("off")
+        ax.text(.5, .5, f"No qualifying GSE15061 expression results among {len(t)} CpGs",
+                ha="center", va="center")
+        save_publication(fig, out, "methylation_vs_expression")
+        return
+    make_plot(frame, None, out, annotation=out / "data/genomic_context.tsv",
+              stem="methylation_vs_expression")
+
+
 def plot_panel(out, title, t, ann, meta, beta, de, canonical, expr, patients, accession="GSE124413"):
     data = out / "data"
     data.mkdir(parents=True, exist_ok=True)
@@ -34,7 +57,8 @@ def plot_panel(out, title, t, ann, meta, beta, de, canonical, expr, patients, ac
     ann["island"] = ann.Relation_to_UCSC_CpG_Island.fillna("Unspecified / open sea")
     export(ann.join(t), data / "genomic_context.tsv")
     context(
-        ann, t.rename(columns={EXTERNAL: "methylation_delta_beta"}), out, accession, panel_label=title
+        ann, t.rename(columns={INTERNAL: "methylation_delta_beta"}), out, "AML",
+        panel_label="candidate" if out.name == "selected" else title,
     )
     pairs = []
     for site, r in ann.fillna("").iterrows():
@@ -95,37 +119,7 @@ def plot_panel(out, title, t, ann, meta, beta, de, canonical, expr, patients, ac
         fontsize=11,
     )
     save(fig, "paired_effects")
-    fig, ax = plt.subplots(figsize=(11, 7), layout="constrained")
-    ax.axvline(0, color=grey, lw=0.8)
-    ax.axhline(0, color=grey, lw=0.8)
-    for selected, c, label in [
-        (False, grey, "Other measured genes"),
-        (True, blue, "Expression P and FDR < 0.01"),
-    ]:
-        z = x[x.significant.eq(selected)]
-        ax.scatter(z.logFC, z.delta_beta, c=c, label=label, s=55)
-    for r in sig.itertuples():
-        ax.annotate(
-            r.gene,
-            (r.logFC, r.delta_beta),
-            xytext={
-                "MAN2B1": (-19, 21),
-                "BLCAP": (5, -13),
-                "NKX2-1": (-43, 7),
-                "COL7A1": (-27, -15),
-                "BCO2": (6, -12),
-            }.get(r.gene, (5, 6)),
-            textcoords="offset points",
-            fontsize=9,
-        )
-    ax.set(
-        title=heading + "\nCpG–gene pairs across independent cohorts",
-        xlabel="GSE15061   •   center-adjusted expression log₂ fold change",
-        ylabel=f"{accession}   •   Δβ (AML − normal)",
-    )
-    ax.margins(x=0.18, y=0.17)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=2, frameon=False)
-    save(fig, "methylation_vs_expression")
+    publication_scatter(t, sig, out)
     fig, ax = plt.subplots(figsize=(12, max(6, len(genes) * 0.35 + 2)), layout="constrained")
     y = np.arange(len(genes))
     for label, offset, color in [("Non-leukemia", -0.17, blue), ("AML", 0.17, orange)]:
@@ -169,6 +163,34 @@ def plot_panel(out, title, t, ann, meta, beta, de, canonical, expr, patients, ac
         heading + "\nWithin-group methylation correlations using pairwise observations", fontsize=16
     )
     save(fig, "co_methylation")
+
+
+def export_genomic_context(base):
+    """Publish the primary AML screen independently of legacy expression exports."""
+    from post_evaluation_support.candidate_tables import run as export_candidates
+
+    source = base / "genomic_expression/selected"
+    panel = pd.read_table(source / "data/genomic_context.tsv", index_col="CpG_ID")
+    screen = pd.read_table(base / "consensus_delta_beta/data/screen.tsv").CpG_ID
+    if not panel.index.is_unique or set(panel.index) != set(screen):
+        raise ValueError("Genomic context and primary AML screen CpGs differ")
+    out = base / "genomic_context"
+    data = out / "data"
+    data.mkdir(parents=True, exist_ok=True)
+    (out / "plots").mkdir(exist_ok=True)
+    columns = ["UCSC_RefGene_Name", "CHR", "MAPINFO", "UCSC_RefGene_Group",
+               "Relation_to_UCSC_CpG_Island", "Enhancer", "DHS"]
+    export(panel[columns], data / "candidate_genomic_annotation.tsv")
+    export(panel[columns + ["island"]], data / "annotation.tsv")
+    export(panel[[INTERNAL, EXTERNAL]], data / "fixed_candidate_panel.tsv")
+    export(panel[[INTERNAL]].rename(columns={INTERNAL: "methylation_delta_beta"}), data / "effects.tsv")
+    for name in ("genomic_context.tsv", "reference_figure2_counts.tsv",
+                 "candidate_gene_context_memberships.tsv"):
+        shutil.copyfile(source / "data" / name, data / name)
+    for ext in ("pdf", "svg", "png"):
+        name = f"reference_figure2_genomic_context.{ext}"
+        shutil.copyfile(source / "plots" / name, out / "plots" / name)
+    export_candidates(out, "AML")
 
 
 def main():
@@ -237,6 +259,8 @@ def render_context(base, accession, offline=False, rscript=None, refresh=False, 
         out = base / "genomic_expression" / folder
         with plt.rc_context(STYLE):
             plot_panel(out, label, t, ann, meta, beta, de, canonical, expr, patients, accession)
+        if folder == "selected" and accession == "GSE124413" and base.name == "generated":
+            export_genomic_context(base)
         for stem in [
             "reference_figure2_genomic_context",
             "paired_effects",

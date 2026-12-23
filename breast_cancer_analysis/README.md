@@ -63,3 +63,13 @@ In the dataset's `generated/` folder:
 | `xai/` and `umap/` | Node explanations and embedding plots |
 
 See [external evaluation](external_evaluation/README.md) for cohort details.
+
+### PNA UMAP
+
+Run from the breast cancer analysis directory.
+
+```bash
+python run_pipeline.py --stage umap --folder data_corr_0.33_knn_n_3000_n_neg_10000 --run run1 --model PNA
+```
+
+Panels A–C use held-out NIAPU labels. Panel D uses PNA predictions and the penultimate classifier activations after GELU. The quality scores use each panel’s displayed labels, so differences between B and D reflect both the features and the labels. The stage checks the classifier output against archived predictions before fitting UMAP. Under `generated/umap/run1/PNA/`, the figure is in `plots/niapu_umap_comparison.pdf`. The table `data/niapu_umap_coordinates.tsv` contains one row per panel and node with NIAPU labels, predictions and coordinates. The table `data/niapu_umap_quality.tsv` contains one row per panel with separation and neighbourhood preservation metrics.

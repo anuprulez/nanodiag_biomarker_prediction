@@ -25,7 +25,8 @@ def main():
     current = apply_model_settings(config, args.model)
     source = archived_generated_root(dataset, archive, current, args.model)
     output = dataset/'generated/umap'/archive.name/args.model
-    run(ROOT, current, archive.name, model=args.model, source=source, output=output)
+    run(ROOT, current, archive.name, model=args.model, source=source, output=output,
+        penultimate_pna=args.model == "PNA")
 
 
 if __name__ == '__main__':

@@ -1,0 +1,7 @@
+{
+  "requested_additional_trials": 25,
+  "timeout_seconds": null,
+  "finished_trials_before": 0,
+  "finished_trials_after": 25,
+  "attempted_trials": 25
+}

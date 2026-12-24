@@ -1,0 +1,25 @@
+{
+  "model": "GraphTransformer",
+  "trial": 8,
+  "best_epoch": 4,
+  "validation_metric": "macro_f1",
+  "validation_score": 0.638659120220123,
+  "best_val_macro_f1": 0.638659120220123,
+  "input_fingerprint": "4467512a1e6495a723b43e7c84aa050bb39e7b45ba875f614c3f6e0a3b9062ce",
+  "parameters": {
+    "batch_size": 512,
+    "grad_clip_norm": 0.8262688910949049,
+    "hidden_dim": 64,
+    "learning_rate": 0.0025797209999501246,
+    "weight_decay": 7.0850552898273446e-06,
+    "dropout": 0.4725551113036688,
+    "gnn_layers": 1,
+    "neighbors_spread": [
+      10
+    ],
+    "embedding_dropout": 0.12960451013226398,
+    "feature_dropout": 0.1571869302624045,
+    "heads": 1
+  },
+  "test_evaluated": true
+}

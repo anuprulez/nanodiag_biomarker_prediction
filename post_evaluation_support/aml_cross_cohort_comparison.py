@@ -97,27 +97,28 @@ def summary(frame,x,y,label):
                 pearson_r=r.statistic,pearson_p=r.pvalue,spearman_rho=s.statistic,spearman_p=s.pvalue)
 
 
-def make_plot(frame,stats,out):
+def make_plot(frame,stats,out, *, annotation=None, stem=None):
     f=frame.loc[frame.expression_log2FC.notna()].copy()
     with plt.rc_context({'font.family':'DejaVu Sans','font.size':14.3,'axes.labelsize':14.3,
                          'xtick.labelsize':14.3,'ytick.labelsize':14.3,'pdf.fonttype':42,'svg.fonttype':'none'}):
         fig,ax=plt.subplots(figsize=(12.5,8.5))
-        handles,legend_labels=scatter_context(ax,f,out.parents[1]/'data/candidate_genomic_annotation.tsv','expression_log2FC','methylation_delta_beta',out)
+        handles,legend_labels=scatter_context(ax,f,annotation or out.parents[1]/'data/candidate_genomic_annotation.tsv','expression_log2FC','methylation_delta_beta',out)
+        legend_labels = [label.replace("Unannotated", "Other context").replace("unannotated", "Other context") for label in legend_labels]
         extent=max(f.expression_log2FC.abs().max()*1.25,.5)
         ax.set_xlim(-extent,extent);ax.margins(y=.22)
         ax.axvline(0,color='#aaaaaa',lw=1,zorder=0);ax.axhline(0,color='#aaaaaa',lw=1,zorder=0)
-        y_span=float(f.methylation_delta_beta.max()-f.methylation_delta_beta.min())
+        y_span=max(float(f.methylation_delta_beta.max()-f.methylation_delta_beta.min()), .04)
         ax.set_ylim(f.methylation_delta_beta.min()-.25*y_span,f.methylation_delta_beta.max()+.25*y_span)
         ax.set_xlabel('GSE15061 expression log₂FC (AML / control)')
         ax.set_ylabel('Methylation Δβ (AML − control)')
-        ax.set_title(f'AML: GSE15061 gene expression\nwith Δβ of {len(f)} CpGs | FDR < 0.01 and p < 0.01',fontsize=16.9,pad=12)
+        ax.set_title(f'AML: GSE15061 gene expression vs original cohort methylation\n{len(f)} of {len(frame)} prioritised CpGs | Gene expression P < 0.01 and FDR < 0.01',fontsize=16.9,pad=12)
         ax.tick_params(direction='out',length=4,width=.8)
         ax.spines[['top','right']].set_visible(False)
         fig.legend(handles,legend_labels,loc='lower center',bbox_to_anchor=(.53,.008),ncol=3,frameon=False,fontsize=10.5,columnspacing=1.3,handletextpad=.5,labelspacing=.45)
         fig.tight_layout(rect=[0,.105,1,1],pad=.65)
         unobstructed_labels(fig,ax,f,'expression_log2FC','methylation_delta_beta',out,label_all=True)
 
-    save_publication(fig,out,'AML_17_CpGs_methylation_vs_GSE15061_expression')
+    save_publication(fig,out,stem or f'AML_{len(frame)}_CpGs_methylation_vs_GSE15061_expression')
 
 
 def main(base,rscript=None,prepare=False,hgnc_path=None):
@@ -131,8 +132,8 @@ def main(base,rscript=None,prepare=False,hgnc_path=None):
         from .expression_resources import rscript_path
         subprocess.run([rscript_path(rscript),str(Path(__file__).with_name('aml_expression_limma.R')),str(out.resolve())],check=True)
     panel=pd.read_csv(base/'data/fixed_candidate_panel.tsv',sep='\t')
-    frozen=pd.read_csv(Path(__file__).parent/'resources/fixed_AML_17_CpGs.tsv',sep='\t')
-    assert len(panel)==17 and set(panel.CpG_ID)==set(frozen.CpG_ID)
+    if panel.empty or panel.CpG_ID.isna().any() or not panel.CpG_ID.is_unique:
+        raise ValueError('Expected unique AML candidate CpGs')
     annotation=pd.read_csv(base/'data/candidate_genomic_annotation.tsv',sep='\t').fillna('').set_index('CpG_ID')
     models={name:pd.read_csv(out/'data'/f'all_genes_{name}_limma.tsv',sep='\t').set_index('gene') for name in ['center_adjusted','unadjusted']}
     rows=[];pairs=[]
@@ -173,7 +174,7 @@ def main(base,rscript=None,prepare=False,hgnc_path=None):
     frame['direction']=np.where(frame.expression_log2FC.isna(),'unavailable',np.where(frame.expression_log2FC.mul(frame.methylation_delta_beta).lt(0),'inverse','same'))
     frame['plot_display_class']=frame.genomic_region_class.replace({'Other / unannotated':'Unannotated in plot'})
     frame.loc[frame.expression_log2FC.lt(0)&frame.methylation_delta_beta.lt(0),'plot_display_class']='Unannotated in plot'
-    frame.to_csv(out/'data/all_17_cross_cohort_CpGs.tsv',sep='\t',index=False)
+
     pairs=pd.DataFrame(pairs);pairs['expression_selected']=pairs.expression_selected.fillna(False);pairs.to_csv(out/'data/all_CpG_gene_expression_results.tsv',sep='\t',index=False)
     pairs.loc[pairs.model.eq('center_adjusted')&pairs.expression_selected].to_csv(out/'data/selected_gene_expression_results.tsv',sep='\t',index=False)
     result=[summary(frame,'expression_log2FC','methylation_delta_beta','Primary: original methylation vs center-adjusted GSE15061 expression'),
@@ -182,13 +183,16 @@ def main(base,rscript=None,prepare=False,hgnc_path=None):
             summary(frame,'center_adjusted_promoter_log2FC','methylation_delta_beta','Promoter-linked genes only')]
     pd.DataFrame(result).to_csv(out/'data/summary_statistics.tsv',sep='\t',index=False)
     make_plot(frame,result[0],out)
+    categories=pd.read_csv(out/'data/plotted_genomic_context.tsv',sep='\t').set_index('CpG_ID')
+    frame['plot_display_class']=frame.CpG_ID.map(categories.display_category)
+    frame.to_csv(out/f'data/all_{len(frame)}_cross_cohort_CpGs.tsv',sep='\t',index=False)
     meta=pd.read_csv(out/'data/GSE15061_sample_metadata.tsv',sep='\t')
     methyl_meta=pd.read_csv(base/'data/original_patient_annotations.tsv',sep='\t')
     overlap=set(meta.sample_id)&set(methyl_meta.sample_id);assert not overlap
     s=result[0];missing=frame.loc[frame.expression_log2FC.isna(),'CpG_ID'].tolist()
     inverse=pairs.loc[pairs.model.eq('center_adjusted')&pairs.expression_selected&pairs.expression_log2FC.mul(pairs.methylation_delta_beta).lt(0)].sort_values('expression_FDR_genome')
     inverse.to_csv(out/'data/inverse_direction_gene_pairs.tsv',sep='\t',index=False)
-    report=f'''# AML: cross-cohort comparison of 17 fixed CpGs
+    report=f'''# AML: cross-cohort comparison of {len(frame)} prioritised CpGs
 
 ## Data and analysis
 
@@ -210,7 +214,7 @@ def main(base,rscript=None,prepare=False,hgnc_path=None):
 
 ## Interpretation limits
 
-The original AML methylation contrast completely confounds disease with study and compares AML blasts with peripheral blood of different cell composition (including varied smoking exposure in controls). Expression center adjustment does not repair methylation batch confounding. External methylation also uses separate case/control studies. Expression controls are non-leukemic marrow, not the same cell population as the original methylation controls. No purity, deconvolution, copy-number or age adjustment is possible with the available metadata used here; center adjustment is not cell-composition adjustment. GSE15061 includes varied AML subtypes, while GSE58477 is cytogenetically normal AML. Microarray values near background may be unreliable for low-expression genes; no detection-call filter was available in the downloaded series matrix. Genome annotation can miss true cis targets. The 17 CpGs were selected using methylation labels and are not independent random loci; feature-correlation and binomial p-values are nominal, not corrected for dependent CpGs or discovery selection. The operational 50% sign null is not guaranteed biologically. Significant effects do not imply methylation causes expression changes. These results prioritize hypotheses and require validation in independent, cell-comparable samples.
+The original AML methylation contrast completely confounds disease with study and compares AML blasts with peripheral blood of different cell composition (including varied smoking exposure in controls). Expression center adjustment does not repair methylation batch confounding. External methylation also uses separate case/control studies. Expression controls are non-leukemic marrow, not the same cell population as the original methylation controls. No purity, deconvolution, copy-number or age adjustment is possible with the available metadata used here; center adjustment is not cell-composition adjustment. GSE15061 includes varied AML subtypes, while GSE58477 is cytogenetically normal AML. Microarray values near background may be unreliable for low-expression genes; no detection-call filter was available in the downloaded series matrix. Genome annotation can miss true cis targets. The {len(frame)} CpGs were selected using methylation labels and are not independent random loci; feature-correlation and binomial p-values are nominal, not corrected for dependent CpGs or discovery selection. The operational 50% sign null is not guaranteed biologically. Significant effects do not imply methylation causes expression changes. These results prioritize hypotheses and require validation in independent, cell-comparable samples.
 
 ## Reproducibility
 

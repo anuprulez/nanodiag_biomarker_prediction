@@ -87,12 +87,15 @@ def train_tabular_model(config):
     print(f'Train={train.sum()}, validation={val.sum()}, test={test.sum()}', flush=True)
     np.random.seed(options.seed)
     torch.manual_seed(options.seed)
+    # The archived training seed takes precedence over any tuned RNG setting.
+    for key in ('random_state', 'random_seed', 'seed'):
+        options.model_parameters.pop(key, None)
     model = make_model(name, int(config.get('tabular_depth', 6)), options)
     checkpoint = Path(model.model_path).resolve() if name in CHECKPOINTS else None
     if checkpoint is not None:
         print(f'Pretrained checkpoint: {checkpoint}', flush=True)
     print('Fitting on training nodes only ...', flush=True)
-    fit_model(name, model, x, y, train, val, options.patience)
+    fit_model(name, model, x, y, train, val, options.patience, record_training=True)
     val_predictions, val_probs = predict(model, x[val])
     validation = scores(y[val], val_predictions)
     print(f'Validation accuracy: {validation["accuracy"]:.4f}', flush=True)
@@ -138,6 +141,16 @@ def train_tabular_model(config):
         val_acc=[validation['accuracy']], te_loss=[float(log_loss(y[test], test_probs, labels=np.arange(5)))],
         te_acc=[test_scores['accuracy']], versions=versions(), seconds=time.perf_counter() - started,
     )
+    if name in ('XGBoost', 'CatBoost'):
+        if name == 'XGBoost':
+            history = model.evals_result()
+            train_key, valid_key = 'validation_0', 'validation_1'
+        else:
+            history = model.get_evals_result()
+            train_key, valid_key = 'learn', 'validation'
+        loss = next(iter(history[train_key]))
+        metrics['boosting_history'] = dict(metric=loss, train=history[train_key][loss],
+                                           validation=history[valid_key][loss])
     output = Path(config.p_data)
     output.mkdir(parents=True, exist_ok=True)
     write_json(output / f'all_metrics_{config.model_type}.json', metrics)

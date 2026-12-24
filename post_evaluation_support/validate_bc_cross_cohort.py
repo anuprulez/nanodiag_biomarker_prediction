@@ -6,7 +6,7 @@ import pandas as pd
 from scipy.stats import false_discovery_control
 
 
-def main(out):
+def main(out, expected=None):
     out=Path(out);base=out/'methylation_expression';data=base/'direction_concordance/data'
     meta=pd.read_csv(base/'data/sample_metadata.tsv',sep='\t',index_col=0)
     y=pd.read_csv(data/'expression_genome.tsv.gz',sep='\t',index_col=0)
@@ -23,15 +23,16 @@ def main(out):
         ix=np.array(list(ids));k=len(ix)
         covariance=np.full((k,k),correlation);np.fill_diagonal(covariance,1)
         precision[np.ix_(ix,ix)]=np.linalg.inv(covariance)
-    expected=np.linalg.solve(design.T@precision@design,design.T@precision@y.loc[blocked.index].to_numpy().T)[1]
-    np.testing.assert_allclose(blocked.logFC,expected,atol=1e-8,rtol=1e-8)
+    expected_beta=np.linalg.solve(design.T@precision@design,design.T@precision@y.loc[blocked.index].to_numpy().T)[1]
+    np.testing.assert_allclose(blocked.logFC,expected_beta,atol=1e-8,rtol=1e-8)
     for model in ['paired','blocked']:
         de=pd.read_csv(data/f'all_genes_{model}_limma.tsv',sep='\t')
         np.testing.assert_allclose(de['adj.P.Val'],false_discovery_control(de['P.Value'].to_numpy()),atol=1e-12)
         assert (de['CI.L']<=de.logFC).all() and (de.logFC<=de['CI.R']).all()
-    plotted=pd.read_csv(base/'cross_cohort_comparison/data/all_33_cross_cohort_CpGs.tsv',sep='\t')
-    frozen=pd.read_csv(Path(__file__).parent/'resources/fixed_BC_33_CpGs.tsv',sep='\t')
-    assert len(plotted)==33 and set(plotted.CpG_ID)==set(frozen.CpG_ID)
+    if expected is None:
+        expected=pd.read_csv(Path(__file__).parent/'resources/fixed_BC_33_CpGs.tsv',sep='\t').CpG_ID
+    plotted=pd.read_csv(base/f'cross_cohort_comparison/data/all_{len(expected)}_cross_cohort_CpGs.tsv',sep='\t')
+    assert len(plotted)==len(expected) and set(plotted.CpG_ID)==set(expected)
     betas=pd.read_csv(out/'data/original_candidate_beta.tsv.gz',sep='\t',index_col=0)
     ometa=pd.read_csv(out/'data/original_patient_annotations.tsv',sep='\t').set_index('sample_id').loc[betas.index]
     delta=betas.loc[ometa.label.eq(1)].mean()-betas.loc[ometa.label.eq(0)].mean()
@@ -44,10 +45,15 @@ def main(out):
     assert set(plotted.loc[plotted.TCGA_BRCA_log2FC.notna(),'CpG_ID'])==set(expected.index)
     labels=pd.read_csv(base/'cross_cohort_comparison/data/displayed_CpG_gene_labels.tsv',sep='\t')
     assert labels.CpG_ID.is_unique
-    assert set(labels.CpG_ID)==set(plotted.loc[plotted.TCGA_BRCA_log2FC.notna(),'CpG_ID'])
-    result=dict(status='passed',fixed_CpGs=33,labels=len(labels),expression_samples=n,blocked_genes=len(blocked),
+    opposite = plotted.TCGA_BRCA_log2FC.mul(plotted.GSE66695_delta_beta).lt(0)
+    # The scatter labels the ten largest absolute methylation changes per inverse quadrant.
+    inverse = plotted.loc[opposite]
+    ranked = inverse.sort_values('GSE66695_delta_beta', key=abs, ascending=False, kind='stable')
+    displayed = ranked.groupby(ranked.GSE66695_delta_beta.gt(0)).head(10)
+    assert set(labels.CpG_ID) == set(displayed.CpG_ID), 'Unexpected top CpG labels by quadrant'
+    result=dict(status='passed',fixed_CpGs=len(plotted),labels=len(labels),expression_samples=n,blocked_genes=len(blocked),
                 checks=['Genome-wide patient-blocked GLS matches independent numpy calculation','Genome-wide BH FDR matches scipy',
-                        'Coefficient intervals contain point estimates','Frozen CpGs and original sample-level methylation contrasts match','All plotted candidates labeled'])
+                        'Coefficient intervals contain point estimates','Selected CpGs and original sample-level methylation contrasts match','Only opposite-direction candidates labeled'])
     (base/'cross_cohort_comparison/validation.json').write_text(json.dumps(result,indent=2))
     print(json.dumps(result,indent=2),flush=True)
     return result

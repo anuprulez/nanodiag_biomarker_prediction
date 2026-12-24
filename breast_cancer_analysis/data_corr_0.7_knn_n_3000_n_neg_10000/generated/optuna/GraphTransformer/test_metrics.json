@@ -1,0 +1,51 @@
+{
+  "model": "GraphTransformer",
+  "trial": 16,
+  "best_epoch": 44,
+  "validation_metric": "macro_f1",
+  "validation_score": 0.7874718007301151,
+  "best_val_macro_f1": 0.7874718007301151,
+  "input_fingerprint": "3cbf581c8271c8b9b85bcaf9e685b68913e14b2349f89104acb81a1d8ed6c02a",
+  "test": {
+    "accuracy": 0.648506151142355,
+    "macro_f1": 0.7221316556082213,
+    "balanced_accuracy": 0.715195151842538,
+    "confusion_matrix": [
+      [
+        32,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        177,
+        43,
+        73,
+        1
+      ],
+      [
+        0,
+        2,
+        210,
+        81,
+        0
+      ],
+      [
+        0,
+        0,
+        93,
+        151,
+        48
+      ],
+      [
+        0,
+        3,
+        55,
+        1,
+        168
+      ]
+    ]
+  }
+}

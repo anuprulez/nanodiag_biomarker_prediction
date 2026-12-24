@@ -7,21 +7,23 @@ import os
 from pathlib import Path
 import re
 import subprocess
-from training_runs import archive_training_run, run_name, comparison_run
+from pipeline_support.training_runs import archive_training_run, run_name, comparison_run, next_run_number, set_training_seeds, training_outputs, prepare_run_layout
 import sys
+import tempfile
+import shutil
 from omegaconf import OmegaConf
-from preprocessing_grid import preprocessing_configs
-from artifact_layout import LAYOUT,apply_artifact_layout,migrate_generated
-from dataset_configs import resolve_dataset_folder,bind_dataset_paths
-from stage_reset import reset_stage_outputs
+from pipeline_support.preprocessing_grid import preprocessing_configs
+from pipeline_support.artifact_layout import LAYOUT,apply_artifact_layout,migrate_generated
+from pipeline_support.dataset_configs import resolve_dataset_folder,bind_dataset_paths
+from pipeline_support.stage_reset import reset_stage_outputs
 
 HERE=Path(__file__).resolve().parent
 PATTERN=re.compile(r'^data_corr_([0-9.eE+-]+)_knn_n_(\d+)_n_neg_(\d+)$')
-STAGES=('preprocess','tune','train','xai','compare-predictions','accumulate','post-evaluation','niapu-rankings')
-SCRIPTS={'preprocess':'preprocess_raw_data/process_raw_illumina_arrays_bc.py',
+STAGES=('umap','preprocess','tune','train','xai','compare-predictions','accumulate','niapu-rankings')
+SCRIPTS={'umap':'external_evaluation/run_umap.py','preprocess':'preprocess_raw_data/process_raw_illumina_arrays_bc.py',
          'tune':'train_gnn/tune_models.py','train':'train_gnn/main.py',
-         'accumulate':'evaluation/accumulate_runs.py','xai':'train_gnn/run_xai_explainer.py','compare-predictions':'evaluation/run_comparisons.py',
-         'post-evaluation':'evaluation/post_evaluation.py','niapu-rankings':'evaluation/niapu_rankings.py'}
+         'accumulate':'external_evaluation/accumulate_runs.py','xai':'train_gnn/run_xai_explainer.py','compare-predictions':'external_evaluation/run_comparisons.py',
+         'niapu-rankings':'external_evaluation/niapu_rankings.py'}
 
 
 def absolute(path):
@@ -93,7 +95,7 @@ def prepare_dataset(folder,dry_run=False):
 
 def first_likely_positive_node(folder,config):
     from train_gnn.model_settings import apply_model_settings
-    from evaluation.extract_predictions import extract
+    from external_evaluation.extract_predictions import extract
     current=apply_model_settings(config,'PNA')
     path=Path(current.p_pred_likely_pos)
     if not path.is_file():
@@ -113,41 +115,58 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     from train_gnn.xai_selection import add_xai_selection_arguments
     add_xai_selection_arguments(parser)
-    parser.add_argument('--node-id', type=int, help='Graph node ID for --stage xai; overrides top prediction selection')
-    parser.add_argument('--stage',choices=['all',*STAGES,'naipu-rankings','compare-preprocess'],default='all')
+    parser.add_argument('--model', choices=['PNA','GCN','GraphSAGE','GATv2','GraphTransformer'], help='GNN for XAI or UMAP (default PNA)')
+    nodes = parser.add_mutually_exclusive_group()
+    nodes.add_argument('--node-name', help='Exact CpG-gene name or unique CpG ID')
+    nodes.add_argument('--node-id', type=int, help='Graph node ID for --stage xai; overrides top prediction selection')
+    parser.add_argument('--stage',choices=['all',*STAGES,'naipu-rankings','compare-preprocess','external-evaluation'],default='all')
     parser.add_argument('--folder',type=Path,help='One dataset directory; default: all dataset folders')
     parser.add_argument('--folders',nargs='+',type=Path,help='Dataset folders for cross-folder accuracy heatmaps')
     parser.add_argument('--config',type=Path,default=HERE/'config/config.yaml')
     parser.add_argument('--models',nargs='+',help='Models for tuning, training or prediction comparison')
-    parser.add_argument('--run',help='Archived run for prediction comparison or NIAPU UMAP; UMAP default: run1')
+    parser.add_argument('--run',help='Archived run for UMAP, XAI, prediction comparison or NIAPU UMAP; UMAP default: run1')
     parser.add_argument('--trials',type=int)
     parser.add_argument('--timeout',type=float)
     parser.add_argument('--study-tag')
     parser.add_argument('--search-space',type=Path)
-    parser.add_argument('--random-panels', type=int, default=30, help='Matched backgrounds for post-evaluation')
-    parser.add_argument('--background-size', type=int, default=800, help='Sampled CpG background for post-evaluation')
-    parser.add_argument('--pathway-gmt', type=Path, help='Local Reactome-compatible gene-set GMT for post-evaluation')
-    parser.add_argument('--offline', action='store_true', help='Post-evaluation: use cached resources only, including expression')
+    parser.add_argument('--include-geo-comparisons', action='store_true',
+                        help='Also render supplementary GEO comparisons during BC accumulation')
+    parser.add_argument('--offline', action='store_true', help='Accumulate with cached resources only, including expression')
     sys.path.insert(0,str(HERE.parent))
-    from post_evaluation_support.cross_cohort_pipeline import add_arguments
-    add_arguments(parser)
+    from experiment_records import training_log
+    parser.add_argument('--rscript', help='Rscript executable with limma and statmod')
+    parser.add_argument('--refresh-expression', action='store_true', help='Refit expression models using cached sources')
     parser.add_argument('--dry-run',action='store_true',help='Print commands without changing configs, files or running stages')
     umap_options=parser.add_mutually_exclusive_group()
     umap_options.add_argument('--umap-only',action='store_true',help='NIAPU stage: create four UMAP panels without patient classifiers')
     umap_options.add_argument('--skip-umap',action='store_true',help='NIAPU stage: run patient classifiers without requiring a trained PNA run')
+    parser.set_defaults(xai_group=None, top_k=None)
     args=parser.parse_args()
     if args.stage=='naipu-rankings':args.stage='niapu-rankings'
     if (args.umap_only or args.skip_umap) and args.stage!='niapu-rankings':parser.error('--umap-only/--skip-umap require --stage niapu-rankings')
     if args.node_id is not None and args.node_id < 0:parser.error('--node-id must be nonnegative')
-    if args.top_k < 1:parser.error('--top-k must be at least 1')
-    if args.folders and args.stage != 'compare-preprocess':
-        parser.error('--folders is supported only with --stage compare-preprocess')
+    if args.top_k is not None and args.top_k < 1:parser.error('--top-k must be at least 1')
+    if args.folders and args.stage not in ('compare-preprocess', 'external-evaluation'):
+        parser.error('--folders requires --stage compare-preprocess or external-evaluation')
     if args.folders and args.folder:
         parser.error('Choose --folder or --folders')
+    if args.stage == 'external-evaluation':
+        if args.run or args.models or args.model:
+            parser.error('external-evaluation uses PNA predictions from runs 1–5')
+        requested = args.folders or ([args.folder] if args.folder else [])
+        if not requested:
+            parser.error('external-evaluation requires --folder or --folders')
+        folders = [resolve_dataset_folder(folder) for folder in requested]
+        command = [sys.executable, '-u', str(HERE/'external_evaluation/compare_tcga_brca.py'),
+                   '--folders', *[str(folder) for folder in folders]]
+        print(' '.join(command), flush=True)
+        if not args.dry_run:
+            subprocess.run(command, cwd=HERE, check=True)
+        return
     if args.stage == 'compare-preprocess':
         if args.run is not None:parser.error('compare-preprocess always uses run1; omit --run')
         comparison_folders = args.folders or ([args.folder] if args.folder else sorted(HERE.glob('data_corr_*_knn_n_*_n_neg_*')))
-        command = [sys.executable, '-u', str(HERE/'evaluation/compare_heatmaps.py'),
+        command = [sys.executable, '-u', str(HERE/'external_evaluation/compare_heatmaps.py'),
                    '--folders', *[str(folder) for folder in comparison_folders]]
         if args.models: command += ['--models', *args.models]
         print(' '.join(command), flush=True)
@@ -155,7 +174,7 @@ def main():
         return
     source=OmegaConf.load(args.config.resolve())
     if args.run is not None:
-        if args.stage not in ('compare-predictions','niapu-rankings'):parser.error('--run is only supported with --stage compare-predictions or niapu-rankings')
+        if args.stage not in ('umap','xai','compare-predictions','niapu-rankings'):parser.error('--run requires umap, xai, compare-predictions or niapu-rankings')
         try:args.run=run_name(args.run)
         except ValueError as error:parser.error(str(error))
     folders=selected_folders(source,args.folder,args.stage in ('preprocess','all'))
@@ -166,24 +185,23 @@ def main():
             else:print(f'Skipping untuned dataset for prediction comparison: {folder}',flush=True)
         folders=ready
         if not folders:raise FileNotFoundError('No tuned dataset configs available for prediction comparison')
-    if args.stage=='post-evaluation' and args.folder is None and source.get('config_scope')!='dataset':
-        folders=[folder for folder in folders if (folder/'config.yaml').is_file() and
-                 list((folder/'accumulated_results/evaluation').glob('likely_positive_common_unique_cpgs_PNA_*.tsv'))]
-        if not folders:raise FileNotFoundError('No five-run PNA evaluation available; run compare-predictions/accumulate first')
     if args.stage=='niapu-rankings' and args.folder is None:
         folders=[folder for folder in folders if (folder/'preprocessed/out_gene_rankings_bc.csv').is_file()
                  and ((folder/'config.yaml').is_file() or (folder/'preprocessing_config.yaml').is_file())]
         if not folders:raise FileNotFoundError('No NIAPU rankings available; run --stage preprocess first')
     fresh=args.folder is None and source.get('config_scope')!='dataset'
-    stages=tuple(s for s in STAGES if s not in ('accumulate','post-evaluation','niapu-rankings')) if args.stage=='all' else (args.stage,)
+    stages=tuple(s for s in STAGES if s not in ('umap','accumulate','niapu-rankings')) if args.stage=='all' else (args.stage,)
     env=os.environ.copy();env['PATH']=str(Path(sys.executable).parent)+os.pathsep+env.get('PATH','')
     env.update(OMP_NUM_THREADS='4',OPENBLAS_NUM_THREADS='4',MKL_NUM_THREADS='4',MPLBACKEND='Agg')
+    # Repeat only explicit full-model, single-folder training.
+    if args.stage == 'train' and args.folder and not args.models:
+        stages = ('train',) * 5
     for folder in folders:
-        for stage in stages:
-            # Clear this stage's log before config validation, cleanup or XAI lookup.
-            if not args.dry_run:
-                logs=folder/'logs';logs.mkdir(parents=True,exist_ok=True)
-                (logs/f'{stage}.log').write_text('')
+        if not args.dry_run:
+            prepare_run_layout(folder, include_results=any(
+                stage in ('compare-predictions', 'accumulate') for stage in stages))
+            logs = folder/'generated'/'logs'
+        for iteration, stage in enumerate(stages):
             extra=[]
             if stage in ('preprocess','tune'):
                 current=preprocessing_for_folder(source,folder)
@@ -199,6 +217,13 @@ def main():
                     for option,value in [('--study-tag',args.study_tag),('--search-space',args.search_space.resolve() if args.search_space else None),('--trials',args.trials),('--timeout',args.timeout)]:
                         if value is not None:extra.extend([option,str(value)])
                     if args.models:extra+=['--models',*args.models]
+            elif stage=='umap':
+                if args.models and (args.model or len(args.models) != 1):
+                    parser.error('Choose one UMAP model with --model')
+                model = args.model or (args.models or ['PNA'])[0]
+                selected = args.run or 'run1'
+                config_path = folder/'generated/runs'/selected/'config.yaml'
+                extra += ['--run',selected,'--model',model]
             elif stage=='niapu-rankings':
                 config_path=folder/'config.yaml'
                 if not config_path.is_file():config_path=folder/'preprocessing_config.yaml'
@@ -207,41 +232,76 @@ def main():
                 if args.run:extra+=['--run',args.run]
                 if args.umap_only:extra.append('--umap-only')
                 if args.skip_umap:extra.append('--skip-umap')
-            elif stage=='post-evaluation':
-                config_path=folder/'config.yaml'
-                if not config_path.is_file():raise FileNotFoundError(f'{config_path} missing')
-                extra += ['--models', *(args.models or ['PNA']), '--random-panels', str(args.random_panels),
-                          '--background-size', str(args.background_size)]
-                if args.pathway_gmt:extra += ['--pathway-gmt', str(args.pathway_gmt.resolve())]
-                if args.offline:extra.append('--offline')
-                extra += ['--post-evaluation-analysis',args.post_evaluation_analysis]
-                if args.rscript:extra += ['--rscript',args.rscript]
-                if args.refresh_expression:extra.append('--refresh-expression')
             else:
                 current=prepare_dataset(folder,True);config_path=folder/'config.yaml'
                 if stage=='compare-predictions' and args.run:
                     comparison_run(folder,args.run)  # Validate before resetting outputs.
                     extra+=['--run',args.run]
-                if fresh and not args.dry_run and not args.run:reset_stage_outputs(folder,stage,current,args.models)
+                if fresh and not args.dry_run and not args.run and stage != 'xai':reset_stage_outputs(folder,stage,current,args.models)
                 if not args.dry_run:current=prepare_dataset(folder)
-                if stage=='train' and args.models:extra+=['--models',*args.models]
+                if stage=='train':
+                    number = next_run_number(folder)
+                    if args.dry_run and args.stage == 'train':
+                        number += iteration
+                    set_training_seeds(current, number)
+                    extra += ['--training-run', str(number)]
+                    if args.models:extra+=['--models',*args.models]
                 if stage=='xai':
-                    extra+=['--model','PNA','--xai-group',args.xai_group,'--top-k',str(args.top_k)]
+                    model = args.model or 'PNA'
+                    if args.stage == 'xai' and args.models:
+                        if args.model or len(args.models) != 1:
+                            parser.error('Choose one XAI model with --model')
+                        model = args.models[0]
+                    if args.run:extra+=['--run',args.run]
+                    if args.node_name:extra+=['--node-name',args.node_name]
+                    extra+=['--model',model,'--xai-group',args.xai_group or 'LP','--top-k',str(args.top_k or 1)]
                     if args.node_id is not None:extra+=['--node-id',str(args.node_id)]
                 if stage in ('compare-predictions','accumulate') and args.models:extra+=['--models',*args.models]
-                if stage=='compare-predictions' and not args.dry_run:(folder/'evaluation').mkdir(exist_ok=True)
-            command=[sys.executable,'-u',str(HERE/SCRIPTS[stage]),'--config',str(config_path),*extra]
-            print(' '.join(command),flush=True)
+                if stage=='compare-predictions' and not args.dry_run:(folder/'generated/evaluation').mkdir(exist_ok=True)
+            if stage == 'accumulate':
+                if args.include_geo_comparisons: extra.append('--include-geo-comparisons')
+                if args.offline: extra.append('--offline')
+                if args.rscript: extra.extend(['--rscript', args.rscript])
+                if args.refresh_expression: extra.append('--refresh-expression')
+            commands = [[sys.executable, '-u', str(HERE/SCRIPTS[stage]), '--config', str(config_path), *extra]]
+            if (args.stage == stage == 'xai' and folder.name == 'data_corr_0.33_knn_n_3000_n_neg_10000'
+                    and not (args.run or args.model or args.models or args.node_id is not None or args.node_name)
+                    and args.xai_group is None and args.top_k is None):
+                commands = [
+                    [sys.executable, '-u', str(HERE/SCRIPTS[stage]), '--config', str(config_path),
+                     '--run', run, '--model', 'PNA', '--xai-group', group, '--node-id', str(node)]
+                    for run, group, node in (('run1', 'LP', 8858), ('run5', 'RN', 10208))
+                ]
+            for command in commands:
+                print(' '.join(command), flush=True)
+            command = commands[0]
             if args.dry_run:continue
-            logs=folder/'logs';logs.mkdir(exist_ok=True);log=logs/f'{stage}.log'
-            with log.open('w') as output:
-                result=subprocess.run(command,cwd=HERE,env=env,stdout=output,stderr=subprocess.STDOUT)
-            if result.returncode:raise SystemExit(f'{stage} failed for {folder.name}; see {log}')
-            if stage=='train':
-                run=archive_training_run(folder,current,log,args.models)
+            if stage == 'train':
+                before = training_outputs(folder, current, args.models)
+                pending = Path(tempfile.mkdtemp(prefix=f'.run{number}-', dir=folder/'generated/runs'))
+                log = pending/'train.log'
+                records = pending/'records'
+                records.mkdir()
+                command.extend(['--experiment-records', str(records)])
+                print(f'Live training log: {log}', flush=True)
+            else:
+                log = logs/f'{stage}.log'
+            with training_log(log, timestamp_only=stage != 'train') as output:
+                for command in commands:
+                    result = subprocess.run(command, cwd=HERE, env=env, stdout=output, stderr=subprocess.STDOUT)
+                    if result.returncode:
+                        break
+                if stage == 'preprocess' and not result.returncode:
+                    validation = HERE/'preprocess_raw_data/validate_bc_outputs.py'
+                    result = subprocess.run([sys.executable, '-u', str(validation), '--config', str(config_path)],
+                                            cwd=HERE, env=env, stdout=output, stderr=subprocess.STDOUT)
+            if result.returncode:
+                raise SystemExit(f'{stage} failed for {folder.name}; see {log}')
+            if stage == 'train':
+                run = archive_training_run(folder, current, log, args.models, before=before, records=records)
+                log = run/'logs/train.log'
+                shutil.rmtree(pending)
                 print(f'{folder.name}: saved training run: {run}',flush=True)
-            if stage=='preprocess':
-                subprocess.run([sys.executable,str(HERE/'preprocess_raw_data/validate_bc_outputs.py'),'--config',str(config_path)],cwd=HERE,env=env,check=True)
             print(f'{folder.name}: {stage} complete; log: {log}',flush=True)
 
 

@@ -28,11 +28,12 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def inputs(out,disease):
+def inputs(out,disease, count=None):
     base=out/'methylation_expression';cross=base/'cross_cohort_comparison/data'
-    bc=disease=='BC';n=33 if bc else 17
+    bc=disease=='BC'
     ann=pd.read_csv(out/'data/candidate_genomic_annotation.tsv',sep='\t').set_index('CpG_ID')
-    effects=pd.read_csv(cross/('all_33_cross_cohort_CpGs.tsv' if bc else 'all_17_cross_cohort_CpGs.tsv'),sep='\t').set_index('CpG_ID')
+    n=count or len(ann)
+    effects=pd.read_csv(cross/f'all_{n}_cross_cohort_CpGs.tsv',sep='\t').set_index('CpG_ID')
     effects=effects.rename(columns={'GSE66695_delta_beta':'methylation_delta_beta','TCGA_BRCA_log2FC':'expression_log2FC'})
     assert len(ann)==n and ann.index.is_unique and set(ann.index)==set(effects.index)
     ann=ann.loc[effects.index].copy()
@@ -43,7 +44,7 @@ def inputs(out,disease):
     return ann,effects,genes
 
 
-def context(ann,effects,out,name):
+def context(ann,effects,out,name,panel_label='candidate'):
     records=[];members=[]
     for cpg,row in ann.iterrows():
         genes=str(row.UCSC_RefGene_Name).split(';') if pd.notna(row.UCSC_RefGene_Name) else []
@@ -75,7 +76,7 @@ def context(ann,effects,out,name):
             ax.grid(axis='y',alpha=.15);ax.set_axisbelow(True)
         handles,labels=axes[0,0].get_legend_handles_labels()
         fig.legend(handles,labels,loc='lower center',ncol=3,frameon=False,bbox_to_anchor=(.5,.015))
-        fig.suptitle(f'{name}: genomic context of {len(ann)} candidate CpGs',fontsize=23,y=.99)
+        fig.suptitle(f'{name}: genomic context of {len(ann)} {panel_label} CpGs',fontsize=23,y=.99)
         fig.subplots_adjust(left=.075,right=.985,top=.90,bottom=.18,hspace=.75,wspace=.30)
         save_publication(fig,out,'reference_figure2_genomic_context')
     pd.DataFrame(data).to_csv(out/'data/reference_figure2_counts.tsv',sep='\t',index=False)
@@ -227,7 +228,7 @@ Exports: vector PDF, editable SVG and 300-dpi PNG. The five-page candidate_methy
 From the disease directory:
 
 ```bash
-python run_pipeline.py --stage post-evaluation --folder data_corr_0.33_knn_n_3000_n_neg_10000 --post-evaluation-analysis cross-cohort
+python external_evaluation/post_evaluation.py --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --post-evaluation-analysis cross-cohort
 ```
 
 Standalone from the repository root after the existing cross-cohort results are available:
@@ -247,7 +248,7 @@ python -m post_evaluation_support.expression_publication --out {source} --diseas
     exports=[out/'plots'/f'{stem}.{ext}' for stem in stems for ext in ['pdf','svg','png']]
     for path in exports:assert path.stat().st_size>1000
     from pypdf import PdfWriter
-    main_stem='GSE66695_delta_beta_vs_TCGA_expression_log2FC' if disease=='BC' else 'AML_17_CpGs_methylation_vs_GSE15061_expression'
+    main_stem='GSE66695_delta_beta_vs_TCGA_expression_log2FC' if disease=='BC' else f'AML_{len(ann)}_CpGs_methylation_vs_GSE15061_expression'
     main_pdf=source/'methylation_expression/cross_cohort_comparison/plots'/f'{main_stem}.pdf'
     bundle=out/'candidate_methylation_expression_figures.pdf'
     writer=PdfWriter()
@@ -263,7 +264,7 @@ python -m post_evaluation_support.expression_publication --out {source} --diseas
         individual_exports.append(target)
     exports.extend(individual_exports)
     inputs_list=[source/'data/candidate_genomic_annotation.tsv',
-                 source/'methylation_expression/cross_cohort_comparison/data'/('all_33_cross_cohort_CpGs.tsv' if disease=='BC' else 'all_17_cross_cohort_CpGs.tsv'),
+                 source/'methylation_expression/cross_cohort_comparison/data'/f'all_{len(ann)}_cross_cohort_CpGs.tsv',
                  source/'methylation_expression/cross_cohort_comparison/data'/('gene_level_cross_cohort_results.tsv' if disease=='BC' else 'all_CpG_gene_expression_results.tsv'),
                  *[source/'data'/f'{cohort}_{kind}' for cohort in ['original','external'] for kind in ['candidate_beta.tsv.gz','patient_annotations.tsv']]]
     manifest=dict(status='complete',disease=disease,n_CpGs=len(ann),expression_CpGs=int(effects.expression_log2FC.notna().sum()),

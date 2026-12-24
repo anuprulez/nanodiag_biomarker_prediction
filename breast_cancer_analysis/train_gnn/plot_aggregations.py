@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from artifact_layout import artifact_file
+from pipeline_support.artifact_layout import artifact_file
 from typing import Dict, Union
 
 import numpy as np
@@ -1287,7 +1287,7 @@ if __name__ == "__main__":
     import sys
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root))
-    from dataset_configs import downstream_configs
+    from pipeline_support.dataset_configs import downstream_configs
     from model_settings import apply_model_settings
     parser = argparse.ArgumentParser(description="Plot XAI outputs using each dataset's tuned config")
     parser.add_argument('--config', type=Path, default=root/'config/config.yaml')
@@ -1303,6 +1303,7 @@ def plot_likely_positive_cpg_overlap(runs, output, dpi=200):
     """Count unique CpG IDs by the number of PNA runs predicting them."""
     from collections import Counter
     import re
+    from pipeline_support.training_runs import archived_training_outputs
 
     memberships = {}
     sources = []
@@ -1310,7 +1311,7 @@ def plot_likely_positive_cpg_overlap(runs, output, dpi=200):
         manifest = json.loads((run/'run.json').read_text())
         if 'PNA' not in manifest['models']:
             continue
-        paths = list((run/'generated').rglob('pred_likely_pos_bc_PNA.csv'))
+        paths = archived_training_outputs(run, 'pred_likely_pos_bc_PNA.csv')
         if not paths:
             print(f'{run.name}: no PNA likely-positive export; excluded from CpG overlap', flush=True)
             continue
@@ -1462,17 +1463,17 @@ def plot_metric_boxplots(histories, provenance, config):
     return frame
 
 
-def plot_cumulative_runs(config, models=None):
+def plot_cumulative_runs(config, models=None, *, runs=None, output=None):
     """Average completed run metrics, with radar and variable-length histories."""
-    from training_runs import completed_runs
+    from pipeline_support.training_runs import archived_training_outputs, completed_runs
     from train_gnn.plot_gnn import plot_model_comparison, MODEL_COMPARISON_METRICS
 
-    runs = completed_runs(config.p_base)
+    runs = completed_runs(config.p_base) if runs is None else runs
     if not runs:
         print(f'No archived training runs in {config.p_base}; cumulative plots skipped', flush=True)
         return
     models = list(models or config.model_type)
-    output = Path(config.p_base)/'accumulated_results'
+    output = Path(output) if output is not None else Path(config.p_base)/'generated'
     if 'PNA' in models:
         from train_gnn.umap_composites import plot_umap_run_composites
         plot_umap_run_composites(runs, output, config.get('dpi', 300))
@@ -1494,7 +1495,7 @@ def plot_cumulative_runs(config, models=None):
             if model not in manifest['models']:
                 continue
             # Model overrides may store outputs below a custom generated root.
-            paths = list((run/'generated').rglob(f'all_metrics_{model}.json'))
+            paths = archived_training_outputs(run, f'all_metrics_{model}.json')
             if len(paths) != 1:
                 raise ValueError(f'{run}: expected one metrics file for {model}, found {len(paths)}')
             records.append(json.loads(paths[0].read_text()))
@@ -1572,5 +1573,5 @@ def plot_cumulative_runs(config, models=None):
             else:
                 plt.close(fig)
     from train_gnn.accuracy_composites import plot_accuracy_composite
-    plot_accuracy_composite(config.p_base, list(histories), config.get('dpi', 200))
+    plot_accuracy_composite(config.p_base, list(histories), config.get('dpi', 200), output=output)
     return output

@@ -1,12 +1,13 @@
 """Dataset config lifecycle without running expensive model training."""
 import json
+import shlex
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 from omegaconf import OmegaConf
-from dataset_configs import downstream_configs,tuning_source,write_tuned_dataset
+from pipeline_support.dataset_configs import downstream_configs,tuning_source,write_tuned_dataset
 from model_settings import apply_model_settings
 
 class DatasetConfigTests(unittest.TestCase):
@@ -49,6 +50,22 @@ class DatasetConfigTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'different seeds'):
                 write_tuned_dataset(current,exports)
 
+    def test_tuned_training_uses_cohort_artifact_names(self):
+        from pipeline_support.dataset_configs import bind_dataset_paths
+        search = OmegaConf.load(Path(__file__).resolve().parents[1] / 'config/optuna.yaml')
+        defaults = OmegaConf.create(OmegaConf.to_container(search.runtime_defaults, resolve=False))
+        defaults.model_type = ['PNA', 'XGBoost']
+        with tempfile.TemporaryDirectory() as temp:
+            defaults.p_base = str(Path(temp)) + '/'
+            config = bind_dataset_paths(defaults, temp)
+            for name in config.model_type:
+                with self.subTest(model=name):
+                    active = apply_model_settings(config, name)
+                    self.assertEqual(Path(active.p_test_loader_ids).name, f'test_ids_bc_{name}.pt')
+                    self.assertEqual(Path(active.p_test_probe_genes).name, f'test_probe_genes_bc_{name}.csv')
+                    self.assertEqual(Path(active.p_pred_likely_pos).name, f'pred_likely_pos_bc_{name}.csv')
+                    self.assertEqual(Path(active.p_all_class_pred_probs).name, f'all_class_pred_probs_bc_{name}.pt')
+
     def test_training_pipeline_passes_dataset_config_to_training(self):
         import run_pipeline
         with tempfile.TemporaryDirectory() as temp:
@@ -57,16 +74,22 @@ class DatasetConfigTests(unittest.TestCase):
             source=root/'preprocess.yaml'
             OmegaConf.save(OmegaConf.create({'config_scope':'preprocessing','corr_threshold':[.33],'knn_neighbours':[3000],'size_negative':[10000],'p_dataset_root':str(root)}),source)
             snapshot=folder/'config.yaml'
-            OmegaConf.save(OmegaConf.create({'config_scope':'dataset','corr_threshold':.33,'knn_neighbours':3000,'size_negative':10000,'p_base':str(folder)+'/','model_type':['PNA']}),snapshot)
-            with patch.object(run_pipeline,'HERE',root), patch.object(run_pipeline.os,'chdir'), patch.object(run_pipeline.sys,'argv',['run_pipeline.py','--stage','train','--config',str(source)]), patch.object(run_pipeline.subprocess,'run',return_value=SimpleNamespace(returncode=0)) as execute:
+            OmegaConf.save(OmegaConf.create({'config_scope':'dataset','corr_threshold':.33,'knn_neighbours':3000,'size_negative':10000,'p_base':str(folder)+'/','model_type':['PNA'],'SEED':32}),snapshot)
+            repository = Path(run_pipeline.__file__).resolve().parents[1]
+            args = ['run_pipeline.py', '--stage', 'train', '--config', str(source), '--dry-run']
+            with patch.object(run_pipeline, 'HERE', root), \
+                 patch.object(run_pipeline.sys, 'argv', args), \
+                 patch.object(run_pipeline.sys, 'path', [str(repository), *run_pipeline.sys.path]), \
+                 patch('builtins.print') as report:
                 run_pipeline.main()
-            command=execute.call_args.args[0]
+            command, = (shlex.split(call.args[0]) for call in report.call_args_list
+                        if 'train_gnn/main.py' in call.args[0])
             self.assertEqual(command[command.index('--config')+1],str(snapshot))
             self.assertNotIn('--corr-threshold',command)
 
     def test_training_folder_argument_selects_one_snapshot_without_grid_expansion(self):
         import main as training
-        import dataset_configs
+        from pipeline_support import dataset_configs
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp);folder=root/'data_corr_0.33_knn_n_500_n_neg_5000';folder.mkdir()
             OmegaConf.save(OmegaConf.create({'config_scope':'dataset','p_base':'../wrong_folder/',

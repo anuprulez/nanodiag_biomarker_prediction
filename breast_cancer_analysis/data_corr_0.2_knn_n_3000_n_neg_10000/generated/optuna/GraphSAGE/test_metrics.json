@@ -1,0 +1,51 @@
+{
+  "model": "GraphSAGE",
+  "trial": 22,
+  "best_epoch": 20,
+  "validation_metric": "macro_f1",
+  "validation_score": 0.7851339725586866,
+  "best_val_macro_f1": 0.7851339725586866,
+  "input_fingerprint": "0fca8c71828cabda5a8e61aafd23b23424f8ae1ed087827ccc5af1c139bb5c15",
+  "test": {
+    "accuracy": 0.49523204068658616,
+    "macro_f1": 0.5960367422712722,
+    "balanced_accuracy": 0.6004021569543831,
+    "confusion_matrix": [
+      [
+        32,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        230,
+        169,
+        10,
+        1
+      ],
+      [
+        0,
+        184,
+        76,
+        142,
+        7
+      ],
+      [
+        0,
+        97,
+        59,
+        205,
+        48
+      ],
+      [
+        0,
+        4,
+        3,
+        70,
+        236
+      ]
+    ]
+  }
+}

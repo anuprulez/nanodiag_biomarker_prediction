@@ -95,7 +95,7 @@ def performance_figure(labels, predictions, counts, cohort, disease=None):
     return fig
 
 
-def external_distribution_figure(panel, matrix, metadata, disease, group_label='candidate'):
+def external_distribution_figure(panel, matrix, metadata, disease, group_label='candidate', *, control_label='Healthy'):
     """One figure for a complete CpG group; preserve all measured patients."""
     cpgs = list(panel.CpG_ID)
     if not cpgs:
@@ -134,7 +134,7 @@ def external_distribution_figure(panel, matrix, metadata, disease, group_label='
                 patch.set(facecolor=matplotlib.colors.to_rgba(color, .18), edgecolor=color, linewidth=1.2)
             delta = values[1].mean()-values[0].mean()
             ax.set_title(f'{cpg}\nΔβ = {delta:+.3f}', fontsize=11.5*font_scale, pad=9*font_scale)
-            ax.set_xticks([1, 2], ['Healthy', disease])
+            ax.set_xticks([1, 2], [control_label, disease])
             ax.set_ylim(-.035, 1.035); ax.set_xlim(.5, 2.5)
             ax.yaxis.set_major_locator(MultipleLocator(.25))
             ax.yaxis.set_major_formatter(FormatStrFormatter('%.2f'))
@@ -149,7 +149,7 @@ def external_distribution_figure(panel, matrix, metadata, disease, group_label='
         healthy_studies = ', '.join(sorted(metadata.loc[labels.eq(0), 'series'].unique()))
         disease_studies = ', '.join(sorted(metadata.loc[labels.eq(1), 'series'].unique()))
         legend = [Patch(facecolor=matplotlib.colors.to_rgba(colors[0], .3), edgecolor=colors[0],
-                        label=f'Healthy · {healthy_studies} · n={labels.eq(0).sum()}'),
+                        label=f'{control_label} · {healthy_studies} · n={labels.eq(0).sum()}'),
                   Patch(facecolor=matplotlib.colors.to_rgba(colors[1], .3), edgecolor=colors[1],
                         label=f'{disease_name} · {disease_studies} · n={labels.eq(1).sum()}')]
         title = ('Breast cancer: External cohort methylation distribution | 33 candidate CpGs'
@@ -164,6 +164,57 @@ def external_distribution_figure(panel, matrix, metadata, disease, group_label='
                             top=.865 if is_aml_candidates else .90,
                             wspace=.28, hspace=.80 if is_fixed_candidates else .68)
     return fig
+
+
+def save_tcga_distributions(group, panel, beta, meta):
+    return save_ranked_distributions(group, panel, beta, meta, 'BC', 'TCGA-BRCA', 'Normal')
+
+
+def save_ranked_distributions(group, panel, beta, meta, disease, accession, control):
+    """Export a standalone top-20 figure and the complete ranked series."""
+    from tempfile import TemporaryDirectory
+
+    ranked = panel.sort_values('External_delta_beta', key=lambda values: values.abs(),
+                               ascending=False, kind='stable')
+    page_size = 30
+    pages = (len(ranked) + page_size - 1) // page_size
+    if not pages or not ranked.CpG_ID.is_unique:
+        raise ValueError('Expected a nonempty panel of distinct CpGs')
+    stem = f'external_methylation_cohort_distribution_{accession}'
+    folder = group/'plots'/('ranked_pages' if disease == 'AML' else f'{accession}_all')
+    folder.mkdir(parents=True, exist_ok=True)
+    label = 'Breast cancer' if disease == 'BC' else disease
+    title = f'{label} prioritised CpGs · {accession}'
+
+    def make_page(subset, caption, subtitle):
+        fig = external_distribution_figure(subset, beta, meta, disease, control_label=control)
+        # Reserve the same physical header and footer space on shorter final pages.
+        extra = .32
+        height = fig.get_figheight() + .9 + extra
+        fig.set_figheight(height)
+        fig.subplots_adjust(top=1 - (1.65 + extra) / height, bottom=.73 / height)
+        fig.legends[0].set_bbox_to_anchor((.5, 1 - (.46 + extra) / height))
+        fig.suptitle(title, fontsize=18, y=1 - .09 / height)
+        fig.text(.5, 1 - .46 / height, subtitle, ha='center', va='top', fontsize=14)
+        fig.text(.5, .08 / height, caption, ha='center', fontsize=12)
+        return fig
+
+    with TemporaryDirectory(dir=folder) as temp, plt.rc_context(STYLE):
+        top = ranked.head(20)
+        save_publication(make_page(top, '1/1', subtitle=f'Top {len(top)} by absolute Δβ'), group, stem)
+        for page, start in enumerate(range(0, len(ranked), page_size), 1):
+            subset = ranked.iloc[start:start + page_size]
+            subtitle = f'Ranks {start+1}–{start+len(subset)} by absolute Δβ'
+            fig = make_page(subset, f'{page}/{pages}', subtitle)
+            fig.savefig(Path(temp)/f'{stem}_{page:02d}.pdf', dpi=300, bbox_inches='tight',
+                        facecolor='white')
+            plt.close(fig)
+        files = list(Path(temp).glob('*.pdf'))
+        for path in files:
+            path.replace(folder/path.name)
+        for old in folder.glob(f'{stem}_[0-9][0-9]*.pdf'):
+            if old.name not in {path.name for path in files}:
+                old.unlink()
 
 
 def forest_figure(panel, disease):

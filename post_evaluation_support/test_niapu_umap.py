@@ -28,3 +28,43 @@ class UmapAlignmentTests(unittest.TestCase):
     def test_single_predicted_class_reports_undefined_separation(self):
         scores=quality(np.ones((3,2)),np.ones((3,2)),np.ones(3))
         self.assertTrue(all(v is None for v in scores.values()))
+
+    def test_pna_replay_uses_hidden_activations_and_checks_node_order(self):
+        import torch
+        from .niapu_umap import pna_penultimate
+
+        head = torch.nn.Sequential(
+            torch.nn.Linear(4, 3), torch.nn.LayerNorm(3), torch.nn.GELU(),
+            torch.nn.Dropout(), torch.nn.Linear(3, 2),
+        ).eval()
+        with torch.no_grad():
+            for layer in (head[0], head[4]):
+                torch.nn.init.eye_(layer.weight)
+                layer.bias.zero_()
+            x = torch.eye(4)[:2]
+            expected = head[:3](x).numpy()
+        weights = head.state_dict(prefix='classifier.')
+        actual = pna_penultimate(x.numpy(), weights, [1, 2])
+        np.testing.assert_allclose(actual, expected)
+        with self.assertRaisesRegex(AssertionError, 'archived predictions disagree'):
+            pna_penultimate(x.numpy(), weights, [2, 1])
+
+    def test_penultimate_panel_uses_predictions_only_in_d(self):
+        from unittest.mock import patch
+        from . import niapu_umap
+        xy = np.array([[0., 0.], [1., 1.]])
+        truth = np.array([1, 2])
+        pred = np.array([2, 1])
+
+        def check_figure(fig, out, stem):
+            try:
+                if stem == 'niapu_umap_comparison':
+                    self.assertIn('PNA labels, Penultimate', fig.axes[3].get_title())
+                    for i, ax in enumerate(fig.axes):
+                        first_class = ax.collections[0].get_offsets()
+                        np.testing.assert_array_equal(first_class, xy[[int(i == 3)]])
+            finally:
+                niapu_umap.plt.close(fig)
+
+        with patch.object(niapu_umap, 'save_publication', side_effect=check_figure):
+            niapu_umap.render(None, 'BC', 'run1', [xy]*4, truth, pred, [], penultimate_pna=True)

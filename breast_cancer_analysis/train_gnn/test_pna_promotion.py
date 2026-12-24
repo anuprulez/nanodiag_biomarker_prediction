@@ -13,7 +13,7 @@ from omegaconf import OmegaConf
 from torch_geometric.data import Data
 from torch_geometric.loader import NeighborLoader
 from promote_pna_accuracy import choose_model,seed_all,val_evaluate
-from seed_inputs import seed_signature,write_seed_manifest
+from pipeline_support.seed_inputs import seed_signature,write_seed_manifest
 
 class PnaPromotionTests(unittest.TestCase):
     def test_freeze_evaluate_install_and_reject_repeat(self):

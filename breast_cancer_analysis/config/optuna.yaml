@@ -8,7 +8,7 @@ models:
 - XGBoost
 - TabICL
 n_trials: 25
-metric: accuracy
+metric: macro_f1
 startup_trials: 8
 pruning_warmup_epochs: 201
 spaces:

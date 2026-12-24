@@ -1,0 +1,12 @@
+{
+  "model": "PNA",
+  "seed": 72,
+  "graph_sampling_seed": 72,
+  "loss_step": "epoch",
+  "steps": 144,
+  "nodes": 1573,
+  "unique_candidate_cpgs": 390,
+  "checkpoints": {
+    "best_model_bc_PNA.pt": "11c535f361e60db489f67024ae3e2da2a0e91133964dde277884352016641070"
+  }
+}

@@ -5,7 +5,7 @@ import utils
 
 def merge_features(config):
     """Merge NeDBIT and DNAm features and assign labels."""
-    from artifact_layout import ensure_artifact_directories
+    from pipeline_support.artifact_layout import ensure_artifact_directories
     ensure_artifact_directories(config)
     print("Reading Nedbit and signals features...")
     df_nebit_features = utils.read_csv(
@@ -69,7 +69,7 @@ def read_files(config):
     relations_probe_ids = utils.read_csv(config.p_out_links, sep=" ", header=None)
     print(f"Number of links: {len(relations_probe_ids)}")
     links_relation_probes = relations_probe_ids.sample(
-        n=min(config.n_edges, len(relations_probe_ids)), random_state=config.SEED
+        n=min(config.n_edges, len(relations_probe_ids)), random_state=config.get('graph_sampling_seed', config.SEED)
     )
     links_relation_probes.reset_index(drop=True, inplace=True)
     links_relation_probes = links_relation_probes.drop_duplicates()

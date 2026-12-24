@@ -9,6 +9,7 @@ or a new explanation. Green means seed score > 0, matching draw_xai_local_graph.
 Correlations use sample methylation values, excluding NeDBIT features and scores.
 """
 import argparse
+import sys
 import json
 from pathlib import Path
 import re
@@ -22,6 +23,7 @@ import pandas as pd
 from scipy.stats import pearsonr, spearmanr
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT.parent))
 DEFAULT_DATASET = ROOT/'data_corr_0.33_knn_n_3000_n_neg_10000'
 
 
@@ -200,7 +202,7 @@ def delta_beta_statistics(profiles, metadata_path, matrix_path):
 
 def cohort_comparison_table(stats, nodes, table, center, external_path):
     """Match by unique CpG using the same external effect source as compare-predictions."""
-    columns = ['CpG_ID', 'Healthy_GSE40279_mean_beta', 'AML_GSE62298_mean_beta',
+    columns = ['CpG_ID', 'Healthy_GSE124413_mean_beta', 'AML_GSE124413_mean_beta',
                'Delta_beta_AML_minus_healthy']
     probes = {name.split('_', 1)[0] for name in nodes.values()}
     selected = [chunk.loc[chunk.CpG_ID.isin(probes), columns]
@@ -210,7 +212,7 @@ def cohort_comparison_table(stats, nodes, table, center, external_path):
         raise ValueError('External gene mappings contain inconsistent CpG statistics')
     external = external.drop_duplicates('CpG_ID').rename(columns={
         'Delta_beta_AML_minus_healthy': 'external_delta_beta_AML_minus_healthy'})
-    if not np.allclose(external.AML_GSE62298_mean_beta-external.Healthy_GSE40279_mean_beta,
+    if not np.allclose(external.AML_GSE124413_mean_beta-external.Healthy_GSE124413_mean_beta,
                        external.external_delta_beta_AML_minus_healthy, equal_nan=True):
         raise ValueError('External delta beta does not agree with AML and control means')
     records = pd.DataFrame([dict(node_id=node, node_name=name, CpG_ID=name.split('_',1)[0],
@@ -313,6 +315,13 @@ def _node_list_panel(page, source, target, clip, legend_size):
     nodes.sort(key=lambda span: span['bbox'][1])
     graph_clip = pymupdf.Rect(clip)
     graph_clip.x1 = min(span['bbox'][0] for span in nodes) - 60
+    # The Matplotlib legend frame starts to the left of its text and handles.
+    # Exclude the frame when the node list is drawn separately.
+    for drawing in source[0].get_drawings():
+        frame = drawing['rect']
+        if (drawing['type'] == 'fs' and 0 < frame.x0 < graph_clip.x1
+                and all(frame.contains(pymupdf.Rect(span['bbox'])) for span in nodes)):
+            graph_clip.x1 = frame.x0 - drawing['width'] / 2 - 1
     split = target.x0 + target.width * .60
     page.show_pdf_page(pymupdf.Rect(target.x0, target.y0, split-18, target.y1),
                        source, 0, clip=graph_clip, keep_proportion=True)
@@ -322,8 +331,8 @@ def _node_list_panel(page, source, target, clip, legend_size):
     labels = [span['text'] for span in nodes]
     width = max(font.text_length(label, fontsize=legend_size) for label in labels)
     available = target.x1-split-8
-    if width > available:
-        raise ValueError('Node list does not fit at the matching legend font size')
+    legend_size = min(legend_size, legend_size * available / width,
+                      target.height / ((len(labels)+2)*1.45))
     height = (len(labels)+2)*legend_size*1.45
     top = target.y0 + max(0, (target.height-height)/2)
     page.insert_text((split, top+legend_size), 'Nodes', fontsize=legend_size,
@@ -364,7 +373,7 @@ def combined_xai_figure(xai_pdf, bar_pdf, delta_pdf, output, center, center_name
                     for block in source[0].get_text('dict')['blocks']
                     for line in block.get('lines', []) for span in line['spans']
                     if span['bbox'][1] < source[0].rect.height*.2 and
-                    (span['text'].startswith(('AML:', 'Breast Cancer:',
+                    (span['text'].startswith(('AML:',
                                               'Explanation subgraph of ', 'RN '))
                      or (span['text'].startswith('XAI node ') and ':' in span['text'])
                      or span['text'] == center_name)]
@@ -398,7 +407,8 @@ def combined_xai_figure(xai_pdf, bar_pdf, delta_pdf, output, center, center_name
 def create_neighbor_correlation_plots(dataset, node_id, model='PNA', *, xai_plot=None,
                                       features=None, node_table=None, metadata=None,
                                       matrix=None, external=None, output=None, method='pearson', dpi=300,
-                                      data_dir=None, plot_dir=None, prediction_group=None):
+                                      data_dir=None, plot_dir=None, prediction_group=None,
+                                      filter_combined=False):
     """Shared standalone/stage entry point; consumes the exact current XAI PDF."""
     dataset = Path(dataset).resolve()
     generated = dataset/'generated'
@@ -422,7 +432,7 @@ def create_neighbor_correlation_plots(dataset, node_id, model='PNA', *, xai_plot
     features = Path(features or generated/'data'/f'dnam_features_aml_{model}.csv')
     metadata = Path(metadata or ROOT/'raw/harmonised/sample_metadata.tsv')
     matrix = Path(matrix or ROOT/'raw/harmonised/combined_beta_cpg_gene.tsv.gz')
-    external = Path(external or ROOT/'evaluation/results/cpg_gene_beta_comparison.tsv')
+    external = Path(external or ROOT/'external_evaluation/results/cpg_gene_beta_comparison.tsv')
     requested_names = list(nodes.values())
     if prediction_group == 'RN':
         requested_names = list(dict.fromkeys(requested_names+table.loc[table.seed_score.gt(0), 'name'].tolist()))
@@ -444,9 +454,15 @@ def create_neighbor_correlation_plots(dataset, node_id, model='PNA', *, xai_plot
                 fig.savefig(plot_dir/f'{seed_stem}.{extension}', dpi=max(300, dpi),
                             bbox_inches='tight', facecolor='white')
         plt.close(fig)
-        combined_xai_figure(xai_plot, plot_dir/f'{seed_stem}.pdf', None,
-                            plot_dir/f'XAI_combined_node_{node_id}_{model}',
-                            node_id, nodes[node_id], dpi, prediction_group='RN')
+        if filter_combined:
+            from post_evaluation_support.xai_filtered import render_rn
+            render_rn(xai_plot, plot_dir/f'{seed_stem}.pdf',
+                      plot_dir/f'XAI_combined_node_{node_id}_{model}', node_id,
+                      nodes, profiles, table, method, dpi, combined_xai_figure)
+        else:
+            combined_xai_figure(xai_plot, plot_dir/f'{seed_stem}.pdf', None,
+                                plot_dir/f'XAI_combined_node_{node_id}_{model}',
+                                node_id, nodes[node_id], dpi, prediction_group='RN')
         provenance = dict(prediction_group='RN', model=model, node_id=node_id,
                           node_name=nodes[node_id], n_seeds=len(results),
                           seed_scope='All graph nodes with seed_score > 0, excluding self',
@@ -493,10 +509,17 @@ def create_neighbor_correlation_plots(dataset, node_id, model='PNA', *, xai_plot
                 fig.savefig(path, dpi=max(300, dpi), bbox_inches='tight', facecolor='white')
                 print(path)
         plt.close(fig)
-    combined_xai_figure(
-        xai_plot, plot_dir/f"{seed_stem if prediction_group == 'RN' else stem}.pdf",
-        plot_dir/f'XAI_neighbor_delta_beta_current_vs_external_node_{node_id}_{model}.pdf',
-        plot_dir/f'XAI_combined_node_{node_id}_{model}', node_id, nodes[node_id], dpi, prediction_group)
+    if filter_combined:
+        from post_evaluation_support.xai_filtered import render_filtered
+        render_filtered(
+            xai_plot, plot_dir/f'XAI_combined_node_{node_id}_{model}', node_id, nodes,
+            results, results, comparison,
+            method, dpi, prediction_group, correlation_plot, delta_beta_scatter, combined_xai_figure)
+    else:
+        combined_xai_figure(
+            xai_plot, plot_dir/f"{seed_stem if prediction_group == 'RN' else stem}.pdf",
+            plot_dir/f'XAI_neighbor_delta_beta_current_vs_external_node_{node_id}_{model}.pdf',
+            plot_dir/f'XAI_combined_node_{node_id}_{model}', node_id, nodes[node_id], dpi, prediction_group)
     provenance = dict(xai_plot=str(Path(xai_plot).resolve()), features=str(features.resolve()),
                       node_table=str(table_path.resolve()), metadata=str(metadata.resolve()),
                       matrix=str(matrix.resolve()), external=str(external.resolve()), method=method,

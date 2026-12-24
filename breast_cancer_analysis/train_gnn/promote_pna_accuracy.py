@@ -18,10 +18,10 @@ from torch_geometric.loader import NeighborLoader
 
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent))
-from preprocessing_grid import preprocessing_configs
-from seed_inputs import validate_seed_manifest
-from dataset_configs import downstream_configs
-from artifact_layout import artifact_file,apply_artifact_layout,migrate_generated
+from pipeline_support.preprocessing_grid import preprocessing_configs
+from pipeline_support.seed_inputs import validate_seed_manifest
+from pipeline_support.dataset_configs import downstream_configs
+from pipeline_support.artifact_layout import artifact_file,apply_artifact_layout,migrate_generated
 from utils import choose_model
 from train_model_sub_graph import val_evaluate, test_evaluate, validate_predefined_splits
 from tune_models import seed_all

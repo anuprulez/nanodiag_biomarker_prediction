@@ -1,0 +1,51 @@
+{
+  "model": "GCN",
+  "trial": 22,
+  "best_epoch": 7,
+  "validation_metric": "macro_f1",
+  "validation_score": 0.6326101999550552,
+  "best_val_macro_f1": 0.6326101999550552,
+  "input_fingerprint": "460f64a79e0a85d2e841a8183dcf742a022d264fdea7d79c877876c2b01fc106",
+  "test": {
+    "accuracy": 0.6024844720496895,
+    "macro_f1": 0.6822129589768204,
+    "balanced_accuracy": 0.6807636538027533,
+    "confusion_matrix": [
+      [
+        13,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        119,
+        91,
+        1,
+        0
+      ],
+      [
+        0,
+        37,
+        147,
+        27,
+        0
+      ],
+      [
+        0,
+        5,
+        59,
+        97,
+        49
+      ],
+      [
+        0,
+        0,
+        17,
+        34,
+        109
+      ]
+    ]
+  }
+}

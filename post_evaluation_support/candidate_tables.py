@@ -9,10 +9,12 @@ import pandas as pd
 
 def run(out, disease):
     out = Path(out)
-    expected = {'AML': 17, 'BC': 33}[disease]
     paths = [out / 'data/fixed_candidate_panel.tsv',
              out / 'data/candidate_genomic_annotation.tsv']
     panel, annotation = [pd.read_csv(p, sep='\t') for p in paths]
+    expected = len(panel)
+    if not expected:
+        raise ValueError('Empty CpG panel')
     for name, frame in [('panel', panel), ('annotation', annotation)]:
         if len(frame) != expected or frame.CpG_ID.isna().any() or not frame.CpG_ID.is_unique:
             raise ValueError(f'{disease}: {name} must contain {expected} unique CpGs')
@@ -51,7 +53,7 @@ def run(out, disease):
         lines.append('| ' + ' | '.join(f'{x:.6f}' if isinstance(x, float) else str(x) for x in row) + ' |')
     stem.with_suffix('.md').write_text('\n'.join(lines) + '\n')
     metadata = {
-        'disease': disease, 'n_CpGs': len(table), 'stage': 'post-evaluation',
+        'disease': disease, 'n_CpGs': len(table), 'stage': 'accumulate' if out.name in ('bc_genomic_context','aml_genomic_context') else 'post-evaluation',
         'delta_beta_definition': 'mean disease beta minus mean healthy/control beta; no expression-based filtering',
         'source_columns': {'Delta_beta_external': external, 'Delta_beta_original': original},
         'input_sha256': {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},

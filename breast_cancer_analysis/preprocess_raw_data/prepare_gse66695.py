@@ -166,7 +166,7 @@ def prepare(source_path,out,annotation,seed_ids_path,expected=(80,40)):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output-dir',type=Path,default=ROOT/'raw/GSE66695')
-    parser.add_argument('--annotation',type=Path,default=ROOT/'evaluation/raw/GPL13534_probe_annotation.tsv')
+    parser.add_argument('--annotation',type=Path,default=ROOT/'external_evaluation/raw/GPL13534_probe_annotation.tsv')
     parser.add_argument('--seed-ids',type=Path,default=ROOT/'raw/seed_probes.csv',help='Legacy/custom identities used only with --seed-policy existing')
     parser.add_argument('--seed-policy',choices=['meinter','existing'],default='meinter')
     parser.add_argument('--force',action='store_true')

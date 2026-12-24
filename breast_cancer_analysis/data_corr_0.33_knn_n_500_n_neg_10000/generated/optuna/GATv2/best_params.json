@@ -1,0 +1,25 @@
+{
+  "model": "GATv2",
+  "trial": 24,
+  "best_epoch": 6,
+  "validation_metric": "macro_f1",
+  "validation_score": 0.5745862494286248,
+  "best_val_macro_f1": 0.5745862494286248,
+  "input_fingerprint": "4e87aa4b56083baffaba1c2b3621eaeee63677c89ccae2c9a87ffe476c6d8711",
+  "parameters": {
+    "batch_size": 512,
+    "grad_clip_norm": 1.8511194378920464,
+    "hidden_dim": 64,
+    "learning_rate": 0.0016961873358872107,
+    "weight_decay": 0.000586203357938346,
+    "dropout": 0.7437727267778087,
+    "gnn_layers": 1,
+    "neighbors_spread": [
+      10
+    ],
+    "embedding_dropout": 0.212867367916507,
+    "feature_dropout": 0.11440218091648541,
+    "heads": 2
+  },
+  "test_evaluated": true
+}

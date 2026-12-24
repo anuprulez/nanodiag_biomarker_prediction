@@ -1,0 +1,26 @@
+{
+  "model": "GCN",
+  "trial": 11,
+  "best_epoch": 60,
+  "validation_metric": "macro_f1",
+  "validation_score": 0.8074984956303008,
+  "best_val_macro_f1": 0.8074984956303008,
+  "input_fingerprint": "176680b1a56b0ca2a738eba7db32b7ed4fdafb5b0ec386eef27213ed588efc87",
+  "parameters": {
+    "batch_size": 128,
+    "grad_clip_norm": 1.3377639138902249,
+    "hidden_dim": 64,
+    "learning_rate": 0.002846982174741906,
+    "weight_decay": 0.03280639595484995,
+    "dropout": 0.2535276615680109,
+    "gnn_layers": 3,
+    "neighbors_spread": [
+      10,
+      5,
+      5
+    ],
+    "embedding_dropout": 0.04987921719061525,
+    "feature_dropout": 0.07480469170435046
+  },
+  "test_evaluated": true
+}

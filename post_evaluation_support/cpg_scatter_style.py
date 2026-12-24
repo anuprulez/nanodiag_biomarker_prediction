@@ -41,19 +41,22 @@ def scatter_context(ax,frame,annotation_path,x,y,out):
     return handles,labels
 
 
-def unobstructed_labels(fig,ax,frame,x,y,out,label_all=False):
+def unobstructed_labels(fig,ax,frame,x,y,out,label_all=False,*,top_per_quadrant=None, label_size=11):
     """Greedy pixel-space layout, checking text against all points and labels."""
     fig.canvas.draw();renderer=fig.canvas.get_renderer()
     coordinates=ax.transData.transform(frame[[x,y]].to_numpy(float))
     point_boxes=[Bbox.from_bounds(px-9,py-9,18,18) for px,py in coordinates]
     selected=frame.copy() if label_all else frame.loc[frame[x].mul(frame[y]).lt(0)].copy()
+    if top_per_quadrant is not None:
+        selected = (selected.sort_values(y, key=lambda col: col.abs(), ascending=False, kind="stable")
+                    .groupby(selected[y].gt(0)).head(top_per_quadrant).copy())
     boxes=[];placements=[]
     # Position the widest labels first so narrow labels can fill smaller gaps.
     selected['text']=selected.CpG_ID+'\n'+selected.expression_genes_used.fillna('').str.replace(';',' / ',regex=False)
     selected=selected.sort_values('text',key=lambda col:col.str.len(),ascending=False)
     for row in selected.itertuples():
         target=ax.transData.transform((getattr(row,x),getattr(row,y)))
-        probe=ax.text(0,0,row.text,fontsize=11,ha='center',va='center')
+        probe=ax.text(0,0,row.text,fontsize=label_size,ha='center',va='center')
         extent=probe.get_window_extent(renderer);probe.remove()
         candidates=[]
         for fx in np.linspace(.07,.93,36):
@@ -67,7 +70,7 @@ def unobstructed_labels(fig,ax,frame,x,y,out,label_all=False):
         _,px,py,box=min(candidates,key=lambda item:item[0]);boxes.append(box)
         position=ax.transData.inverted().transform((px,py))
         ax.annotate(row.text,xy=(getattr(row,x),getattr(row,y)),xytext=position,
-                    ha='center',va='center',fontsize=11,zorder=5,
+                    ha='center',va='center',fontsize=label_size,zorder=5,
                     arrowprops=dict(arrowstyle='->',color='#666666',lw=.8,shrinkA=5,shrinkB=8),
                     bbox=dict(facecolor='white',edgecolor='none',pad=.3))
         placements.append(dict(CpG_ID=row.CpG_ID,label_x=position[0],label_y=position[1]))

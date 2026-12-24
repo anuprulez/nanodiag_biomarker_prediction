@@ -1,0 +1,12 @@
+{
+  "model": "GraphSAGE",
+  "seed": 32,
+  "graph_sampling_seed": 32,
+  "loss_step": "epoch",
+  "steps": 107,
+  "nodes": 1573,
+  "unique_candidate_cpgs": 376,
+  "checkpoints": {
+    "best_model_bc_GraphSAGE.pt": "3bf5326baaccb11989678ef7985b59d79c846c58c84428850d573a6c5ac41bce"
+  }
+}

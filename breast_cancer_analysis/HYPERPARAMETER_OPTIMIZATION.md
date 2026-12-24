@@ -123,11 +123,12 @@ and inference batch sizes primarily control speed and memory, and are fixed.
 
 ## Validation and saved results
 
-The objective maximizes **validation macro F1**, configurable to `accuracy` in
-`config/optuna.yaml`. Every trial uses the existing CpG-level partitions.
+The objective maximizes **validation macro-F1**. Every trial uses the existing
+CpG-level partitions.
 Scalers are fitted on training nodes. Models fit training labels only; validation
-controls selection and early stopping. Test predictions and metrics are never
-computed during tuning. GNNs use Optuna median pruning and early stopping;
+controls selection and early stopping. Once Optuna selects a winner, tuning loads that checkpoint
+and computes held-out test metrics without refitting. The validation macro-F1
+in the log and output JSON files comes from the winning trial. GNNs use Optuna median pruning and early stopping;
 trees use their native validation-loss early stopping. Tree iteration counts
 are upper budgets, and actual selected iterations are recorded in the study.
 
@@ -139,6 +140,7 @@ data_corr_<corr>_knn_n_<knn>_n_neg_<negative>/generated/optuna/<model>/
   sampler.joblib
   trials.csv
   best_params.json
+  test_metrics.json         # held-out metrics from the winning checkpoint
   best_config.yaml
   best_model.pt              # GNN weights
   best_model.joblib          # tabular estimator plus scaler, instead of .pt
@@ -160,7 +162,7 @@ Training, XAI and comparisons use the dataset config directly:
 ```bash
 python train_gnn/main.py --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml
 python train_gnn/run_xai_explainer.py --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --node-name cg00000001_GENE
-python evaluation/run_comparisons.py --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --models PNA
+python external_evaluation/run_comparisons.py --config data_corr_0.33_knn_n_3000_n_neg_10000/config.yaml --models PNA
 ```
 
 Or use `python run_pipeline.py --stage train` for all existing dataset folders,

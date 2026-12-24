@@ -3,6 +3,7 @@ from pathlib import Path
 import argparse,json,subprocess
 import numpy as np
 import pandas as pd
+from . import result_root, external_evaluation_root
 from .expression_resources import download,platform_table,rscript_path,digest,HGNC_URL
 
 HERE=Path(__file__).resolve().parent
@@ -18,7 +19,7 @@ def add_arguments(parser):
 def prepare_fixed_inputs(root,config,out,offline=False):
     from .analysis import load_panel,read_original,original_metadata
     disease='BC' if root.name=='breast_cancer_analysis' else 'AML'
-    panel,_,internal,_=load_panel(Path(config.p_base),disease,33 if disease=='BC' else 17)
+    panel,_,internal,_=load_panel(Path(config.p_base),disease,None)
     (out/'data').mkdir(parents=True,exist_ok=True)
     fixed=out/'data/fixed_candidate_panel.tsv'
     if fixed.exists():
@@ -28,7 +29,7 @@ def prepare_fixed_inputs(root,config,out,offline=False):
     else:panel.to_csv(fixed,sep='\t',index=False)
     annotation_path=out/'data/candidate_genomic_annotation.tsv'
     if not annotation_path.exists():
-        sources=[root/'raw/GPL13534_probe_annotation.tsv',root/'evaluation/raw/GPL13534_probe_annotation.tsv']
+        sources=[root/'raw/GPL13534_probe_annotation.tsv',external_evaluation_root(root)/'raw/GPL13534_probe_annotation.tsv']
         source=next((p for p in sources if p.exists()),None)
         if source is None:source=platform_table('GPL13534',out/'methylation_expression/source/GPL13534_probe_annotation.tsv',offline)
         ann=pd.read_csv(source,sep='\t',dtype=str).rename(columns={'ID':'CpG_ID'}).drop_duplicates('CpG_ID').set_index('CpG_ID')
@@ -67,52 +68,93 @@ def cached_step(name,inputs,outputs,stamp,action,refresh=False):
     return 'executed'
 
 
+def bc_expression_figures(out, executable=None, offline=False, refresh=False, expected=None):
+    """Fit and validate the cross-cohort figure from prepared fixed-panel inputs."""
+    base = Path(out)/'methylation_expression'
+    steps = {}
+    from .fetch_bc_expression import main as fetch
+    from .fetch_bc_expression_genome import main as genome
+    from .bc_direction_concordance import main as concordance
+    from .bc_cross_cohort_comparison import main as plot
+    if expected is None or not (base/'data/sample_metadata.tsv').exists() or refresh:
+        fetch(base,offline)
+    source=base/'direction_concordance/source';data=base/'direction_concordance/data'
+    source.mkdir(parents=True,exist_ok=True);data.mkdir(parents=True,exist_ok=True)
+    fields=sorted(set(json.loads((base/'source/expression_fields.json').read_text()))-{'sampleID'})
+    # Cached JSON chunks are also inputs: editing/removing them invalidates the matrix.
+    query_inputs=[source/f'expression_genome_{i:05d}.json' for i in range(0,len(fields),1000)]
+    matrix=data/'expression_genome.tsv.gz'
+    inputs=[base/'data/sample_metadata.tsv',base/'source/expression_fields.json',HERE/'fetch_bc_expression_genome.py',HERE/'expression_resources.py']
+    if all(p.exists() for p in query_inputs):inputs+=query_inputs
+    steps['genome']=cached_step('BC genome-wide expression',inputs,[matrix],source/'genome_cache.json',lambda:genome(base,offline),refresh)
+    de=[data/f'all_genes_{model}_limma.tsv' for model in ['paired','blocked']]
+    steps['limma']=cached_step('BC paired and patient-blocked limma',[matrix,base/'data/sample_metadata.tsv',HERE/'bc_differential_expression.R'],
+                              [*de,data/'limma_methods.txt'],source/'limma_cache.json',
+                              lambda:subprocess.run([executable or rscript_path(),str(HERE/'bc_differential_expression.R'),str(base)],check=True),refresh)
+    if expected is None:
+        concordance(base);plot(base)
+    else:
+        concordance(base, candidate_only=True)
+        plot(base, candidate_only=True)
+    from .validate_bc_cross_cohort import main as validate
+    if expected is None:
+        validate(out)
+    else:
+        validate(out, expected)
+    return steps
+
+
+def prepare_aml_expression(out, executable=None, offline=False, refresh=False, *, replot=False):
+    base = out/'methylation_expression'
+    steps = {}
+    from .aml_cross_cohort_comparison import prepare_expression,symbol_mapper
+    target=base/'cross_cohort_comparison';source=target/'source';data=target/'data'
+    for folder in [source,data,target/'plots']:folder.mkdir(parents=True,exist_ok=True)
+    download('https://ftp.ncbi.nlm.nih.gov/geo/series/GSE15nnn/GSE15061/matrix/GSE15061_series_matrix.txt.gz',source/'GSE15061_series_matrix.txt.gz',offline)
+    platform_table('GPL570',source/'GPL570_probe_annotation.tsv',offline)
+    hgnc=download(HGNC_URL,source/'HGNC_complete_set.tsv',offline)
+    inputs=[source/'GSE15061_series_matrix.txt.gz',source/'GPL570_probe_annotation.tsv',hgnc,HERE/'aml_cross_cohort_comparison.py']
+    outputs=[data/'GSE15061_DS_probe_expression.tsv.gz',data/'GPL570_unambiguous_probe_gene_mapping.tsv',data/'GSE15061_sample_metadata.tsv',data/'GSE15061_all_870_records_audit.tsv',data/'group_by_center_counts.tsv']
+    if replot:
+        # A relocated analysis retains absolute paths in its limma manifest.
+        stamp = json.loads((source / 'limma_cache.json').read_text())
+        paths = {p.name: p for p in [*data.iterdir(), HERE / 'aml_expression_limma.R']}
+        for files in (stamp['inputs'], stamp['outputs']):
+            for name, expected in files.items():
+                path = paths[Path(name).name]
+                if digest(path) != expected:
+                    raise ValueError(f'Archived limma file changed: {path}')
+        return {'limma': 'verified archive'}, target, hgnc
+    steps['expression']=cached_step('AML unique DS samples and probe mapping',inputs,outputs,source/'expression_cache.json',lambda:prepare_expression(target,symbol_mapper(hgnc)),refresh)
+    de=[data/f'all_genes_{model}_limma.tsv' for model in ['center_adjusted','unadjusted']]
+    steps['limma']=cached_step('AML center-adjusted and unadjusted limma',[*outputs[:3],HERE/'aml_expression_limma.R'],
+                              [*de,data/'GSE15061_normalized_gene_expression.tsv.gz',data/'design_center_adjusted.tsv',data/'design_unadjusted.tsv'],source/'limma_cache.json',
+                              lambda:subprocess.run([executable or rscript_path(),str(HERE/'aml_expression_limma.R'),str(target)],check=True),refresh)
+    return steps, target, hgnc
+
+
+def aml_expression_figures(out, executable=None, offline=False, refresh=False, *, replot=False):
+    from .aml_cross_cohort_comparison import main as plot
+    from .validate_aml_cross_cohort import main as validate
+    steps, _, hgnc = prepare_aml_expression(out, executable, offline, refresh, replot=replot)
+    plot(out,hgnc_path=hgnc);validate(out)
+    return steps
+
+
 def _run(root,config,rscript=None,offline=False,refresh=False):
-    root=Path(root).resolve();out=Path(config.p_base).resolve()/'accumulated_results/post_evaluation'
+    root=Path(root).resolve();out=result_root(Path(config.p_base).resolve())/'post_evaluation'
     executable=rscript_path(rscript)
     disease=prepare_fixed_inputs(root,config,out,offline)
     base=out/'methylation_expression';steps={};(base/'source').mkdir(parents=True,exist_ok=True)
     print(f'{disease}: cross-cohort download-to-plot analysis -> {base}',flush=True)
     if disease=='BC':
-        from .fetch_bc_expression import main as fetch
-        from .fetch_bc_expression_genome import main as genome
-        from .bc_direction_concordance import main as concordance
-        from .bc_cross_cohort_comparison import main as plot
-        fetch(base,offline)
-        source=base/'direction_concordance/source';data=base/'direction_concordance/data'
-        source.mkdir(parents=True,exist_ok=True);data.mkdir(parents=True,exist_ok=True)
-        fields=sorted(set(json.loads((base/'source/expression_fields.json').read_text()))-{'sampleID'})
-        # Cached JSON chunks are also inputs: editing/removing them invalidates the matrix.
-        query_inputs=[source/f'expression_genome_{i:05d}.json' for i in range(0,len(fields),1000)]
-        matrix=data/'expression_genome.tsv.gz'
-        inputs=[base/'data/sample_metadata.tsv',base/'source/expression_fields.json',HERE/'fetch_bc_expression_genome.py',HERE/'expression_resources.py']
-        if all(p.exists() for p in query_inputs):inputs+=query_inputs
-        steps['genome']=cached_step('BC genome-wide expression',inputs,[matrix],source/'genome_cache.json',lambda:genome(base,offline),refresh)
-        de=[data/f'all_genes_{model}_limma.tsv' for model in ['paired','blocked']]
-        steps['limma']=cached_step('BC paired and patient-blocked limma',[matrix,base/'data/sample_metadata.tsv',HERE/'bc_differential_expression.R'],
-                                  [*de,data/'limma_methods.txt'],source/'limma_cache.json',
-                                  lambda:subprocess.run([executable,str(HERE/'bc_differential_expression.R'),str(base)],check=True),refresh)
-        concordance(base);plot(base)
-        from .validate_bc_cross_cohort import main as validate
-        validate(out)
+        expected = pd.read_csv(out/'data/fixed_candidate_panel.tsv', sep='\t').CpG_ID.tolist()
+        steps.update(bc_expression_figures(out, executable, offline, refresh, expected=expected))
         figure=base/'cross_cohort_comparison/plots/GSE66695_delta_beta_vs_TCGA_expression_log2FC'
     else:
-        from .aml_cross_cohort_comparison import main as plot,prepare_expression,symbol_mapper
-        from .validate_aml_cross_cohort import main as validate
-        target=base/'cross_cohort_comparison';source=target/'source';data=target/'data'
-        for folder in [source,data,target/'plots']:folder.mkdir(parents=True,exist_ok=True)
-        download('https://ftp.ncbi.nlm.nih.gov/geo/series/GSE15nnn/GSE15061/matrix/GSE15061_series_matrix.txt.gz',source/'GSE15061_series_matrix.txt.gz',offline)
-        platform_table('GPL570',source/'GPL570_probe_annotation.tsv',offline)
-        hgnc=download(HGNC_URL,source/'HGNC_complete_set.tsv',offline)
-        inputs=[source/'GSE15061_series_matrix.txt.gz',source/'GPL570_probe_annotation.tsv',hgnc,HERE/'aml_cross_cohort_comparison.py']
-        outputs=[data/'GSE15061_DS_probe_expression.tsv.gz',data/'GPL570_unambiguous_probe_gene_mapping.tsv',data/'GSE15061_sample_metadata.tsv',data/'GSE15061_all_870_records_audit.tsv',data/'group_by_center_counts.tsv']
-        steps['expression']=cached_step('AML unique DS samples and probe mapping',inputs,outputs,source/'expression_cache.json',lambda:prepare_expression(target,symbol_mapper(hgnc)),refresh)
-        de=[data/f'all_genes_{model}_limma.tsv' for model in ['center_adjusted','unadjusted']]
-        steps['limma']=cached_step('AML center-adjusted and unadjusted limma',[*outputs[:3],HERE/'aml_expression_limma.R'],
-                                  [*de,data/'GSE15061_normalized_gene_expression.tsv.gz',data/'design_center_adjusted.tsv',data/'design_unadjusted.tsv'],source/'limma_cache.json',
-                                  lambda:subprocess.run([executable,str(HERE/'aml_expression_limma.R'),str(target)],check=True),refresh)
-        plot(out,hgnc_path=hgnc);validate(out)
-        figure=target/'plots/AML_17_CpGs_methylation_vs_GSE15061_expression'
+        steps.update(aml_expression_figures(out, executable, offline, refresh))
+        count=len(pd.read_csv(out/'data/fixed_candidate_panel.tsv',sep='\t'))
+        figure=base/f'cross_cohort_comparison/plots/AML_{count}_CpGs_methylation_vs_GSE15061_expression'
     from .candidate_tables import run as candidate_tables
     candidate_tables(out, disease)
     from .expression_publication import run as publication_figures
@@ -134,7 +176,7 @@ def _run(root,config,rscript=None,offline=False,refresh=False):
 
 
 def run(root,config,rscript=None,offline=False,refresh=False):
-    status=Path(config.p_base).resolve()/'accumulated_results/post_evaluation/methylation_expression/pipeline_manifest.json'
+    status=result_root(Path(config.p_base).resolve())/'post_evaluation/methylation_expression/pipeline_manifest.json'
     status.parent.mkdir(parents=True,exist_ok=True)
     status.write_text(json.dumps({'status':'running','stage':'post-evaluation'}))
     try:

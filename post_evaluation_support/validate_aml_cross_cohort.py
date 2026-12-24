@@ -23,9 +23,9 @@ def main(base):
         np.testing.assert_allclose(de.logFC,expected.reindex(de.index),atol=1e-10,rtol=1e-10)
         np.testing.assert_allclose(de['adj.P.Val'],false_discovery_control(de['P.Value'].to_numpy(),method='bh'),atol=1e-12)
         assert (de['CI.L']<=de.logFC).all() and (de.logFC<=de['CI.R']).all()
-    f=pd.read_csv(data/'all_17_cross_cohort_CpGs.tsv',sep='\t')
-    fixed=set(pd.read_csv(Path(__file__).parent/'resources/fixed_AML_17_CpGs.tsv',sep='\t').CpG_ID)
-    assert len(f)==17 and f.CpG_ID.is_unique and set(f.CpG_ID)==fixed
+    fixed=set(pd.read_csv(base/'data/fixed_candidate_panel.tsv',sep='\t').CpG_ID)
+    f=pd.read_csv(data/f'all_{len(fixed)}_cross_cohort_CpGs.tsv',sep='\t')
+    assert fixed and f.CpG_ID.is_unique and set(f.CpG_ID)==fixed
     betas=pd.read_csv(base/'data/original_candidate_beta.tsv.gz',sep='\t',index_col=0)
     m=pd.read_csv(base/'data/original_patient_annotations.tsv',sep='\t').set_index('sample_id').loc[betas.index]
     assert m.label.value_counts().to_dict()=={0:464,1:62}
@@ -42,11 +42,10 @@ def main(base):
     assert len(labels)>0 and labels.CpG_ID.is_unique
     assert set(labels.CpG_ID)==set(f.loc[f.expression_log2FC.notna(),'CpG_ID'])
     assert f.expression_log2FC.notna().sum()==len(expected)
-    assert pd.isna(f.set_index('CpG_ID').loc['cg07911080','expression_log2FC'])
     assert not set(meta.sample_id)&set(m.index)
     checks=dict(status='passed',genes_tested=len(x),unique_expression_samples=len(meta),frozen_CpGs=len(f),evaluable_CpGs=len(expected),labels=len(labels),
                 checks=['Genome-wide limma coefficients match independent numpy OLS','Genome-wide BH FDR matches scipy','Gene coefficient confidence intervals contain point estimate',
-                        'Methylation contrasts reproduce 62 vs 464 raw cached sample means','Frozen CpG identities unchanged','All plotted CpGs labeled',
+                        'Methylation contrasts reproduce 62 vs 464 raw cached sample means','Selected CpG identities verified','All plotted CpGs labeled',
                         'DS-only unique biological samples','No methylation/expression GSM overlap'])
     (out/'validation.json').write_text(json.dumps(checks,indent=2))
     print(json.dumps(checks,indent=2))

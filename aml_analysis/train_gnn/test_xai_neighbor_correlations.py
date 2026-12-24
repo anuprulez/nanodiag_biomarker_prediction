@@ -73,8 +73,8 @@ class NeighborCorrelationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             path=Path(temp)/'external.tsv'
             external=pd.DataFrame({'CpG_ID': ['cg1','cg1','cg2'],
-                'Healthy_GSE40279_mean_beta': [.1,.1,.4],
-                'AML_GSE62298_mean_beta': [.4,.4,.2],
+                'Healthy_GSE124413_mean_beta': [.1,.1,.4],
+                'AML_GSE124413_mean_beta': [.4,.4,.2],
                 'Delta_beta_AML_minus_healthy': [.3,.3,-.2]})
             external.to_csv(path, sep='\t', index=False)
             nodes={0:'cg1_A',1:'cg2_B',2:'cg3_C'}

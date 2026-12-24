@@ -1,0 +1,51 @@
+{
+  "model": "PNA",
+  "trial": 4,
+  "best_epoch": 1,
+  "validation_metric": "macro_f1",
+  "validation_score": 0.6748162683652273,
+  "best_val_macro_f1": 0.6748162683652273,
+  "input_fingerprint": "f31c38580883c5d3bb3c2e65b676669235bfd3b515efa1acd1369d48790389a9",
+  "test": {
+    "accuracy": 0.6300463269358041,
+    "macro_f1": 0.6535910481742657,
+    "balanced_accuracy": 0.7133585292971645,
+    "confusion_matrix": [
+      [
+        32,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        329,
+        60,
+        1,
+        0
+      ],
+      [
+        4,
+        174,
+        35,
+        155,
+        24
+      ],
+      [
+        0,
+        4,
+        68,
+        264,
+        56
+      ],
+      [
+        0,
+        2,
+        1,
+        7,
+        292
+      ]
+    ]
+  }
+}

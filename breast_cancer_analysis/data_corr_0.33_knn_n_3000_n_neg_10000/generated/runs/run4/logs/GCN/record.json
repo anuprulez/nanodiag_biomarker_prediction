@@ -1,0 +1,12 @@
+{
+  "model": "GCN",
+  "seed": 62,
+  "graph_sampling_seed": 62,
+  "loss_step": "epoch",
+  "steps": 82,
+  "nodes": 1573,
+  "unique_candidate_cpgs": 374,
+  "checkpoints": {
+    "best_model_bc_GCN.pt": "13afe760abb0901574cb6fe404823918f14ed568e162e8f5ee55fcf74badbea0"
+  }
+}

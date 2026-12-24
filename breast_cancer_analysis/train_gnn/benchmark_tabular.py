@@ -9,6 +9,9 @@ import importlib
 import inspect
 from pathlib import Path
 import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from experiment_records import write_utc_log
 import time
 import traceback
 import joblib
@@ -74,9 +77,12 @@ def make_model(name, depth, args):
     raise ValueError(name)
 
 
-def fit_model(name, model, x, y, train, val, patience):
+def fit_model(name, model, x, y, train, val, patience, *, record_training=False):
     if name == 'XGBoost':
-        model.fit(x[train], y[train], eval_set=[(x[val], y[val])], verbose=False)
+        # XGBoost uses the last evaluation set for early stopping.
+        sets = [(x[train], y[train])] if record_training else []
+        sets.append((x[val], y[val]))
+        model.fit(x[train], y[train], eval_set=sets, verbose=False)
     elif name == 'CatBoost':
         model.fit(x[train], y[train], eval_set=(x[val], y[val]),
                   early_stopping_rounds=patience, use_best_model=True, verbose=False)
@@ -192,7 +198,7 @@ def main():
             print(f'{name}: selected={variant}, test_acc={result["test"]["accuracy"]:.4f}', flush=True)
         except Exception as error:
             failures.append(dict(model=name, status='failed', error=f'{type(error).__name__}: {error}'))
-            (args.output / f'{name}_error.log').write_text(traceback.format_exc())
+            write_utc_log(args.output / f'{name}_error.log', traceback.format_exc())
             print(f'{name} FAILED: {error}; see {name}_error.log', file=sys.stderr, flush=True)
         finally:
             selected = None

@@ -140,9 +140,9 @@ def prepare(parent, out, plan):
                  missing_CpGs=missing, accession_overlap=overlaps,
                  duplicate_candidate_beta_profiles=fingerprints,
                  processing=metadata['!Sample_data_processing'][0][0],
-                 independence_limit='No matching GEO sample accessions or exact 33-CpG profiles. Public metadata do not establish complete donor identity across all studies; no claim of a donor-level identity assay.',
+                 independence_limit=f'No matching GEO sample accessions or exact {len(candidate_features)}-CpG profiles. Public metadata do not establish complete donor identity across all studies; no claim of a donor-level identity assay.',
                  control_definition='Morphologically normal breast tissue, not established cancer-free donors.',
-                 inference_policy='All 33 candidates retained, same original-trained imputers and models; no external fitting, tuning, normalization, calibration, feature ranking or reselection.')
+                 inference_policy=f'All {len(candidate_features)} candidates retained, same original-trained imputers and models; no external fitting, tuning, normalization, calibration, feature ranking or reselection.')
     write_json(out / 'data/input_audit.json', audit)
     return matrix, meta, audit
 

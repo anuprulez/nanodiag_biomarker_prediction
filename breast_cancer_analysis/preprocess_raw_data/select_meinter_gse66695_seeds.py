@@ -107,7 +107,7 @@ def build(raw,annotation):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--raw-dir',type=Path,default=ROOT/'raw/GSE66695')
-    parser.add_argument('--annotation',type=Path,default=ROOT/'evaluation/raw/GPL13534_probe_annotation.tsv')
+    parser.add_argument('--annotation',type=Path,default=ROOT/'external_evaluation/raw/GPL13534_probe_annotation.tsv')
     args=parser.parse_args();build(args.raw_dir,args.annotation)
 
 if __name__=='__main__':main()

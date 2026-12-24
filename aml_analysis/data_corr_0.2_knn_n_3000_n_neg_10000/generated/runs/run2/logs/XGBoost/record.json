@@ -1,0 +1,13 @@
+{
+  "model": "XGBoost",
+  "seed": 92,
+  "graph_sampling_seed": 92,
+  "loss_step": "boosting_round",
+  "steps": 323,
+  "nodes": 1513,
+  "unique_candidate_cpgs": 356,
+  "checkpoints": {
+    "best_model_aml_XGBoost.joblib": "9da9e4d83e21b3e2ea4c14172475b040fc7d4940778f6d17cab30ce89475d7ec",
+    "best_model_aml_XGBoost.json": "1b0a117159f8103bcb5846add47ce3178bb482aaae5378cd35f81c55741664f9"
+  }
+}

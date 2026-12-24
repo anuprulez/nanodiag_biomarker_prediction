@@ -1,0 +1,51 @@
+{
+  "model": "GATv2",
+  "trial": 21,
+  "best_epoch": 36,
+  "validation_metric": "macro_f1",
+  "validation_score": 0.6397274535617937,
+  "best_val_macro_f1": 0.6397274535617937,
+  "input_fingerprint": "a250f543e490904bf939c205ef57bb3d1e4179e39dd3d4cf9c6f3e5d64b561e4",
+  "test": {
+    "accuracy": 0.6198347107438017,
+    "macro_f1": 0.6978654818375215,
+    "balanced_accuracy": 0.6873900252822344,
+    "confusion_matrix": [
+      [
+        32,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        310,
+        94,
+        6,
+        0
+      ],
+      [
+        0,
+        168,
+        204,
+        37,
+        0
+      ],
+      [
+        0,
+        39,
+        118,
+        251,
+        0
+      ],
+      [
+        0,
+        22,
+        15,
+        99,
+        178
+      ]
+    ]
+  }
+}

@@ -1,10 +1,12 @@
-# Zenodo reproducibility for AML and breast cancer
+# Zenodo archive for AML and breast cancer
 
-Archive the prepared inputs for retraining and the five published runs for
-reproducing the reported CpG selections. Follow the
-[README reproduction instructions](README.md#reproducibility) after extraction.
+This checklist covers the inputs, model outputs and publication files for the
+[AML](aml_analysis/README.md) and [breast cancer](breast_cancer_analysis/README.md)
+analyses. Store paths relative to the repository root in each archive.
 
-## 1. Inputs to archive
+## Prepared inputs
+
+Paths in this table are relative to `aml_analysis/` or `breast_cancer_analysis/`.
 
 | Required input | AML | Breast cancer |
 | --- | --- | --- |
@@ -13,105 +15,74 @@ reproducing the reported CpG selections. Follow the
 | CpG–gene mapping | `raw/harmonised/cpg_gene_mapping.tsv` | `raw/probe_genes.csv` |
 | Seeds | `raw/aml_top200_cpg_gene_delta_beta.tsv` | `raw/seed_probes.csv` |
 | Probe annotation | `raw/GPL13534_probe_annotation.tsv` | `raw/GPL13534_platform.csv` |
+| Preprocessed data | `data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/` | `data_corr_0.33_knn_n_3000_n_neg_10000/preprocessed/` |
 
-For each disease, also keep the SNP and cross-reactive probe lists, preparation
-reports, and the complete `data_corr_0.33_knn_n_3000_n_neg_10000/preprocessed/`
-directory. The preprocessing snapshot includes the graph tables, labels,
-train/validation/test splits, and manifests.
+Include each dataset’s `config.yaml`, SNP and cross-reactive probe lists,
+preparation reports, graph tables, labels, train/validation/test splits and manifests.
 
-### AML external methylation reference
-
-Include `aml_analysis/external_evaluation/results/` in `aml_inputs.tar.gz`.
-Preserve that repository-relative path when extracting the archive. Keep the
-exact `shared_cpg_statistics.tsv` and `cpg_gene_beta_comparison.tsv` used for the
-manuscript, together with the GSE40279 and GSE62298 sample lists,
-`analysis_report.json`, and `validation_report.json`. Prediction comparison,
-XAI, and the Δβ figures use these reference tables.
-
-Include the following matrices in `aml_inputs.tar.gz` under
-`aml_analysis/external_evaluation/raw/`:
-
-- `GSE40279_series_matrix.txt.gz`
-- `GSE62298_series_matrix.txt.gz`
-
-Keep their download metadata alongside them. Full accumulation reads these
-matrices for patient-level plots and classification.
-
-### Breast cancer external methylation reference
-
-The current pipeline uses **TCGA-BRCA** for external CpG prioritisation. For
-current runs, include `TCGA-BRCA.450.gz` under
-`breast_cancer_analysis/external_evaluation/raw/` and the complete
-`breast_cancer_analysis/external_evaluation/results/TCGA-BRCA/` directory.
-The historical files listed below support reproduction of the original
-manuscript results with the original release.
-
-
-Include `breast_cancer_analysis/external_evaluation/results/` in
-`bc_inputs.tar.gz` at that repository-relative path. Keep the manuscript
-versions of `shared_cpg_statistics.tsv` and `cpg_gene_beta_comparison.tsv`,
-along with the cohort statistics, sample metadata, and validation reports.
-
-Include these four files in `bc_inputs.tar.gz` under
-`breast_cancer_analysis/external_evaluation/raw/`:
-
-- `GSE101961_series_matrix.txt.gz`
-- `GSE226569_series_matrix.txt.gz`
-- `GSE226569_Methy_ProcessedMatrix.csv.gz`
-- `GPL13534_probe_annotation.tsv`
-
-Keep the download manifest alongside these inputs. The GSE237036 files in the
-same folder belong to the historical PBMC audit.
-
-### Shared genomic annotation
-
-Include `post_evaluation_support/resources/GPL13534_context.tsv.gz` once in
-`published_results.tar.gz`, preserving its repository-relative path. Both
-diseases use this snapshot to annotate CpGs in the genomic-context figures.
-The two `fixed_*_CpGs.tsv` files are optional references for fixed-panel checks.
-The manuscript pipeline selects its panels from the five published runs.
-
-## 2. Public data to download
+## Cohorts and reference data
 
 | Purpose | AML | Breast cancer |
 | --- | --- | --- |
-| Original methylation sources | GSE58477, GSE50660 | GSE66695 |
-| External methylation comparison | GSE62298, GSE40279 | TCGA-BRCA (current); GSE226569 and GSE101961 (historical) |
+| Discovery methylation | GSE58477 | GSE66695 |
+| External methylation | GSE124413 | TCGA-BRCA |
 | Independent classification | GSE63409 | GSE52865 |
-| Expression follow-up | GSE15061 and GPL570 | TCGA-BRCA from UCSC Xena and GDC |
+| Expression follow-up | GSE15061, GPL570 and HGNC gene symbols | TCGA-BRCA from UCSC Xena and GDC |
 
-Keep the accession or URL for each download. The pipeline can also download the
-TabPFN and TabICL checkpoints and verify their hashes. Retain the source caches
-at the expected paths if offering an offline package.
+### [AML external evaluation](aml_analysis/external_evaluation/README.md)
 
-## 3. Published runs and results
+Keep the following files under `aml_analysis/external_evaluation/raw/`.
 
-Keep `generated/runs/run1/` through `run5/` for each disease, including run
-configs, checkpoints, predictions, labels, node IDs, embeddings, and metrics.
-Include all models that support the reported benchmarks.
+- `GSE124413_series_matrix.txt.gz`
+- `GSE124413_matrix_processed.csv.gz`
+- `GSE63409_series_matrix.txt.gz`
 
-Keep the evaluation tables, published CpG lists, classifier and expression
-results, and final figures. Preserve the exact annotation, HGNC mapping, and
-Reactome resources used. The published runs recover the 17 AML and 31 BC CpG
-selections. Fresh tuning or training can yield different selections.
+Preserve the reference tables, sample manifest and binary beta cache in
+`aml_analysis/external_evaluation/results/`. Include the donor assignments,
+folds and out-of-fold predictions for GSE63409 with the classification results.
 
-## 4. Release checks
+### [Breast cancer external evaluation](breast_cancer_analysis/external_evaluation/README.md)
 
-- Preserve directory paths during extraction, especially `raw/harmonised/`.
-- Record the source commit, Python and R environments, and file checksums.
-- Test extraction and the README commands in a clean checkout. For an offline
-  release, verify that each stage can find its expected GEO, expression, and
-  model caches.
+Keep `TCGA-BRCA.450.gz` and `GPL13534_probe_annotation.tsv` under
+`breast_cancer_analysis/external_evaluation/raw/`. Preserve the complete
+`breast_cancer_analysis/external_evaluation/results/TCGA-BRCA/` directory,
+including `shared_cpg_statistics.tsv`, `cpg_gene_beta_comparison.tsv`,
+sample metadata and validation reports.
 
-## 5. Suggested Zenodo package layout
+For offline access, retain `GSE52865_series_matrix.txt.gz` in the breast cancer
+dataset’s `generated/.accumulate_cache/independent/source/` directory.
+
+## Published results
+
+Include the evaluation tables, prioritised CpG lists, classifier results,
+expression results and benchmark scores. Preserve the annotation snapshot
+`post_evaluation_support/resources/GPL13534_context.tsv.gz` and the versions
+of the HGNC and Reactome resources used.
+
+Keep the PDFs and [source workbook](publicaton_figures/Publication_Figure_Data.xlsx)
+together under `publicaton_figures/`. The workbook contains 35 worksheets for
+Figures 2–9 and S1–S27. Figure 1 has no worksheet.
+
+| Supplementary figures | Content |
+| --- | --- |
+| S21 and S22 | Breast cancer external support at absolute Δβ thresholds of 0.20 and 0.10, respectively |
+| S23–S25 | AML external support at absolute Δβ thresholds of 0.20, 0.10 and 0.30, respectively |
+| S26 | Breast cancer external support at absolute Δβ ≥ 0.30 |
+| S27 | Five pages of methylation distributions for all 143 prioritised breast cancer CpGs |
+
+## Suggested Zenodo package layout
 
 | Archive | Contents |
 | --- | --- |
-| `bc_inputs.tar.gz`, `aml_inputs.tar.gz` | Each disease's `raw/` and complete dataset `preprocessed/`, plus `external_evaluation/raw/` and `external_evaluation/results/` at their disease-relative paths |
-| `bc_published_runs.tar.gz`, `aml_published_runs.tar.gz` | Each disease's five published run archives |
-| `published_results.tar.gz` | Reported tables, figures, and versioned reference resources |
-| `source_and_environment.tar.gz` | Code, configurations, dependencies, and reproduction instructions |
+| `aml_inputs.tar.gz`, `bc_inputs.tar.gz` | Prepared inputs, dataset configurations and external references for each disease |
+| `model_outputs.tar.gz` | Model configurations, checkpoints, predictions, labels, node IDs, embeddings and metrics for both diseases |
+| `published_results.tar.gz` | Tables, figures, source workbook and versioned reference resources |
+| `source_and_environment.tar.gz` | Source code, documentation and Python and R environment specifications |
 
-Store paths relative to the repository root in each archive. Include a manifest
-with file paths and SHA-256 checksums. Use a separate archive for additional offline caches, such as independent
-cohort data, expression data, and model checkpoints.
+## Release checks
+
+- Record the source commit and the accession or URL of each public dataset.
+- Include a manifest with repository-relative paths and SHA-256 checksums for each archive.
+- Verify the extracted files against the manifests in a clean checkout.
+- Check that each workbook tab links to the corresponding PDF and that S27 includes all five pages.
+- For an offline release, verify the independent cohort and expression caches and the TabPFN and TabICL checkpoints.

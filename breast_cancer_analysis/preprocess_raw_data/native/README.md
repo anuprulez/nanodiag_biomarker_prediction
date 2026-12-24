@@ -9,14 +9,4 @@ standard C `qsort` to avoid the original recursion on repeated similarities. Fea
 propagation, and class assignment are unchanged. The unused partition
 function was removed. Upstream MIT permission is in LICENSE.
 
-The BC preprocessing wrapper builds this source in a temporary directory for
-each label-assignment call. A C compiler (`cc` or `gcc`) is required. The Conda
-executable is left untouched. Dense APU matrices still require O(n^2) memory.
-
-To regenerate labels from existing NeDBIT features, run the following from
-this directory after substituting the input and output paths.
-
-```sh
-cc -O2 apu_label_propagation.c -lm -o /tmp/apu-label-propagation-fixed
-/tmp/apu-label-propagation-fixed /path/to/nedbit_features_bc_train.csv 1 /path/to/out_gene_rankings_bc_train.csv 0.05 0.2
-```
+Dense APU matrices require O(n^2) memory.

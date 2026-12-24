@@ -1,0 +1,133 @@
+n_edges: 9913451
+num_classes: 5
+n_epo: 200
+lr_patience: 7
+early_stopping_patience: 30
+umap_n_neighbors: 20
+umap_min_dist: 0.8
+umap_metric: correlation
+class_ticks:
+- Positive (P)
+- Likely Positive (LP)
+- Weakly Negative (WN)
+- Likely Negative (LN)
+- Reliable Negative (RN)
+dpi: 300
+MAKE_HEATMAP: true
+NORMALIZE_FOR_HEATMAP: true
+model_type: GraphTransformer
+best_trained_model: PNA
+explain_neighbors_spread:
+- -1
+- 100
+- 50
+explanation_nodes_ratio: 1.0
+neighbour_predictions:
+- 0
+- 1
+- 2
+- 3
+- 4
+src_neighbour_predictions:
+- 0
+- 1
+- 2
+- 3
+- 4
+tgt_neighbour_predictions:
+- 0
+- 1
+- 2
+- 3
+- 4
+masks_for_seed: 3
+explainer_epochs: 200
+graph_subtype: bidirectional
+show_num_neighbours: 50
+p_generated_files: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/
+p_dnam_features: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/data/dnam_features_aml_GraphTransformer.csv
+p_nedbit_dnam_features: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/data/df_nebit_dnam_features_aml_GraphTransformer.csv
+p_nedbit_dnam_features_norm: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/data/df_nebit_dnam_features_norm_GraphTransformer.csv
+p_test_probe_genes: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/data/test_probe_genes_aml_GraphTransformer.csv
+p_train_probe_genes: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/data/train_probe_genes_aml_GraphTransformer.csv
+p_val_probe_genes: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/data/val_probe_genes_aml_GraphTransformer.csv
+p_pred_likely_pos: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/data/pred_likely_pos_aml_GraphTransformer.csv
+p_pred_likely_pos_no_training_genes_probes: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/data/pred_likely_pos_no_training_genes_probes_aml_GraphTransformer.csv
+p_pred_negatives: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/data/pred_negatives_GraphTransformer.csv
+p_torch_data: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/models/data_aml_GraphTransformer.pt
+p_torch_embed: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/models/embed_conv_aml_GraphTransformer.pt
+p_torch_embed_batch_norm: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/models/embed_batch_norm_aml_GraphTransformer.pt
+p_true_labels: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/models/true_labels_aml_GraphTransformer.pt
+p_torch_model: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/models/best_model_aml_GraphTransformer.pt
+p_pred_labels: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/models/pred_labels_aml_GraphTransformer.pt
+p_all_class_pred_probs: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/models/all_class_pred_probs_aml_GraphTransformer.pt
+p_best_class_pred_probs: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/models/best_class_pred_probs_aml_GraphTransformer.pt
+p_test_loader_ids: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/models/test_ids_aml_GraphTransformer.pt
+p_plot: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/plots/
+p_data: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/data/
+p_model: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/generated/optuna/GraphTransformer/final/models/
+tabpfn_model_path: ../../breast_cancer_analysis/model/tabpfn-v3-classifier-v3_default.ckpt
+tabicl_model_path: ../../breast_cancer_analysis/model/tabicl-classifier-v2-20260212.ckpt
+color_palette: tab10
+artifact_layout: split_v1
+SEED: 32
+num_workers: 0
+gene_dim: 124
+split_ratios:
+- 0.7
+- 0.15
+- 0.15
+keep_feature_names: ring,NetRank,HeatDiff,InfoDiff
+cutoff_pval: 0.05
+knn_neighbours: 3000
+size_negative: 5000
+corr_threshold: 0.33
+nedbit_header: 1
+quantile_1: 0.05
+quantile_2: 0.2
+download_raw_data: false
+download_preprocessed_data: false
+negative_selection_method: seurat
+correlation_method: pearson
+graph_signal_transform: beta
+p_base: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/
+p_base_files: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/preprocessed/
+p_significant_edges: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/preprocessed/significant_gene_relations.tsv
+p_cross_reactive_probes: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/raw/cross_reactive_probes.csv
+p_significant_edges_with_corr: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/preprocessed/significant_gene_relations_with_corr.tsv
+p_merged_signals: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/preprocessed/merged_signals_bc.csv
+p_seed_features: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/preprocessed/seed_features.csv
+p_out_links: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/preprocessed/out_links_bc.csv
+p_out_genes: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/preprocessed/out_genes_bc.csv
+p_out_gene_rankings: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/preprocessed/out_gene_rankings_bc.csv
+p_nedbit_features: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/preprocessed/nedbit_features_bc.csv
+p_split_manifest: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/preprocessed/node_split_manifest_bc.csv
+p_combined_pos_neg_signals: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/preprocessed/combined_pos_neg_signals_bc.csv
+p_arrays: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/raw/GSE66695_matrix_processed.txt.gz
+p_mapper: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/raw/probe_genes.csv
+p_snp_probes: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/raw/snp_7998probes.vh20151030.txt
+p_platform: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/raw/GPL13534_platform.csv
+p_seeds: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/raw/seed_probes.csv
+p_raw_data: null
+p_processed_data: null
+p_raw: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/raw/
+p_preprocessing_manifest: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_5000/preprocessed/seed_preprocessing_manifest.json
+dataset_id: GSE66695
+p_sample_metadata: /home/ubuntu/data/anup/nanodiag-biomarker/test-train/nanodiag_biomarker_prediction/breast_cancer_analysis/raw/sample_metadata.tsv
+n_bc_samples: 80
+n_normal_samples: 40
+config_scope: model_export
+batch_size: 512
+grad_clip_norm: 0.9912799688262867
+hidden_dim: 128
+learning_rate: 0.0038927547431609555
+weight_decay: 0.0012795315478280403
+dropout: 0.16826471141032168
+gnn_layers: 2
+embedding_dropout: 0.2341705889025057
+feature_dropout: 0.0320907701702405
+heads: 2
+neighbors_spread:
+- 10
+- 5
+checkpoint_selection_metric: macro_f1

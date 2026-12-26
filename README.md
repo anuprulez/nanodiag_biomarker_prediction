@@ -48,6 +48,23 @@ data, model outputs and reference files at the paths in the
 [Generate figures](#5-generate-figures). If the external reference is missing,
 complete step 4 first.
 
+### Reproduce the analysis from archived runs
+
+After verification, preview the workflow for your disease with the external
+inputs, independent cohort data, expression results and model caches restored.
+
+```bash
+python reproduction/reproduce.py aml --offline --dry-run
+python reproduction/reproduce.py bc --offline --dry-run
+```
+
+Remove `--dry-run` to execute the selected workflow. With all five runs in
+place, the script skips training, compares predictions, accumulates results
+for all eight models and selects the published PNA runs and nodes for UMAP
+and XAI. With fewer than five runs, it trains the missing runs. Use
+`--models PNA` for a smaller analysis that omits the full model comparison.
+Outputs go to `$analysis/$dataset/generated/`.
+
 ## 3. Preprocess, tune and train
 
 Start in a fresh checkout with the prepared inputs listed in the

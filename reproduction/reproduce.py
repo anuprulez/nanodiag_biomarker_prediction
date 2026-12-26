@@ -21,7 +21,11 @@ STAGES = ('train', 'compare-predictions', 'accumulate', 'xai', 'umap')
 
 def settings(disease, kind):
     template = ROOT/'reproduction'/f'{disease}_{kind}.yaml'
-    return OmegaConf.create(template.read_text().replace('${repo_root}', ROOT.as_posix()))
+    config = OmegaConf.create(template.read_text().replace('${repo_root}', ROOT.as_posix()))
+    if kind == 'tuned':
+        defaults = OmegaConf.load(template.with_name('training_defaults.yaml'))
+        return OmegaConf.merge({}, defaults.shared, defaults[disease], config)
+    return config
 
 
 def validate_inputs(config, disease):

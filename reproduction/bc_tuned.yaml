@@ -1,6 +1,6 @@
 n_edges: 9913451
 num_classes: 5
-n_epo: 250
+n_epo: 100
 batch_size: 64
 grad_clip_norm: 0.9563551257532924
 hidden_dim: 256
@@ -94,94 +94,97 @@ tabpfn_model_path: ${repo_root}/breast_cancer_analysis/model/tabpfn-v3-classifie
 tabicl_model_path: ${repo_root}/breast_cancer_analysis/model/tabicl-classifier-v2-20260212.ckpt
 model_overrides:
   PNA:
-    feature_dropout: 0.05097701117356263
+    early_stopping_patience: 30
+    grad_clip_norm: 0.7586013263269342
+    weight_decay: 0.06106586320044913
+    SEED: 32
+    checkpoint_selection_metric: macro_f1
+    n_epo: 200
+    gnn_layers: 3
+    dropout: 0.3472437364612009
     neighbors_spread:
     - 10
     - 5
-    gnn_layers: 2
-    batch_size: 128
+    - 5
+    hidden_dim: 128
+    embedding_dropout: 0.13567612405323679
+    feature_dropout: 0.018233294010056203
+    learning_rate: 0.002750180939667838
+    batch_size: 512
     lr_patience: 7
-    checkpoint_selection_metric: accuracy
-    dropout: 0.34845023578238055
-    early_stopping_patience: 30
-    n_epo: 200
-    hidden_dim: 256
-    weight_decay: 3.7286135553130607e-06
-    grad_clip_norm: 2.1903730971671926
-    embedding_dropout: 0.04368309328332737
-    learning_rate: 0.00035021159684298753
   GCN:
-    feature_dropout: 0.029676780056882887
+    early_stopping_patience: 30
+    grad_clip_norm: 3.775584389073243
+    weight_decay: 4.3096125362971105e-05
+    SEED: 32
+    checkpoint_selection_metric: macro_f1
+    n_epo: 200
+    gnn_layers: 1
+    dropout: 0.16289282555299994
     neighbors_spread:
     - 10
-    - 10
-    gnn_layers: 2
+    hidden_dim: 128
+    embedding_dropout: 0.06838729497417176
+    feature_dropout: 0.05273944966979993
+    learning_rate: 0.0029940477808960424
     batch_size: 64
     lr_patience: 7
-    checkpoint_selection_metric: accuracy
-    dropout: 0.25942835709832957
-    early_stopping_patience: 30
-    n_epo: 200
-    hidden_dim: 128
-    weight_decay: 0.0052322491620474705
-    grad_clip_norm: 2.5758061843346103
-    embedding_dropout: 0.11380200021909125
-    learning_rate: 0.001528023459676818
   GraphSAGE:
-    feature_dropout: 0.0013661983112722605
+    early_stopping_patience: 30
+    grad_clip_norm: 2.6354988523080154
+    weight_decay: 0.006097961113231948
+    SEED: 32
+    checkpoint_selection_metric: macro_f1
+    n_epo: 200
+    gnn_layers: 3
+    dropout: 0.6172493520642014
     neighbors_spread:
     - 10
     - 5
     - 5
-    gnn_layers: 3
-    batch_size: 128
-    lr_patience: 7
-    checkpoint_selection_metric: accuracy
-    dropout: 0.5544637792814422
-    early_stopping_patience: 30
-    n_epo: 200
     hidden_dim: 256
-    weight_decay: 0.001533757954234661
-    grad_clip_norm: 1.1056877257203188
-    embedding_dropout: 0.10745229609493312
-    learning_rate: 0.00147359094379527
+    embedding_dropout: 0.1425766357150966
+    feature_dropout: 0.003701761944192375
+    learning_rate: 0.0027422085605878018
+    batch_size: 512
+    lr_patience: 7
   GATv2:
-    feature_dropout: 0.0320907701702405
+    early_stopping_patience: 30
+    grad_clip_norm: 1.2586766138542305
+    weight_decay: 1.6998873391369602e-05
+    SEED: 32
+    checkpoint_selection_metric: macro_f1
+    n_epo: 200
+    gnn_layers: 1
+    dropout: 0.04185485990566979
+    neighbors_spread:
+    - 10
+    hidden_dim: 128
+    embedding_dropout: 0.1477372403622567
+    feature_dropout: 0.03028126107840143
+    learning_rate: 0.0035243143801621515
+    heads: 4
+    batch_size: 512
+    lr_patience: 7
+  GraphTransformer:
+    early_stopping_patience: 30
+    grad_clip_norm: 1.1707911162671047
+    weight_decay: 0.00015644393790946825
+    SEED: 32
+    checkpoint_selection_metric: macro_f1
+    n_epo: 200
+    gnn_layers: 2
+    dropout: 0.30316706767724755
     neighbors_spread:
     - 10
     - 5
-    gnn_layers: 2
+    hidden_dim: 128
+    embedding_dropout: 0.1774705040231174
+    feature_dropout: 0.011055813982902323
+    learning_rate: 0.002639510895815478
+    heads: 4
     batch_size: 512
     lr_patience: 7
-    checkpoint_selection_metric: accuracy
-    dropout: 0.16826471141032168
-    early_stopping_patience: 30
-    n_epo: 200
-    hidden_dim: 128
-    weight_decay: 0.0012795315478280403
-    grad_clip_norm: 0.9912799688262867
-    heads: 2
-    embedding_dropout: 0.2341705889025057
-    learning_rate: 0.0038927547431609555
-  GraphTransformer:
-    feature_dropout: 0.0004536140476490494
-    neighbors_spread:
-    - 10
-    - 10
-    - 10
-    gnn_layers: 3
-    batch_size: 512
-    lr_patience: 7
-    checkpoint_selection_metric: accuracy
-    dropout: 0.15809602335765777
-    early_stopping_patience: 30
-    n_epo: 200
-    hidden_dim: 128
-    weight_decay: 0.02948169578154666
-    grad_clip_norm: 2.4577182320995874
-    heads: 2
-    embedding_dropout: 0.01827572809534138
-    learning_rate: 0.0019845334134156027
   TabPFN:
     estimator_params:
       n_estimators: 16
@@ -190,9 +193,9 @@ model_overrides:
       average_before_softmax: true
   TabICL:
     estimator_params:
-      n_estimators: 16
-      softmax_temperature: 0.7837423461792928
-      outlier_threshold: 2.2352125954333535
+      n_estimators: 4
+      softmax_temperature: 0.5426635414069119
+      outlier_threshold: 3.3583211259031884
       feat_shuffle_method: random
       class_shuffle_method: none
       average_logits: false
@@ -232,7 +235,7 @@ graph_signal_transform: beta
 p_base: ${repo_root}/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/
 p_base_files: ${repo_root}/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/preprocessed/
 p_significant_edges: ${p_base_files}significant_gene_relations.tsv
-p_cross_reactive_probes: ${repo_root}/breast_cancer_analysis/raw/cross_reactive_probes.csv
+p_cross_reactive_probes: ${p_raw}cross_reactive_probes.csv
 p_significant_edges_with_corr: ${p_base_files}significant_gene_relations_with_corr.tsv
 p_merged_signals: ${p_base_files}merged_signals_bc.csv
 p_seed_features: ${p_base_files}seed_features.csv
@@ -242,69 +245,69 @@ p_out_gene_rankings: ${p_base_files}out_gene_rankings_bc.csv
 p_nedbit_features: ${p_base_files}nedbit_features_bc.csv
 p_split_manifest: ${p_base_files}node_split_manifest_bc.csv
 p_combined_pos_neg_signals: ${p_base_files}combined_pos_neg_signals_bc.csv
-p_arrays: ${repo_root}/breast_cancer_analysis/raw/GSE66695_matrix_processed.txt.gz
-p_mapper: ${repo_root}/breast_cancer_analysis/raw/probe_genes.csv
-p_snp_probes: ${repo_root}/breast_cancer_analysis/raw/snp_7998probes.vh20151030.txt
-p_platform: ${repo_root}/breast_cancer_analysis/raw/GPL13534_platform.csv
-p_seeds: ${repo_root}/breast_cancer_analysis/raw/seed_probes.csv
+p_arrays: ${p_raw}GSE66695_matrix_processed.txt.gz
+p_mapper: ${p_raw}probe_genes.csv
+p_snp_probes: ${p_raw}snp_7998probes.vh20151030.txt
+p_platform: ${p_raw}GPL13534_platform.csv
+p_seeds: ${p_raw}seed_probes.csv
 p_raw_data: null
 p_processed_data: null
 p_raw: ${repo_root}/breast_cancer_analysis/raw/
 p_preprocessing_manifest: ${p_base_files}seed_preprocessing_manifest.json
 dataset_id: GSE66695
-p_sample_metadata: ${repo_root}/breast_cancer_analysis/raw/sample_metadata.tsv
+p_sample_metadata: ${p_raw}sample_metadata.tsv
 n_bc_samples: 80
 n_normal_samples: 40
 config_scope: dataset
 tuning_results:
   PNA:
-    validation_metric: accuracy
-    validation_score: 0.8450889914304548
-    trial: 15
-    input_fingerprint: d5acbaa293303396be687d97fd208a66ffce482dd703fd82061a5f467b5f3c13
-    directory: ${repo_root}/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/optuna/PNA
-  GCN:
-    validation_metric: accuracy
-    validation_score: 0.8312458800263678
-    trial: 20
-    input_fingerprint: 7ad474c89fd5f94975052e0b2464a7a9e86fd531246cbcbb09490a0f074069a3
-    directory: ${repo_root}/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/optuna/GCN
-  GraphSAGE:
-    validation_metric: accuracy
-    validation_score: 0.8529993408042189
-    trial: 22
-    input_fingerprint: a8b717ec3df59bf1c5b7be5649d1844e451b25431b50fd8c8f54ba31653bf625
-    directory: ${repo_root}/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/optuna/GraphSAGE
-  GATv2:
-    validation_metric: accuracy
-    validation_score: 0.8312458800263678
-    trial: 10
-    input_fingerprint: b446466749990ba37b9ed6eb7d44c42c9e2d66a657277b0374eb33f7423e4228
-    directory: ${repo_root}/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/optuna/GATv2
-  GraphTransformer:
-    validation_metric: accuracy
-    validation_score: 0.8424522083058669
-    trial: 22
-    input_fingerprint: 8c2a0a6e6bd633b53a647f7cb28df3398119a8887eaf5c5a64042e4c09f2d4fb
-    directory: ${repo_root}/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/optuna/GraphTransformer
-  TabPFN:
-    validation_metric: accuracy
-    validation_score: 0.5550428477257745
+    validation_metric: macro_f1
+    validation_score: 0.8859218074970965
     trial: 8
-    input_fingerprint: f1c38c9358c9b12d077220eac31ad50edbd81a09e481da2027cc57fdfcecb27b
-    directory: ${repo_root}/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/optuna/TabPFN
+    input_fingerprint: f8f402ceaa838f6227b83778fc8e8d1c3311de33a18a7eb5a9e6d089ca5e1af1
+    directory: ${p_generated_files}optuna/PNA
+  GCN:
+    validation_metric: macro_f1
+    validation_score: 0.8619287452910305
+    trial: 12
+    input_fingerprint: 92e8c40360f91c52ab6d05ff966bbdc6c28351569ddeff1a2a00e2cb32a42a7a
+    directory: ${p_generated_files}optuna/GCN
+  GraphSAGE:
+    validation_metric: macro_f1
+    validation_score: 0.8724027376929835
+    trial: 22
+    input_fingerprint: 08b6698b797fcd6eb47827fa8d0797c3356038a81fdbb3926e0b13b02c034bf7
+    directory: ${p_generated_files}optuna/GraphSAGE
+  GATv2:
+    validation_metric: macro_f1
+    validation_score: 0.8704683601821859
+    trial: 23
+    input_fingerprint: 457a4717fcf68ef79e04f89cb7fe76208a3ed304896e0853a5a501c652a67e47
+    directory: ${p_generated_files}optuna/GATv2
+  GraphTransformer:
+    validation_metric: macro_f1
+    validation_score: 0.8690596195587164
+    trial: 23
+    input_fingerprint: a784c99925065ce0cadd93eb74a666d98153e53a3c21224d69eac3adf6c02a61
+    directory: ${p_generated_files}optuna/GraphTransformer
+  TabPFN:
+    validation_metric: macro_f1
+    validation_score: 0.5306895421590316
+    trial: 8
+    input_fingerprint: 73a22589a79e8e35d1549e8eee71226fc79b15fcea0b7500062380210d37904e
+    directory: ${p_generated_files}optuna/TabPFN
   TabICL:
-    validation_metric: accuracy
-    validation_score: 0.6011865524060646
-    trial: 15
-    input_fingerprint: 360b4928d2e785b615c5aa1d8cae9b4a62f1b83285b950a4f84fbe390cb6ef26
-    directory: ${repo_root}/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/optuna/TabICL
+    validation_metric: macro_f1
+    validation_score: 0.61970826130889
+    trial: 7
+    input_fingerprint: 60e58157cb34422216d25d2e5513dafc01bb4bda9d0f60009c57582fec280f0d
+    directory: ${p_generated_files}optuna/TabICL
   XGBoost:
-    validation_metric: accuracy
-    validation_score: 0.5214238628872775
+    validation_metric: macro_f1
+    validation_score: 0.5790926934574674
     trial: 24
-    input_fingerprint: 6b18eda9c634662e5814a95ebe8ada39ee597cc41b5ffe8966421a7cfb503c4e
-    directory: ${repo_root}/breast_cancer_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/optuna/XGBoost
+    input_fingerprint: de2eb60c1f8c8794484b87dbd84e92fee797608becf123e601143639c66cc950
+    directory: ${p_generated_files}optuna/XGBoost
 seed_provenance:
   seed_sha256: 278efcb9c49155a5d467436b6ec19a63a3987076f7e41b6ef39c8f556c0e6d39
   seed_count: 355

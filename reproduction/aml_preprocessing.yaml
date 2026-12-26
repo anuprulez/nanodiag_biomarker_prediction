@@ -1,14 +1,14 @@
 SEED: 32
 num_workers: 0
-gene_dim: 530
+gene_dim: 76
 split_ratios:
 - 0.7
 - 0.15
 - 0.15
 keep_feature_names: ring,NetRank,HeatDiff,InfoDiff
 cutoff_pval: 0.05
-p_base: ${repo_root}/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/
-p_raw: ../raw/
+p_base: ${repo_root}/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/
+p_raw: ${repo_root}/aml_analysis/raw/
 p_base_files: ${p_base}preprocessed/
 p_significant_edges: ${p_base_files}significant_gene_relations.tsv
 p_cross_reactive_probes: ${p_raw}cross_reactive_probes.csv
@@ -28,7 +28,7 @@ p_platform: ${p_raw}GPL13534_probe_annotation.tsv
 p_seeds: ${p_raw}aml_top200_cpg_gene_delta_beta.tsv
 knn_neighbours: 3000
 size_negative: 10000
-corr_threshold: 0.33
+corr_threshold: 0.2
 nedbit_header: 1
 quantile_1: 0.05
 quantile_2: 0.2
@@ -42,4 +42,4 @@ graph_signal_transform: beta
 p_sample_metadata: ${p_raw}harmonised/sample_metadata.tsv
 p_preprocessing_manifest: ${p_base_files}seed_preprocessing_manifest.json
 config_scope: dataset_preprocessing
-dataset_id: AML_harmonised
+dataset_id: AML_GSE58477

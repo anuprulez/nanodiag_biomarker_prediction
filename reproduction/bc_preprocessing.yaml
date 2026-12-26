@@ -38,7 +38,7 @@ p_platform: ${p_raw}GPL13534_platform.csv
 p_seeds: ${p_raw}seed_probes.csv
 p_raw_data: null
 p_processed_data: null
-p_raw: ../raw/
+p_raw: ${repo_root}/breast_cancer_analysis/raw/
 p_preprocessing_manifest: ${p_base_files}seed_preprocessing_manifest.json
 dataset_id: GSE66695
 p_sample_metadata: ${p_raw}sample_metadata.tsv

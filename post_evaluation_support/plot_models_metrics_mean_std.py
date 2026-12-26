@@ -9,7 +9,10 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = 'data_corr_0.33_knn_n_3000_n_neg_10000'
+CONFIG = {
+    'aml_analysis': 'data_corr_0.2_knn_n_3000_n_neg_10000',
+    'breast_cancer_analysis': 'data_corr_0.33_knn_n_3000_n_neg_10000',
+}
 METRICS = {
     'best_val_acc': 'Validation accuracy', 'best_val_macro_f1': 'Validation macro-F1',
     'te_acc': 'Test accuracy', 'te_f1_macro': 'Test macro-F1', 'te_f1_weighted': 'Weighted F1',
@@ -22,14 +25,14 @@ def create(disease, title):
     import sys
     sys.path.insert(0, str(ROOT))
     from experiment_records import aggregation_snapshot
-    base = ROOT / disease / CONFIG
+    base = ROOT / disease / CONFIG[disease]
     runs = [base / 'runs' / f'run{i}' for i in range(1, 6)]
     with aggregation_snapshot(base, 'models_vs_metrics', runs, output=base/'generated'):
         render(disease, title)
 
 
 def render(disease, title, *, base=None, runs=None, models=None, find_outputs=None):
-    base = Path(base) if base is not None else ROOT / disease / CONFIG
+    base = Path(base) if base is not None else ROOT / disease / CONFIG[disease]
     runs = list(runs or [base / 'runs' / f'run{i}' for i in range(1, 6)])
     if len(runs) < 2:
         raise ValueError('The sample SD heatmap needs at least two completed runs')

@@ -4,17 +4,17 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 
 from omegaconf import OmegaConf
 
 ROOT = Path(__file__).resolve().parents[1]
-DATASET = 'data_corr_0.33_knn_n_3000_n_neg_10000'
 DISEASES = {'bc': 'breast_cancer_analysis', 'aml': 'aml_analysis'}
 EXTERNAL_INPUTS = {
     'bc': ('TCGA-BRCA.450.gz', 'GPL13534_probe_annotation.tsv'),
-    'aml': ('GSE40279_series_matrix.txt.gz', 'GSE62298_series_matrix.txt.gz'),
+    'aml': ('GSE124413_series_matrix.txt.gz', 'GSE124413_matrix_processed.csv.gz'),
 }
 STAGES = ('train', 'compare-predictions', 'accumulate', 'xai', 'umap')
 
@@ -43,22 +43,26 @@ def validate_inputs(config, disease):
         raise ValueError('The restored seed file, preprocessing manifest, and released configuration differ')
 
 
+def relocated(path, directory):
+    """Resolve historical checkout prefixes and train_gnn-relative paths."""
+    text = path.read_text()
+    for name in DISEASES.values():
+        text = re.sub(r'(?<=: )/[^\s]+?/' + name + '/', str(ROOT/name) + '/', text)
+    return OmegaConf.create(re.sub(r'(?<=: )\.\./', str(directory) + '/', text))
+
+
 def install_settings(dataset, config, preprocessing):
+    pending = []
     for filename, values in [('config.yaml', config), ('preprocessing_config.yaml', preprocessing)]:
         path = dataset/filename
         if path.exists():
-            saved = OmegaConf.load(path)
-            previous = Path(saved.p_base)
-            if previous == dataset:
+            saved = relocated(path, dataset.parent)
+            if OmegaConf.to_container(saved, resolve=True) != OmegaConf.to_container(values, resolve=True):
+                raise ValueError(f'{path} differs from the release. Use a separate checkout for reproduction.')
+            if OmegaConf.load(path) == saved:
                 continue
-            if not previous.is_absolute() or previous.parent.name != dataset.parent.name:
-                raise ValueError(f'Cannot relocate the dataset configuration in {path}')
-            text = OmegaConf.to_yaml(saved)
-            previous_root = previous.parents[1]
-            for directory in DISEASES.values():
-                text = text.replace(str(previous_root/directory) + '/', str(ROOT/directory) + '/')
-            values = OmegaConf.create(text)
-            values.p_base = dataset.as_posix() + '/'
+        pending.append((path, values))
+    for path, values in pending:
         temporary = path.with_suffix('.yaml.part')
         OmegaConf.save(values, temporary)
         temporary.replace(path)
@@ -111,9 +115,11 @@ def main():
     parser.add_argument('--dry-run', action='store_true', help='Validate inputs and print commands without writing files')
     args = parser.parse_args()
     root = ROOT/DISEASES[args.disease]
-    dataset = root/DATASET
     frozen = settings(args.disease, 'tuned')
     preprocessing = settings(args.disease, 'preprocessing')
+    dataset = Path(frozen.p_base)
+    if dataset.parent != root or dataset != Path(preprocessing.p_base) or frozen.corr_threshold != preprocessing.corr_threshold:
+        raise ValueError('Training and preprocessing datasets must agree')
     if not set(args.models).issubset(frozen.model_type):
         parser.error('Choose models from the released configuration')
     if args.stage not in ('prepare', 'tune') and 'PNA' not in args.models:
@@ -126,7 +132,7 @@ def main():
             subprocess.run(command, cwd=root, check=True)
 
     def pipeline(stage, *arguments):
-        execute('run_pipeline.py', '--stage', stage, '--folder', DATASET, *arguments)
+        execute('run_pipeline.py', '--stage', stage, '--folder', dataset.name, *arguments)
 
     validate_inputs(frozen, args.disease)
     print(f'{args.disease.upper()}: restored inputs verified in {dataset}', flush=True)
@@ -145,16 +151,17 @@ def main():
 
     requested = STAGES if args.stage == 'all' else (args.stage,)
     count = archived_runs(dataset, args.models, args.disease)
+    if args.stage == 'train' and count == 5:
+        print('All five training runs are already archived.')
+        return
     if 'train' not in requested:
         needed = 1 if args.stage in ('xai', 'umap') else 5
         if count < needed:
             raise ValueError(f'{args.stage} requires {needed} archived run(s); found {count}')
     if args.offline and 'accumulate' in requested:
-        cache_path = {
-            'bc': '.accumulate_cache/independent/source/GSE52865_series_matrix.txt.gz',
-            'aml': 'historical_independent_classification_gse63409/source/GSE63409_series_matrix.txt.gz',
-        }[args.disease]
-        cache = dataset/'generated'/cache_path
+        cache = (root/'external_evaluation/raw/GSE63409_series_matrix.txt.gz'
+                 if args.disease == 'aml' else
+                 dataset/'generated/.accumulate_cache/independent/source/GSE52865_series_matrix.txt.gz')
         if not cache.is_file() or not cache.stat().st_size:
             raise ValueError(f'Missing independent GEO cache: {cache}. Restore it or run online.')
     if set(requested) & {'compare-predictions', 'accumulate'}:

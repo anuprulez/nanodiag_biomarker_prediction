@@ -1,6 +1,6 @@
 n_edges: 9913451
 num_classes: 5
-n_epo: 100
+n_epo: 200
 batch_size: 64
 grad_clip_norm: 0.9563551257532924
 hidden_dim: 256
@@ -32,8 +32,8 @@ model_type:
 - GATv2
 - GraphTransformer
 - TabPFN
-- TabICL
 - XGBoost
+- TabICL
 best_trained_model: PNA
 neighbors_spread:
 - 10
@@ -67,7 +67,7 @@ masks_for_seed: 3
 explainer_epochs: 200
 graph_subtype: bidirectional
 show_num_neighbours: 50
-p_generated_files: ${repo_root}/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/
+p_generated_files: ${repo_root}/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/
 p_dnam_features: ${p_data}dnam_features_aml_${model_type}.csv
 p_nedbit_dnam_features: ${p_data}df_nebit_dnam_features_aml_${model_type}.csv
 p_nedbit_dnam_features_norm: ${p_data}df_nebit_dnam_features_norm_${model_type}.csv
@@ -86,146 +86,150 @@ p_pred_labels: ${p_model}pred_labels_aml_${model_type}.pt
 p_all_class_pred_probs: ${p_model}all_class_pred_probs_aml_${model_type}.pt
 p_best_class_pred_probs: ${p_model}best_class_pred_probs_aml_${model_type}.pt
 p_test_loader_ids: ${p_model}test_ids_aml_${model_type}.pt
-p_plot: ${repo_root}/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/plots/
-p_data: ${repo_root}/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/data/
-p_model: ${repo_root}/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/models/
+p_plot: ${repo_root}/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/plots/
+p_data: ${repo_root}/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/data/
+p_model: ${repo_root}/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/models/
 tabpfn_model_path: ${repo_root}/breast_cancer_analysis/model/tabpfn-v3-classifier-v3_default.ckpt
 tabicl_model_path: ${repo_root}/breast_cancer_analysis/model/tabicl-classifier-v2-20260212.ckpt
 color_palette: tab10
 model_overrides:
   PNA:
+    pna_aggregation: full
+    weight_decay: 0.005221733377138511
+    batch_size: 64
     lr_patience: 2
-    grad_clip_norm: 1.559559220306637
-    batch_size: 128
-    hidden_dim: 256
-    feature_dropout: 0.0013856960889734316
-    embedding_dropout: 0.13713590084405378
-    heads: 4
-    early_stopping_patience: 7
-    n_epo: 200
-    neighbors_spread:
-    - 10
-    - 5
-    - 5
-    checkpoint_selection_metric: macro_f1
-    dropout: 0.6551147851851575
-    gnn_layers: 3
-    learning_rate: 0.0003187166581856164
-    weight_decay: 9.780526505927993e-05
-  GCN:
-    lr_patience: 2
-    grad_clip_norm: 1.559559220306637
-    batch_size: 128
-    hidden_dim: 256
-    feature_dropout: 0.0013856960889734316
-    embedding_dropout: 0.13713590084405378
-    heads: 4
-    early_stopping_patience: 7
-    n_epo: 200
-    neighbors_spread:
-    - 10
-    - 5
-    - 5
-    checkpoint_selection_metric: macro_f1
-    dropout: 0.6551147851851575
-    gnn_layers: 3
-    learning_rate: 0.0003187166581856164
-    weight_decay: 9.780526505927993e-05
-  GraphSAGE:
-    lr_patience: 2
-    grad_clip_norm: 1.0858545401387742
-    batch_size: 256
-    hidden_dim: 64
-    feature_dropout: 0.0008847714342853155
-    embedding_dropout: 0.13975087666532565
-    heads: 4
-    early_stopping_patience: 7
-    n_epo: 200
-    neighbors_spread:
-    - 10
-    - 5
-    - 5
-    checkpoint_selection_metric: macro_f1
-    dropout: 0.676278531811392
-    gnn_layers: 3
-    learning_rate: 0.001720431153463703
-    weight_decay: 0.08026401564012696
-  GATv2:
-    lr_patience: 2
-    grad_clip_norm: 2.7267140901820817
-    batch_size: 512
-    heads: 4
-    hidden_dim: 128
-    feature_dropout: 0.00998655188310933
-    embedding_dropout: 0.1768203693904547
-    early_stopping_patience: 7
-    n_epo: 200
-    neighbors_spread:
-    - 10
-    - 5
-    checkpoint_selection_metric: macro_f1
-    dropout: 0.31066761897482187
+    learning_rate: 0.001115692705065885
     gnn_layers: 2
-    learning_rate: 0.0006161129090006808
-    weight_decay: 2.8768728917867453e-06
-  GraphTransformer:
-    lr_patience: 2
-    grad_clip_norm: 1.1124608986271938
-    batch_size: 256
-    heads: 2
-    hidden_dim: 256
-    feature_dropout: 0.002582163618980249
-    embedding_dropout: 0.2416541926125973
-    early_stopping_patience: 7
+    early_stopping_patience: 15
+    grad_clip_norm: 4.942060509079626
+    embedding_dropout: 0.0843819202351845
+    pna_scaling: full
+    class_weight_power: 0.75
     n_epo: 200
+    SEED: 32
+    hidden_dim: 256
+    checkpoint_selection_metric: macro_f1
+    heads: 4
     neighbors_spread:
     - 10
     - 5
-    - 5
+    feature_dropout: 0.09005509270070933
+    dropout: 0.1182834896495339
+  GCN:
+    weight_decay: 2.74882902300086e-05
+    batch_size: 64
+    lr_patience: 2
+    learning_rate: 0.002134166846584642
+    gnn_layers: 2
+    early_stopping_patience: 7
+    grad_clip_norm: 0.9798165079139514
+    embedding_dropout: 0.012799062422073558
+    n_epo: 200
+    SEED: 32
+    hidden_dim: 128
     checkpoint_selection_metric: macro_f1
-    dropout: 0.2565615881099208
-    gnn_layers: 3
-    learning_rate: 0.00741034909950563
-    weight_decay: 0.045208354395425344
+    heads: 4
+    neighbors_spread:
+    - 10
+    - 5
+    feature_dropout: 0.045277370863439616
+    dropout: 0.18928309060684426
+  GraphSAGE:
+    weight_decay: 0.014293785209646442
+    batch_size: 128
+    lr_patience: 2
+    learning_rate: 0.004104042027429974
+    gnn_layers: 2
+    early_stopping_patience: 7
+    grad_clip_norm: 1.451668304962975
+    embedding_dropout: 0.011653234716833695
+    n_epo: 200
+    SEED: 32
+    hidden_dim: 64
+    checkpoint_selection_metric: macro_f1
+    heads: 4
+    neighbors_spread:
+    - 10
+    - 5
+    feature_dropout: 0.05088357727408898
+    dropout: 0.3375558044819089
+  GATv2:
+    weight_decay: 0.060609209270638495
+    batch_size: 256
+    lr_patience: 2
+    learning_rate: 0.0024423665027652115
+    gnn_layers: 2
+    early_stopping_patience: 7
+    grad_clip_norm: 2.0022920902408377
+    embedding_dropout: 0.08270672465566613
+    n_epo: 200
+    SEED: 32
+    hidden_dim: 256
+    checkpoint_selection_metric: macro_f1
+    heads: 8
+    neighbors_spread:
+    - 10
+    - 10
+    feature_dropout: 0.09831523674008112
+    dropout: 0.3030046869338495
+  GraphTransformer:
+    weight_decay: 0.06964200621646875
+    batch_size: 256
+    lr_patience: 2
+    learning_rate: 0.006870141525037816
+    gnn_layers: 2
+    early_stopping_patience: 7
+    grad_clip_norm: 2.166458689379941
+    embedding_dropout: 0.051178914855065184
+    n_epo: 200
+    SEED: 32
+    hidden_dim: 256
+    checkpoint_selection_metric: macro_f1
+    heads: 2
+    neighbors_spread:
+    - 10
+    - 5
+    feature_dropout: 0.0674698105536288
+    dropout: 0.8483358513907555
   TabPFN:
     estimator_params:
       n_estimators: 4
       softmax_temperature: 0.5565193420140864
       balance_probabilities: false
       average_before_softmax: false
-  TabICL:
-    estimator_params:
-      n_estimators: 8
-      softmax_temperature: 0.9940318663019178
-      outlier_threshold: 5.144728176328597
-      feat_shuffle_method: random
-      class_shuffle_method: shift
-      average_logits: true
   XGBoost:
     estimator_params:
       n_estimators: 1800
-      max_depth: 3
-      learning_rate: 0.010767633559022497
-      min_child_weight: 11.953509420864554
-      subsample: 0.6603690282371065
-      colsample_bytree: 0.5270912534190115
-      gamma: 1.952142153759387
-      reg_alpha: 1.1867015843204665e-07
-      reg_lambda: 4.855286719798405
-      max_bin: 256
+      max_depth: 5
+      learning_rate: 0.0485370005957599
+      min_child_weight: 23.295774284317233
+      subsample: 0.8683347990056118
+      colsample_bytree: 0.9081025695562404
+      gamma: 0.5054328015431236
+      reg_alpha: 2.2719179020495233
+      reg_lambda: 0.07462311122844768
+      max_bin: 128
+  TabICL:
+    estimator_params:
+      n_estimators: 4
+      softmax_temperature: 1.1238705412984498
+      outlier_threshold: 7.971234275678881
+      feat_shuffle_method: latin
+      class_shuffle_method: none
+      average_logits: false
 artifact_layout: split_v1
 SEED: 32
 num_workers: 0
-gene_dim: 530
+gene_dim: 76
 split_ratios:
 - 0.7
 - 0.15
 - 0.15
 keep_feature_names: ring,NetRank,HeatDiff,InfoDiff
 cutoff_pval: 0.05
-p_base: ${repo_root}/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/
+p_base: ${repo_root}/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/
 p_raw: ${repo_root}/aml_analysis/raw/
-p_base_files: ${repo_root}/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/preprocessed/
+p_base_files: ${repo_root}/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/preprocessed/
 p_significant_edges: ${p_base_files}significant_gene_relations.tsv
 p_cross_reactive_probes: ${repo_root}/aml_analysis/raw/cross_reactive_probes.csv
 p_significant_edges_with_corr: ${p_base_files}significant_gene_relations_with_corr.tsv
@@ -244,7 +248,7 @@ p_platform: ${repo_root}/aml_analysis/raw/GPL13534_probe_annotation.tsv
 p_seeds: ${repo_root}/aml_analysis/raw/aml_top200_cpg_gene_delta_beta.tsv
 knn_neighbours: 3000
 size_negative: 10000
-corr_threshold: 0.33
+corr_threshold: 0.2
 nedbit_header: 1
 quantile_1: 0.05
 quantile_2: 0.2
@@ -258,57 +262,57 @@ graph_signal_transform: beta
 p_sample_metadata: ${repo_root}/aml_analysis/raw/harmonised/sample_metadata.tsv
 p_preprocessing_manifest: ${p_base_files}seed_preprocessing_manifest.json
 config_scope: dataset
-dataset_id: AML_harmonised
+dataset_id: AML_GSE58477
 tuning_results:
   PNA:
     validation_metric: macro_f1
-    validation_score: 0.9017987936619039
-    trial: 2
-    input_fingerprint: 5878503b1d52525b953cab3b34825daf34ce7a94a0484c23dc673b38567435dc
-    directory: ${repo_root}/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/optuna/PNA
+    validation_score: 0.8653044049300043
+    trial: 5
+    input_fingerprint: 9349cc571afadd0fc2d2926ee24cfec68cf31826592bd918e0eaef59cb058b1a
+    directory: ${repo_root}/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/optuna/PNA
   GCN:
     validation_metric: macro_f1
-    validation_score: 0.8692810839844863
-    trial: 2
-    input_fingerprint: bac015056183244631c8ee5ff3114b434cf0e7c6bf28a26be7c7739a1d900357
-    directory: ${repo_root}/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/optuna/GCN
+    validation_score: 0.8606337231463375
+    trial: 4
+    input_fingerprint: 7d68ab48a4350827ea5e34207e5188179e3b44a732d432db4ab015b78b98e400
+    directory: ${repo_root}/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/optuna/GCN
   GraphSAGE:
     validation_metric: macro_f1
-    validation_score: 0.889794998563068
-    trial: 20
-    input_fingerprint: 265f2116e1d8e1778bbfc2c0ed7823039a02491e6101fb76e3e6ae4594cba1e3
-    directory: ${repo_root}/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/optuna/GraphSAGE
+    validation_score: 0.8508490831898758
+    trial: 23
+    input_fingerprint: 39c4863ee6ca216b92c1031379605dd9bde345493cf65e7deb375d5103d737d8
+    directory: ${repo_root}/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/optuna/GraphSAGE
   GATv2:
     validation_metric: macro_f1
-    validation_score: 0.8881296992047331
-    trial: 0
-    input_fingerprint: 408dd3354216893f9aa9cdc16cfdbb286f4b7d3a7a4aa3688da0cd7304f97bc3
-    directory: ${repo_root}/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/optuna/GATv2
+    validation_score: 0.8572703561598555
+    trial: 15
+    input_fingerprint: 7b63a168c0ae2f2b8e6a23a16411c111434ec2e29eb16afef21045d9c4f21d5e
+    directory: ${repo_root}/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/optuna/GATv2
   GraphTransformer:
     validation_metric: macro_f1
-    validation_score: 0.8855461294108323
-    trial: 16
-    input_fingerprint: ab72c4c8b55a4055a749616788371482e5e4d1d9d91a2ae3011336525506d0f6
-    directory: ${repo_root}/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/optuna/GraphTransformer
+    validation_score: 0.8672678562771818
+    trial: 18
+    input_fingerprint: 0364cadb54d846669fdf1ee8f232535367f1d91de1a66d9012ade8afce9be6a4
+    directory: ${repo_root}/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/optuna/GraphTransformer
   TabPFN:
     validation_metric: macro_f1
-    validation_score: 0.8934748084590776
+    validation_score: 0.7515458940524248
     trial: 20
-    input_fingerprint: 414abad34a27b4c1bcc2b155e327ffdf508f592c4924db5343d6c01e5e2bcd05
-    directory: ${repo_root}/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/optuna/TabPFN
-  TabICL:
-    validation_metric: macro_f1
-    validation_score: 0.775561652069642
-    trial: 3
-    input_fingerprint: aea92ac3f59cea5b7d48ab90aa56087674a91bd2615c42f6b69125377457900b
-    directory: ${repo_root}/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/optuna/TabICL
+    input_fingerprint: 3a4dcc65ad4f3ac8e90d5d4f5efa0dfedebb2c9f03face20590a3db4b0ee82b9
+    directory: ${repo_root}/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/optuna/TabPFN
   XGBoost:
     validation_metric: macro_f1
-    validation_score: 0.892900236461055
-    trial: 24
-    input_fingerprint: 7d31b1cacba581f654137ddfbcffc152d6a53ce7fa3c48c8a4b0917f4052241d
-    directory: ${repo_root}/aml_analysis/data_corr_0.33_knn_n_3000_n_neg_10000/generated/optuna/XGBoost
+    validation_score: 0.7919783149612224
+    trial: 0
+    input_fingerprint: a2ad8b0857d10ec36216b14b32a8ef9bbf982d3d71f5c7e26c1fe3babf7c8f4c
+    directory: ${repo_root}/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/optuna/XGBoost
+  TabICL:
+    validation_metric: macro_f1
+    validation_score: 0.5867988107857772
+    trial: 22
+    input_fingerprint: c6e7e35ab7d0232840d7e4dbd84160bc85c8217abd18b0a155c34cf1763ed4cb
+    directory: ${repo_root}/aml_analysis/data_corr_0.2_knn_n_3000_n_neg_10000/generated/optuna/TabICL
 seed_provenance:
-  seed_sha256: 6d47a3650f6825546482de20cb20089cf79aaee01dd42da24b68330b94529d35
-  seed_count: 142
+  seed_sha256: 8cc293b6442240818d1daba8ee4cd396e3c7a5c110fa218c6667aed8d76b59ea
+  seed_count: 200
   delta_column: deltaBeta_AML_minus_Normal

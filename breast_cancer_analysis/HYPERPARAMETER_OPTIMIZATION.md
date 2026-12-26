@@ -1,5 +1,60 @@
 # Optuna hyperparameter optimization
 
+## Published results for GSE66695 (Figure 4)
+
+The primary analysis used `data_corr_0.33_knn_n_3000_n_neg_10000`
+with a correlation threshold of 0.33, 3,000 nearest neighbours and 10,000 negative
+examples. Optuna ran 25 trials per model with seed 32. The trial column
+gives the zero-based trial ID selected by validation macro-F1. The last
+three columns summarize five subsequent training runs on the same split
+using seeds 32, 42, 52, 62 and 72. Values are means ± sample SD
+across runs, rounded to three decimal places.
+
+| Model | Trial | Trial validation macro-F1 | Five-run validation macro-F1 | Five-run test accuracy | Five-run test macro-F1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| PNA | 8 | 0.8859 | 0.870 ± 0.009 | 0.730 ± 0.009 | 0.785 ± 0.006 |
+| GCN | 12 | 0.8619 | 0.855 ± 0.005 | 0.725 ± 0.008 | 0.783 ± 0.007 |
+| GraphSAGE | 22 | 0.8724 | 0.863 ± 0.006 | 0.728 ± 0.013 | 0.781 ± 0.011 |
+| GATv2 | 23 | 0.8705 | 0.852 ± 0.008 | 0.722 ± 0.010 | 0.779 ± 0.008 |
+| GraphTransformer | 23 | 0.8691 | 0.863 ± 0.006 | 0.729 ± 0.011 | 0.784 ± 0.009 |
+| TabPFN | 8 | 0.5307 | 0.561 ± 0.040 | 0.529 ± 0.011 | 0.602 ± 0.011 |
+| TabICL | 7 | 0.6197 | 0.606 ± 0.014 | 0.558 ± 0.008 | 0.622 ± 0.007 |
+| XGBoost | 24 | 0.5791 | 0.565 ± 0.010 | 0.472 ± 0.007 | 0.548 ± 0.006 |
+
+All five GNNs used a maximum of 200 epochs. Validation macro-F1 determined
+both checkpoint selection and early stopping. Patience counts consecutive
+epochs without improvement.
+
+All five breast cancer GNNs, including PNA, used a fixed early stopping
+patience of **30 epochs** and a learning rate scheduler patience of 7 epochs.
+PNA trial 8 used the same stopping rule as the other GNNs.
+
+The [published source workbook](../publicaton_figures/Publication_Figure_Data.xlsx)
+contains the individual scores on the **Figure 4** sheet. The
+[selected configuration](../reproduction/bc_tuned.yaml) records trial IDs
+under `tuning_results` and settings under `model_overrides`. Model-specific
+values take precedence over shared defaults.
+
+### Selected GNN settings
+
+These settings were shared across the five runs of each model. Learning
+rate, weight decay and dropout are rounded to four significant figures.
+The final column gives early stopping patience in epochs.
+
+| Model | Layers | Hidden units | Batch size | Neighbours per hop | Learning rate | Weight decay | Dropout | Patience |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| PNA | 3 | 128 | 512 | [10, 5, 5] | 0.00275 | 0.06107 | 0.3472 | 30 |
+| GCN | 1 | 128 | 64 | [10] | 0.002994 | 4.31e-05 | 0.1629 | 30 |
+| GraphSAGE | 3 | 256 | 512 | [10, 5, 5] | 0.002742 | 0.006098 | 0.6172 | 30 |
+| GATv2 | 1 | 128 | 512 | [10] | 0.003524 | 1.7e-05 | 0.04185 | 30 |
+| GraphTransformer | 2 | 128 | 512 | [10, 5] | 0.00264 | 0.0001564 | 0.3032 | 30 |
+
+## Running a new search
+
+Use a separate working copy for new studies. Tuning can update the dataset
+configuration and append trials to an existing study. The commands below
+illustrate new searches with different budgets.
+
 Run these commands from `breast_cancer_analysis` in the existing project environment:
 
 ```bash
@@ -7,8 +62,8 @@ python -m pip install -r train_gnn/requirements-optuna.txt
 python run_pipeline.py --stage tune --trials 50
 ```
 
-The default models are PNA, GCN, GraphSAGE, GATv2, GraphTransformer, TabPFN,
-TabICL and XGBoost; CatBoost is also supported. Each selected preprocessing combination in `config/config.yaml`
+The published comparison includes PNA, GCN, GraphSAGE, GATv2, GraphTransformer, TabPFN,
+TabICL and XGBoost. Each selected preprocessing combination in `config/config.yaml`
 gets a separate study for each model. Preprocessing must already have completed.
 Tuning does not change the shared config or recompute negative selection/splits.
 `--stage all` performs preprocessing, validation, tuning, training, XAI and prediction comparison in order.
@@ -18,7 +73,7 @@ Model/XAI defaults and output templates are under `runtime_defaults` in
 Select a smaller set of models or apply a time limit:
 
 ```bash
-python run_pipeline.py --stage tune --models PNA XGBoost CatBoost --trials 30 --timeout 7200
+python run_pipeline.py --stage tune --models PNA XGBoost --trials 30 --timeout 7200
 ```
 
 `--trials` is the number of **additional** trials per model per dataset on each
@@ -32,7 +87,7 @@ Use the tuner directly to select a single dataset or a custom search space:
 ```bash
 python train_gnn/tune_models.py \
   --corr-threshold 0.33 --knn-neighbours 3000 --size-negative 10000 \
-  --models PNA XGBoost CatBoost --trials 30 \
+  --models PNA XGBoost --trials 30 \
   --search-space config/optuna.yaml
 ```
 
@@ -51,17 +106,13 @@ search ranges, not claims that the optimal values lie inside them.
 | `dropout` | 0–0.9 |
 | `gnn_layers` | 1–3 |
 | `heads` (GATv2 / GraphTransformer) | 1, 2, 4, 8 |
-| `neighbors_spread` | [5,5,5], [10,5,5], [20,10,5], [40,20,10]; truncated to layer count |
+| `neighbors_spread` | [10], [10,5], [10,5,5] |
 | `embedding_dropout` | 0–0.3 |
 | `feature_dropout` | 0–0.2 |
 
-The architecture currently supports at most three layers. Attention heads must
-divide the hidden dimension. Neighborhood sampling uses one configured fanout
-per layer: `neighbors_spread` is truncated or extended with its last value.
-Other GNN settings, including class weighting,
-epoch budget (`n_epo`), and early stopping patience, remain fixed from the shared
-config. Device can be selected with `hpo_device: cpu` or `hpo_device: cuda`.
-The default uses CUDA when available.
+Attention heads must divide the hidden dimension. The tuner truncates the
+neighbourhood template or repeats its last entry to match the layer count.
+Set `hpo_device` to `cpu` or `cuda` to select the device explicitly.
 
 | XGBoost parameter | Search range |
 | --- | --- |
@@ -76,27 +127,10 @@ The default uses CUDA when available.
 | `reg_lambda` | 0.000001–100, logarithmic |
 | `max_bin` | 128, 256, 512 |
 
-| CatBoost parameter | Search range |
-| --- | --- |
-| `iterations` | 200–2000, step 100 |
-| `depth` | 3–10 |
-| `learning_rate` | 0.005–0.3, logarithmic |
-| `l2_leaf_reg` | 0.001–100, logarithmic |
-| `random_strength` | 0.00000001–10, logarithmic |
-| `bagging_temperature` | 0–5, Bayesian bootstrap |
-| `border_count` | 32, 64, 128, 254 |
-| `auto_class_weights` | None, Balanced, SqrtBalanced |
-
-The GNN settings `batch_size`, `grad_clip_norm`, `hidden_dim`, `weight_decay`,
-`dropout`, and `gnn_layers` do not apply to these tree estimators. Their own
-regularization and sampling parameters above serve different purposes.
-Tree settings are also available in ordinary training via
-`model_overrides.XGBoost.estimator_params` and
-`model_overrides.CatBoost.estimator_params` in each dataset folder's `config.yaml`.
-`tabular_patience` controls tree early stopping (default 30). Trees default to CPU
-in tuning; set `tabular_device: cuda` for GPU, and `tabular_threads` for CPU
-parallelism. XGBoost uses histogram trees and CatBoost uses Bayesian bootstrap
-when tuning bagging temperature.
+XGBoost uses histogram trees. The dataset's `config.yaml` stores its selected
+settings under `model_overrides.XGBoost.estimator_params`. The default
+`tabular_patience` is 30. XGBoost runs on CPU by default. Use
+`tabular_threads` to control CPU parallelism or `tabular_device: cuda` for GPU.
 
 ## TabPFN and TabICL
 
@@ -129,7 +163,7 @@ Scalers are fitted on training nodes. Models fit training labels only; validatio
 controls selection and early stopping. Once Optuna selects a winner, tuning loads that checkpoint
 and computes held-out test metrics without refitting. The validation macro-F1
 in the log and output JSON files comes from the winning trial. GNNs use Optuna median pruning and early stopping;
-trees use their native validation-loss early stopping. Tree iteration counts
+XGBoost uses validation loss for early stopping. Its iteration counts
 are upper budgets, and actual selected iterations are recorded in the study.
 
 Results are stored under:
@@ -187,7 +221,7 @@ study directory out of the way. Completed preprocessing manifests are skipped; i
 ## Verification
 
 The integration tests run two-epoch synthetic GNN trials for all five families,
-short real XGBoost and CatBoost trials, resume studies without restarting the
+short real XGBoost trials, resume studies without restarting the
 sampler, check the exported estimator parameters, and reject changed settings.
 They also compare optional foundation search names against installed classifier
 constructors; they do not download or run foundation checkpoints.
@@ -200,40 +234,14 @@ Parameter/API references:
 [Optuna studies](https://optuna.readthedocs.io/en/stable/reference/generated/optuna.create_study.html),
 [Optuna trials and pruning](https://optuna.readthedocs.io/en/stable/reference/generated/optuna.trial.Trial.html),
 [XGBoost parameters](https://xgboost.readthedocs.io/en/stable/parameter.html),
-[CatBoost parameters](https://catboost.ai/docs/en/references/training-parameters/),
 [TabPFN classifier](https://github.com/PriorLabs/TabPFN/blob/main/src/tabpfn/classifier.py),
 [TabICL classifier](https://tabicl.readthedocs.io/en/latest/api.html).
 
-## Focused PNA refinement
-
-`config/optuna_pna_refined.yaml` adds PNA-specific distributions for class-weight
-power, neighborhood fanout, feature dropout and embedding dropout. Per-model
-GNN spaces override entries in `spaces.GNN`. `neighbor_fanout` expands into
-`[fanout, fanout // 2, fanout // 4]` (minimum one) and is truncated to the number
-of GNN layers; the exported config stores the actual `neighbors_spread`.
-`initial_trials` is empty: populate it with candidates selected on breast cancer validation data.
-
-The companion `config/config_pna_refined.yaml` uses the configured breast cancer dataset
-and partitions, with a 150-epoch upper budget, early stopping patience 20, and
-scheduler patience 5. Pruning waits until epoch 20. This is a larger search
-budget than the original 25-trial comparison.
-
-```bash
-python train_gnn/tune_models.py \
-  --config config/config_pna_refined.yaml \
-  --search-space config/optuna_pna_refined.yaml \
-  --models PNA --study-tag pna_refined --trials 50
-```
-
-`--study-tag` isolates this experiment under
-`generated/optuna/pna_refined/PNA/`, preserving the original model studies.
-Repeating the command adds trials to the refinement study. Compare validation
-macro F1 only when choosing settings; a validation improvement does not establish
-superiority on held-out test data or across different data splits.
+## Additional tuning options
 
 TabPFN and TabICL default to `tabular_device: auto` in tuning and ordinary
-training, allowing their libraries to select the available GPU. Tree models
-retain CPU defaults. An explicit `tabular_device: cpu` or `cuda` is respected.
+training, allowing their libraries to select the available GPU. XGBoost
+defaults to CPU. An explicit `tabular_device: cpu` or `cuda` is respected.
 TabPFN still requires an explicit opt-in for large CPU datasets: set
 `TABPFN_ALLOW_CPU_LARGE_DATASET=1` before running if CPU execution is intended.
 The GPU fix does not require editing existing configs or deleting studies.

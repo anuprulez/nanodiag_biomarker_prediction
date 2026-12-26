@@ -15,7 +15,10 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-DATASET = 'data_corr_0.33_knn_n_3000_n_neg_10000'
+DATASET = {
+    'aml_analysis': 'data_corr_0.2_knn_n_3000_n_neg_10000',
+    'breast_cancer_analysis': 'data_corr_0.33_knn_n_3000_n_neg_10000',
+}
 FIGURES_DIR = ROOT/'publicaton_figures'
 MACRO = 'validation_test_macro_f1_by_preprocessing'
 MACRO_GROUP = 'model_macro_f1_by_preprocessing'
@@ -434,7 +437,7 @@ def write_workbook(path, figures):
 
 def main():
     validate_pdf_catalog(FIGURES_DIR)
-    datasets = [ROOT/name/DATASET for name in ('breast_cancer_analysis', 'aml_analysis')]
+    datasets = [ROOT/name/DATASET[name] for name in ('breast_cancer_analysis', 'aml_analysis')]
     figures = [figure for dataset in datasets
                for figure in figure_data(dataset, prepare_macro(dataset))]
     by_number = {figure.number: figure for figure in figures}

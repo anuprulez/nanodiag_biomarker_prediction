@@ -114,7 +114,7 @@ def main():
         refresh_feature_importance_titles(output, 'BC', config.get('dpi', 300))
         if not args.models:
             from post_evaluation_support.publish_figures import DATASET, prepare_macro, render_manuscript_genomic_context
-            if dataset.name == DATASET:
+            if dataset.name == DATASET.get(dataset.parent.name):
                 render_manuscript_genomic_context(dataset)
                 try:
                     prepare_macro(dataset)

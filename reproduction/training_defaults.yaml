@@ -1,0 +1,18 @@
+# Archived fallbacks for both datasets. Model-specific settings take precedence.
+shared:
+  batch_size: 64
+  grad_clip_norm: 0.9563551257532924
+  hidden_dim: 256
+  learning_rate: 0.0016268882355913081
+  weight_decay: 0.0018757300558958096
+  dropout: 0.2159414126692356
+  gnn_layers: 1
+  feature_dropout: 0.0
+  embedding_dropout: 0.0
+  heads: 4
+  lr_patience: 2
+  early_stopping_patience: 7
+aml:
+  n_epo: 200
+bc:
+  n_epo: 100
